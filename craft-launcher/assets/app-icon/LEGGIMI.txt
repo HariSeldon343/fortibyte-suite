@@ -1,0 +1,1 @@
+Icone Fortibyte: scudo del marchio con il simbolo della funzione, generate da strumenti/icone.py.

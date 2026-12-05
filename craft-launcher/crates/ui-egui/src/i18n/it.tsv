@@ -1,0 +1,694 @@
+# Italian (it) catalog for Fortibyte Studio (Fortibyte fork of ArtCraft Launcher).
+# Format: context<TAB>source<TAB>translation
+# Empty context = plain UI string (tl!, t).
+# @id = command-id keyed (tr_id).
+# @plural = plural forms: one|other (English and Italian).
+# @msg = status/error message template (message, msg).
+# Other context = disambiguation for tr_ctx.
+#
+# Written for the Fortibyte fork from the meaning of the English labels, in the terms Italian users
+# know from Windows and macOS. The user is addressed with "tu"; buttons are imperatives.
+#
+# Coverage: the whole interface (complete_menus = true), plus the local catalog's taglines and the
+# app pages' headlines and features (keyed by app id).
+# Left in English on purpose: product and app names, "GitHub", "Discord", "Flatpak", key-cap names.
+# Trailing "…" (U+2026) must be preserved. Placeholders must appear in translation.
+
+	Launcher	Launcher
+	Craft App Suite	Craft App Suite
+	by {name}	di {name}
+	Open Source Tools for Creatives, Makers, and Builders	Strumenti open source per creativi, maker e sviluppatori
+	Settings	Impostazioni
+	Check for updates	Cerca aggiornamenti
+	Grid	Griglia
+	Table	Tabella
+	Show apps as cards	Mostra le app come schede
+	Show apps as a table	Mostra le app come tabella
+	All	Tutte
+	Updates	Aggiornamenti
+	Not installed	Non installate
+	Search apps	Cerca app
+	Sort	Ordina
+	Suite order	Ordine della suite
+	Name	Nome
+	Inspired by	Ispirata a
+	Status	Stato
+	Installed version	Versione installata
+	Latest version	Ultima versione
+	Newest release	Rilascio più recente
+	Discord	Discord
+	GitHub	GitHub
+	Website	Sito web
+	Classic apps	App classiche
+	New apps	App nuove
+	NEW	NUOVA
+	Install	Installa
+	Update to {v}	Aggiorna a {v}
+	Open	Apri
+	Open {version}	Apri {version}
+	Open {installed} without updating. {latest} stays available.	Apri {installed} senza aggiornare. {latest} resta disponibile.
+	{latest} is out, but Fortibyte Studio can't install it over this copy.	È uscita la versione {latest}, ma Fortibyte Studio non può installarla sopra questa copia.
+	Fortibyte Studio can't install version {version} over this copy.	Fortibyte Studio non può installare la versione {version} sopra questa copia.
+	Download for {os}	Scarica per {os}
+	Download	Scarica
+	Coming soon	In arrivo
+	Checking…	Verifica in corso…
+	Not available	Non disponibile
+	Offline	Offline
+	Downloading {done} of {total}	Download: {done} di {total}
+	Downloading…	Download in corso…
+	Reconnecting…	Riconnessione…
+	Verifying…	Verifica dell'integrità…
+	Installing, then restarting…	Installazione e riavvio…
+	Installing…	Installazione in corso…
+	Removing…	Rimozione in corso…
+	Pause download	Sospendi il download
+	Cancel download	Annulla il download
+	Resume download	Riprendi il download
+	Discard download	Scarta il download
+	Release notes	Note di rilascio
+	Show in Finder	Mostra nel Finder
+	Show in Explorer	Mostra in Esplora file
+	Show in Files	Mostra nel gestore file
+	Reinstall	Reinstalla
+	Add desktop shortcut	Aggiungi collegamento sul desktop
+	Uninstall…	Disinstalla…
+	Launch options…	Opzioni di avvio…
+	{name} launch options	Opzioni di avvio di {name}
+	Flags added each time the app is opened	Parametri aggiunti a ogni apertura dell'app
+	Separate flags with spaces. Quote a value that has spaces in it.	Separa i parametri con uno spazio. Metti tra virgolette i valori che contengono spazi.
+	A quote isn't closed.	Manca una virgoletta di chiusura.
+	{name} wasn't opened: a quote in its launch options isn't closed.	{name} non è stata aperta: nelle opzioni di avvio manca una virgoletta di chiusura.
+	Save	Salva
+	All releases	Tutte le versioni
+	Fortibyte Studio {version} is available.	È disponibile Fortibyte Studio {version}.
+	Dismiss	Ignora
+	Update and restart	Aggiorna e riavvia
+	A new version is available. Would you like to relaunch with the updated version?	È disponibile una nuova versione. Vuoi riavviare con la versione aggiornata?
+	A new version is available. Download it to replace this version?	È disponibile una nuova versione. Vuoi scaricarla per sostituire questa?
+	Later	Più tardi
+	What's new	Novità
+	No notes were published with this release.	Per questa versione non sono state pubblicate note.
+	Released {date}	Rilasciata il {date}
+	Open on GitHub	Apri su GitHub
+	Close	Chiudi
+	Fortibyte Studio {version}	Fortibyte Studio {version}
+	Only when I ask	Solo su richiesta
+	Automatically download and install updates	Scarica e installa gli aggiornamenti automaticamente
+	Ask for permission once when updating all apps	Chiedi l'autorizzazione una sola volta quando aggiorni tutte le app
+	Notify me when an installed app has an update	Avvisami quando è disponibile un aggiornamento per un'app installata
+	Include pre-releases (betas and release candidates)	Includi le versioni preliminari (beta e release candidate)
+	Installing on Linux	Installazione su Linux
+	Installing on Windows	Installazione su Windows
+	Install new apps as	Installa le nuove app come
+	System package (recommended)	Pacchetto di sistema (consigliato)
+	Updates always use the format an app was installed with.	Gli aggiornamenti usano sempre il formato con cui l'app è stata installata.
+	Running in the background	Esecuzione in background
+	Keep running in the tray when the window is closed	Resta nell'area di notifica quando chiudi la finestra
+	Hide Fortibyte Studio from the Dock while in the background	Nascondi Fortibyte Studio dal Dock quando è in background
+	Fortibyte Studio is still running	Fortibyte Studio è ancora in esecuzione
+	It's in the tray: open it or quit it from the tray icon, or turn this off in the settings.	Si trova nell'area di notifica: aprilo o chiudilo dalla sua icona, oppure disattiva questa opzione nelle impostazioni.
+	Show the window on the current desktop	Mostra la finestra sulla scrivania attuale
+	Start Fortibyte Studio when I log in	Avvia Fortibyte Studio all'accesso
+	Community	Community
+	Questions, ideas and news from the Fortibyte team	Domande, idee e novità dal team Fortibyte
+	Appearance	Aspetto
+	Quit Fortibyte Studio	Esci da Fortibyte Studio
+	Done	Fine
+	Uninstall {name}?	Disinstallare {name}?
+	The app will be moved to the Trash. Your documents and settings stay.	L'app verrà spostata nel Cestino. I tuoi documenti e le impostazioni restano.
+	Windows will remove it like any installed program. Your documents and settings stay.	Windows la rimuoverà come qualsiasi programma installato. I tuoi documenti e le impostazioni restano.
+	Your system's package manager will remove it, and may ask for your password. Your documents and settings stay.	La rimuoverà il gestore di pacchetti del sistema, che potrebbe chiederti la password. I tuoi documenti e le impostazioni restano.
+	The app will be removed. Your documents and settings stay.	L'app verrà rimossa. I tuoi documenti e le impostazioni restano.
+	Uninstall	Disinstalla
+	Cancel	Annulla
+	Checked {ago}	Ultimo controllo: {ago}
+	just now	poco fa
+	yesterday	ieri
+	{month} {day}, {year}	{day} {month} {year}
+	Automatically	Automaticamente
+	Every Craft app	Tutte le app Craft
+	Apps on this computer	App su questo computer
+	Installed apps with a newer version	App installate con una versione più recente
+	Apps you can install	App che puoi installare
+	Pin to top	Fissa in alto
+	Unpin	Non fissare più
+	Pinned	Fissate
+	Pin {name} to top	Fissa {name} in alto
+	Unpin {name}	Non fissare più {name}
+	Reorder {name}	Riordina {name}
+	Move up	Sposta su
+	Move down	Sposta giù
+	Hide App	Nascondi app
+	Unhide App	Mostra app
+	Hidden Apps	App nascoste
+	Apps you hid	App che hai nascosto
+	Checked {ago} · using {sources}	Ultimo controllo: {ago} · tramite {sources}
+	{a} and {b}	{a} e {b}
+	Join the Discord	Unisciti al Discord
+	Learn more	Scopri di più
+	Minimize	Riduci a icona
+	Maximize	Ingrandisci
+	Restore	Ripristina
+	New	Nuovo
+	OK	OK
+	Open link	Apri il link
+	Update	Aggiorna
+	{name} icon	Icona di {name}
+	Loading Fortibyte Studio…	Caricamento di Fortibyte Studio…
+	Cancel update	Annulla l'aggiornamento
+	Stop waiting; the update can be started again later	Interrompi l'attesa: potrai avviare di nuovo l'aggiornamento più tardi
+	Download again	Scarica di nuovo
+	Install cancelled	Installazione annullata
+	Install cancelled. The download is kept for the next try.	Installazione annullata. Il download resta disponibile per il prossimo tentativo.
+	Update cancelled	Aggiornamento annullato
+	Uninstall cancelled	Disinstallazione annullata
+	Retry install	Riprova l'installazione
+	Retry update	Riprova l'aggiornamento
+	Retry update to {version}	Riprova l'aggiornamento a {version}
+	The download is still here. It's checked again, then installed.	Il download è ancora presente. Verrà verificato di nuovo e poi installato.
+	Waiting for another app…	In attesa di un'altra app…
+	Waiting for another download…	In attesa di un altro download…
+	Simultaneous downloads	Download simultanei
+	No limit	Nessun limite
+	Downloads running together share your connection, so each one is slower.	I download simultanei si dividono la connessione, quindi ognuno è più lento.
+	Waiting for other installs…	In attesa di altre installazioni…
+	Installer (.msi)	Programma di installazione (.msi)
+	Portable (.zip)	Versione portatile (.zip)
+	Disk image (.dmg)	Immagine disco (.dmg)
+	Debian package (.deb)	Pacchetto Debian (.deb)
+	RPM package (.rpm)	Pacchetto RPM (.rpm)
+	Arch package (.pkg.tar.zst)	Pacchetto Arch (.pkg.tar.zst)
+	Flatpak bundle	Bundle Flatpak
+	Tarball (.tar.gz)	Archivio tar (.tar.gz)
+artcraft	AI image and video creation	Creazione di immagini e video con l'IA
+photocraft	Image editing	Fotoritocco
+vectorcraft	Vector illustration	Illustrazione vettoriale
+filmcraft	Video editing, color and sound	Montaggio video, colore e audio
+lightcraft	Photo library and raw development	Libreria foto e sviluppo RAW
+pdfcraft	Reading, organizing and protecting PDFs	Lettura, organizzazione e protezione dei PDF
+effectcraft	Motion graphics and visual effects	Motion graphics ed effetti visivi
+designcraft	Page layout and publishing	Impaginazione ed editoria
+wordcraft	Writing and document design	Scrittura e formattazione dei documenti
+deckcraft	Presentations and slide shows	Presentazioni e proiezioni di diapositive
+gridcraft	Spreadsheets and data	Fogli di calcolo e dati
+craft-anything	Find out how any software works, then craft your own	Scopri come funziona qualsiasi software, poi crea il tuo
+solidcraft	Parametric 3D CAD	CAD 3D parametrico
+mailcraft	Mail, calendar and contacts	Posta, calendario e contatti
+cadcraft	Computer-aided design and drafting	Progettazione e disegno assistiti dal computer
+soundcraft	Recording, editing and mixing audio	Registrazione, editing e missaggio audio
+figcraft	Interface design and prototyping	Progettazione di interfacce e prototipazione
+month	Jan	gen
+month	Feb	feb
+month	Mar	mar
+month	Apr	apr
+month	May	mag
+month	Jun	giu
+month	Jul	lug
+month	Aug	ago
+month	Sep	set
+month	Oct	ott
+month	Nov	nov
+month	Dec	dic
+	Not checked yet	Nessun controllo finora
+	Next GitHub check at {time}	Prossimo controllo su GitHub alle {time}
+	Next check at {time}	Prossimo controllo alle {time}
+	Installing for {platform}	Installazione per {platform}
+	Downloads for {platform}	Download per {platform}
+	No downloads for this system	Nessun download per questo sistema
+	Join the Fortibyte community on Discord	Unisciti alla community Fortibyte su Discord
+	Fortibyte on {name}	Fortibyte su {name}
+	Couldn't open {name}: {e}	Impossibile aprire {name}: {e}
+	Download cancelled	Download annullato
+	Available to install	Disponibile per l'installazione
+	Available	Disponibile
+	Installed · up to date	Installata · aggiornata
+	Update available	Aggiornamento disponibile
+	Installed	Installata
+	installed	installata
+	Not available here	Non disponibile qui
+	Updating…	Aggiornamento in corso…
+	Update paused	Aggiornamento sospeso
+	Download paused	Download sospeso
+	{version} installed → {latest} released	{version} installata → {latest} rilasciata
+	Version {version}	Versione {version}
+	{installed} installed · latest {latest}	{installed} installata · ultima {latest}
+	Installed · latest {latest}	Installata · ultima {latest}
+	Version {version} installed	Versione {version} installata
+	Version {latest}	Versione {latest}
+	No release published yet	Nessuna versione pubblicata
+	Fortibyte Studio	Fortibyte Studio
+	App	App
+	Latest	Ultima
+	Released	Pubblicata
+	Auto	Automatico
+	Language	Lingua
+	Ascending	Crescente
+	Descending	Decrescente
+	Click to reverse the order	Fai clic per invertire l'ordine
+	Click to sort by this column	Fai clic per ordinare in base a questa colonna
+	Like {name}	Come {name}
+	{done} of {total}	{done} di {total}
+	Downloading	Download in corso
+	Verifying checksum…	Verifica del checksum…
+	Resume	Riprendi
+	{done} of {total} downloaded	{done} di {total} scaricati
+	{done} downloaded	{done} scaricati
+	Checking for updates…	Ricerca aggiornamenti…
+	Downloads the new version, replaces this one and opens it again	Scarica la nuova versione, sostituisce questa e la riapre
+	Couldn't check for updates: {f}	Impossibile cercare gli aggiornamenti: {f}
+	GitHub repository	Repository GitHub
+	Fortibyte	Fortibyte
+	Update 1 app	Aggiorna 1 app
+	Update all ({count})	Aggiorna tutte ({count})
+	⊞  Grid	⊞  Griglia
+	☰  Table	☰  Tabella
+	🔍  Search apps	🔍  Cerca app
+	{name} {version}	{name} {version}
+	Match system	Come il sistema
+	Dark	Scuro
+	Light	Chiaro
+	Full changelog	Registro completo delle modifiche
+	link	link
+	No apps match	Nessuna app corrispondente
+	Open Fortibyte Studio to update.	Apri Fortibyte Studio per aggiornare.
+	{name} {v} is available	È disponibile {name} {v}
+	{count} updates are available	Sono disponibili {count} aggiornamenti
+	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	Non è stato possibile scaricare queste note (è stato raggiunto il limite di richieste di GitHub). Le trovi nella pagina della versione.
+	When on, opening the launcher from the menu bar brings its window to the desktop you're on. When off, macOS switches you to the desktop the window was on.	Se attiva, aprendo il launcher dalla barra dei menu la sua finestra viene portata sulla scrivania in cui ti trovi. Se disattivata, macOS ti sposta sulla scrivania in cui si trovava la finestra.
+	Couldn't change the login item: {e}	Impossibile modificare l'elemento di login: {e}
+column	App	App
+column	Installed	Installata
+column	Latest	Ultima
+column	Released	Data
+filter	Installed	Installate
+	{name} details	Dettagli di {name}
+@plural	{n} app|{n} apps	{n} app|{n} app
+@plural	{n} min ago|{n} min ago	{n} min fa|{n} min fa
+@plural	{n} h ago|{n} h ago	{n} h fa|{n} h fa
+@plural	{n} day ago|{n} days ago	{n} giorno fa|{n} giorni fa
+@msg	Couldn't open {name}: {e}	Impossibile aprire {name}: {e}
+@msg	Fortibyte Studio couldn't start its window on {backend}: {e}	Fortibyte Studio non è riuscito ad aprire la sua finestra su {backend}: {e}
+@msg	Download cancelled	Download annullato
+@msg	{name} updated to {version}	{name} aggiornata a {version}
+@msg	{name} installed: {version}	{name} installata: {version}
+@msg	{name} updated to {version} (this release publishes no checksum, so only its size was checked)	{name} aggiornata a {version} (questa versione non pubblica un checksum, quindi è stata verificata solo la dimensione)
+@msg	{name} installed: {version} (this release publishes no checksum, so only its size was checked)	{name} installata: {version} (questa versione non pubblica un checksum, quindi è stata verificata solo la dimensione)
+@msg	{name} was removed	{name} è stata rimossa
+@msg	{name} is running. Quit it, then try again.	{name} è in esecuzione. Chiudila e riprova.
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with {cmd} or sudo pacman -Syu	{name} è stata installata dal repository {repo} o dall'AUR ({pkg}). Aggiornala con {cmd} o sudo pacman -Syu
+@msg	{name} was installed from the {repo} repository or the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg}) or sudo pacman -Syu	{name} è stata installata dal repository {repo} o dall'AUR ({pkg}). Aggiornala con il tuo helper AUR (per esempio: yay -S {pkg}) o sudo pacman -Syu
+@msg	{name} was installed from the AUR ({pkg}). Update it with {cmd}	{name} è stata installata dall'AUR ({pkg}). Aggiornala con {cmd}
+@msg	{name} was installed from the AUR ({pkg}). Update it with your AUR helper (for example: yay -S {pkg})	{name} è stata installata dall'AUR ({pkg}). Aggiornala con il tuo helper AUR (per esempio: yay -S {pkg})
+@id	app.install	Installa
+@id	app.update	Aggiorna a {v}
+@id	app.open	Apri
+@id	app.download	Scarica per {os}
+@id	app.reveal	Mostra nel Finder
+@id	app.reinstall	Reinstalla
+@id	app.uninstall	Disinstalla…
+@id	app.notes	Note di rilascio
+@id	app.website	Sito web
+@id	app.github	Repository GitHub
+@id	app.releases	Tutte le versioni
+@id	launcher.update	Aggiorna e riavvia
+@id	launcher.download	Scarica
+@id	launcher.notes	Novità
+@id	launcher.dismiss	Ignora
+@id	settings.open	Impostazioni
+@id	settings.quit	Esci da Fortibyte Studio
+@id	view.grid	Griglia
+@id	view.table	Tabella
+@id	filter.all	Tutte
+@id	filter.installed	Installate
+@id	filter.updates	Aggiornamenti
+@id	filter.notinstalled	Non installate
+@id	sort.suite	Ordine della suite
+@id	sort.name	Nome
+@id	sort.inspired	Ispirata a
+@id	sort.status	Stato
+@id	sort.installed	Versione installata
+@id	sort.latest	Ultima versione
+@id	sort.released	Rilascio più recente
+@id	help.discord	Discord
+@id	help.github	GitHub
+@id	help.website	Sito web
+@id	update.check	Cerca aggiornamenti
+@id	update.check_auto	Cerca aggiornamenti automaticamente
+@id	update.notify	Avvisami quando è disponibile un aggiornamento per un'app installata
+@id	update.prereleases	Includi le versioni preliminari (beta e release candidate)
+@id	linux.preferred_kind	Installa le nuove app come
+@id	tray.close_to_tray	Resta nell'area di notifica quando chiudi la finestra
+@id	tray.show_on_current_desktop	Mostra la finestra sulla scrivania attuale
+@id	tray.login_item	Avvia Fortibyte Studio all'accesso
+@id	appearance.theme	Aspetto
+	Show Fortibyte Studio	Mostra Fortibyte Studio
+	Check for Updates	Cerca aggiornamenti
+	Visit getartcraft.com	Visita getartcraft.com
+	Fortibyte on GitHub	Fortibyte su GitHub
+	Join the Fortibyte Discord	Unisciti al Discord di Fortibyte
+	App details	Dettagli dell'app
+	More actions for {name}	Altre azioni per {name}
+	Close (Esc)	Chiudi (Esc)
+	Features	Funzionalità
+	Latest release	Ultima versione
+	Version	Versione
+	Platforms	Piattaforme
+	Releases	Versioni
+	Enlarge picture	Ingrandisci l'immagine
+	Click to enlarge	Fai clic per ingrandire
+	Previous picture (←)	Immagine precedente (←)
+	Next picture (→)	Immagine successiva (→)
+	Loading pictures…	Caricamento delle immagini…
+	Pictures couldn't be loaded. Reopen this page to try again.	Impossibile caricare le immagini. Riapri questa pagina per riprovare.
+@plural	Fortibyte Studio · {n} update available|Fortibyte Studio · {n} updates available	Fortibyte Studio · {n} aggiornamento disponibile|Fortibyte Studio · {n} aggiornamenti disponibili
+	Download size: {size}	Dimensione del download: {size}
+	Install folder	Cartella di installazione
+	Default install folder	Cartella di installazione predefinita
+	System default	Predefinita di sistema
+	Browse…	Sfoglia…
+	Use default	Usa predefinita
+	New installs use this folder. Updates stay in their current location.	Le nuove installazioni usano questa cartella. Gli aggiornamenti restano nella posizione attuale.
+	Custom folders use AppImage on Linux.	Su Linux le cartelle personalizzate usano il formato AppImage.
+	On Linux, custom folders use AppImage format.	Su Linux le cartelle personalizzate usano il formato AppImage.
+	The system manages install locations here.	Qui le posizioni di installazione sono gestite dal sistema.
+@msg	couldn't use install folder {path}: {reason}	impossibile usare la cartella di installazione {path}: {reason}
+@msg	this release has no AppImage for a custom install folder	questa versione non include un AppImage per una cartella di installazione personalizzata
+@msg	custom install folders aren't supported on this system	le cartelle di installazione personalizzate non sono supportate su questo sistema
+@msg	{path} already exists and wasn't installed by Fortibyte Studio	{path} esiste già e non è stato installato da Fortibyte Studio
+@msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	impossibile spostare {path} nel Cestino ({reason}). Rimuovilo dal Finder.
+@msg	Desktop shortcut created for {name}	Collegamento sul desktop creato per {name}
+@msg	Couldn't create the desktop shortcut: {e}	Impossibile creare il collegamento sul desktop: {e}
+@msg	A desktop shortcut named {name} already exists	Esiste già un collegamento sul desktop chiamato {name}
+	Apps are placed inside this folder.	Le app vengono collocate in questa cartella.
+	Replace what's there?	Sostituire il contenuto esistente?
+	{path} already exists. Installing {name} will overwrite it.	{path} esiste già. L'installazione di {name} lo sovrascriverà.
+	Replace	Sostituisci
+	Recently updated	Aggiornate di recente
+	Name (A–Z)	Nome (A–Z)
+	Name (Z–A)	Nome (Z–A)
+	Frequently used	Usate più spesso
+	Next app	App successiva
+	Previous app	App precedente
+	Show {n} more changes	Mostra altre {n} modifiche
+	Last updated: {date}	Ultimo aggiornamento: {date}
+column	Version	Versione
+column	Author	Autore
+	Choose version	Scegli la versione
+	latest {version}	ultima {version}
+	{version} (latest release)	{version} (ultima versione)
+	Launcher version	Versione del launcher
+	Nightly	Nightly
+	Nightly (none published yet)	Nightly (nessuna ancora pubblicata)
+	Install version {version}	Installa la versione {version}
+	Download selected version	Scarica la versione selezionata
+	Older launcher versions require a manual reinstall.	Le versioni precedenti del launcher richiedono una reinstallazione manuale.
+	Your files may not open in older versions.	Le versioni precedenti potrebbero non aprire i tuoi file.
+	Enable automatic installs in Settings to follow new nightly builds.	Attiva le installazioni automatiche nelle Impostazioni per seguire le nuove build nightly.
+texturecraft	3D texture painting	pittura di texture 3D
+texturecraft	Paint materials on 3D models and export textures.	Dipingi materiali sui modelli 3D ed esporta le texture.
+texturecraft	Materials	Materiali
+texturecraft	Mesh maps	Mappe della mesh
+texturecraft	Bake mesh maps and use smart materials.	Esegui il bake delle mappe della mesh e usa i materiali smart.
+texturecraft	Paint textures on 3D models.	Dipingi texture sui modelli 3D.
+	Hide community apps	Nascondi le app della community
+materialcraft	Procedural material design	Progettazione procedurale di materiali
+materialcraft	Build materials with node graphs.	Crea materiali con grafi di nodi.
+materialcraft	Create tileable PBR materials and export texture maps.	Crea materiali PBR ripetibili senza giunture ed esporta le mappe delle texture.
+materialcraft	Node graphs	Grafi di nodi
+materialcraft	Combine noises, patterns and filters.	Combina rumori, pattern e filtri.
+materialcraft	Live previews	Anteprime in tempo reale
+materialcraft	Preview materials in 2D and on 3D models.	Visualizza l'anteprima dei materiali in 2D e sui modelli 3D.
+	Advanced	Avanzate
+	Migrate Flatpak bundles to Fortibyte OCI (experimental)	Migra i bundle Flatpak a Fortibyte OCI (sperimentale)
+	On update, switch first party apps when the matching package is available. Otherwise, keep using bundles.	Durante l'aggiornamento, passa le app ufficiali al pacchetto corrispondente quando è disponibile. Altrimenti continua a usare i bundle.
+	The OCI repository is a preview with GPG verification disabled.	Il repository OCI è un'anteprima con la verifica GPG disattivata.
+anicraft	2D vector animation	Animazione vettoriale 2D
+anicraft	Vector animation on a timeline you know.	Animazione vettoriale su una timeline che conosci già.
+anicraft	Open-source 2D vector animation, built in pure Rust.	Animazione vettoriale 2D open source, scritta interamente in Rust.
+anicraft	Familiar by design	Un'interfaccia familiare
+anicraft	Stage, tools, timeline, layers, keyframes, Properties and Library sit where animators expect them, with onion skinning for in-betweening.	Stage, strumenti, timeline, livelli, keyframe, Proprietà e Libreria si trovano dove gli animatori se li aspettano, con l'onion skinning per gli intercalari.
+anicraft	Tweens that ease	Interpolazioni fluide
+anicraft	Classic tweens with eight easing presets and custom ease curves, plus shape tweens that morph one vector contour into another.	Interpolazioni classiche con otto preset di andamento e curve di andamento personalizzate, più interpolazioni di forma che trasformano un contorno vettoriale in un altro.
+	Version pinned to {version}. Click to unlock.	Versione bloccata alla {version}. Fai clic per sbloccare.
+	Unlock version?	Sbloccare la versione?
+	{app} is pinned to {version}. Follow the latest release instead?	{app} è bloccata alla versione {version}. Vuoi seguire invece l'ultima versione?
+	Unlock	Sblocca
+	AI agents	Agenti IA
+	While this is on, AI apps that use MCP, such as Claude, Cursor or LM Studio, can work with every installed Craft app through one entry. While it is off, no agent can reach them, and the entries added here are removed.	Quando è attiva, le app di IA che usano MCP, come Claude, Cursor o LM Studio, possono lavorare con tutte le app Craft installate tramite un'unica voce. Quando è disattivata, nessun agente può raggiungerle e le voci aggiunte da qui vengono rimosse.
+	Quick install	Installazione rapida
+	Adds the Craft apps to that client. Restart the client afterwards.	Aggiunge le app Craft a quel client. Poi riavvia il client.
+	Other clients	Altri client
+	Copy the configuration and paste it into the client's MCP settings.	Copia la configurazione e incollala nelle impostazioni MCP del client.
+	Copy JSON	Copia JSON
+	Copy for VS Code	Copia per VS Code
+	Copy for Codex (TOML)	Copia per Codex (TOML)
+	Configuration copied.	Configurazione copiata.
+	{client} loads its MCP servers only when it starts, so the Craft apps appear after a restart. Restarting closes {client}, including a reply it is still writing.	{client} carica i server MCP solo all'avvio, quindi le app Craft compaiono dopo un riavvio. Il riavvio chiude {client}, compresa una risposta che sta ancora scrivendo.
+	Restart {client}	Riavvia {client}
+	Restarting {client}…	Riavvio di {client}…
+	The Craft gateway (craft-ai-mcp) is not installed beside the launcher.	Il gateway Craft (craft-ai-mcp) non è installato accanto al launcher.
+	Let AI agents use Craft apps	Consenti agli agenti IA di usare le app Craft
+	Apps agents can reach: {count}	App raggiungibili dagli agenti: {count}
+	Added	Aggiunto
+	Remove	Rimuovi
+	Add	Aggiungi
+	Fonts	Font
+	Allow font downloads	Consenti il download dei font
+	Couldn't change the font download setting: {e}	Impossibile modificare l'impostazione per il download dei font: {e}
+	Fonts download from their sources only when you install one. Font previews have their own setting below. Every Craft app shares this setting.	I font vengono scaricati dalle loro fonti solo quando ne installi uno. Le anteprime dei font hanno un'impostazione a parte qui sotto. Tutte le app Craft condividono questa impostazione.
+	Sources	Fonti
+	Apps	App
+	Fonts for every Craft app	Font per tutte le app Craft
+	Show font previews	Mostra le anteprime dei font
+	Font preview server	Server delle anteprime dei font
+	Couldn't use this server: {e}	Impossibile usare questo server: {e}
+	Couldn't change the font previews setting: {e}	Impossibile modificare l'impostazione delle anteprime dei font: {e}
+	Set by {name} in the environment.	Impostato da {name} nell'ambiente.
+	Fonts you haven't installed show their previews from this server, and installs try it first. Empty uses the default server.	I font che non hai installato mostrano l'anteprima da questo server, e le installazioni lo provano per primo. Se il campo è vuoto si usa il server predefinito.
+	Enable developer builds	Attiva le versioni per sviluppatori
+	Enable developer builds?	Attivare le versioni per sviluppatori?
+	Install developer build	Installa la versione per sviluppatori
+	New builds as the apps evolve. Stable copies stay separate.	Nuove build man mano che le app evolvono. Le copie stabili restano separate.
+	No developer build is available yet.	Non è ancora disponibile una versione per sviluppatori.
+	Only this developer build will be removed. Stable copies and user data are kept.	Verrà rimossa solo questa versione per sviluppatori. Le copie stabili e i dati utente vengono conservati.
+	Only verified, isolated builds are installable. Turning this off never deletes installed copies or their data.	Si possono installare solo build verificate e isolate. Disattivando questa opzione le copie installate e i loro dati non vengono mai eliminati.
+	Open stable	Apri la versione stabile
+	Developer Builds	Versioni per sviluppatori
+	Developer Build	Versione per sviluppatori
+	Developer builds are off. Installed copies and their data are kept.	Le versioni per sviluppatori sono disattivate. Le copie installate e i loro dati vengono conservati.
+	Developer build installation is unavailable on this platform.	L'installazione delle versioni per sviluppatori non è disponibile su questa piattaforma.
+	Show installed copy	Mostra la copia installata
+	Stable	Stabile
+	These are developer builds. They will have issues and may lose work.	Queste sono versioni per sviluppatori. Avranno problemi e potresti perdere il lavoro.
+	They install separately with separate settings. Keep backups: files saved by a newer build may not open in stable versions.	Si installano a parte, con impostazioni separate. Tieni dei backup: i file salvati con una build più recente potrebbero non aprirsi nelle versioni stabili.
+	Try nightly builds	Prova le build nightly
+	Turn off developer builds	Disattiva le versioni per sviluppatori
+	Uninstall developer build	Disinstalla la versione per sviluppatori
+	Uninstall developer build?	Disinstallare la versione per sviluppatori?
+	Uninstall developer build…	Disinstalla la versione per sviluppatori…
+	Developer builds are off.	Le versioni per sviluppatori sono disattivate.
+	Installed copies and their data are kept. To discover new builds, enable developer builds in Settings.	Le copie installate e i loro dati vengono conservati. Per scoprire nuove build, attiva le versioni per sviluppatori nelle Impostazioni.
+	Installed developer build	Versione per sviluppatori installata
+	Nightly builds use a separate install and settings. Stable updates stay unchanged.	Le build nightly usano un'installazione e impostazioni separate. Gli aggiornamenti stabili restano invariati.
+	Could not check for developer builds.	Impossibile cercare le versioni per sviluppatori.
+	No developer builds are available yet.	Non ci sono ancora versioni per sviluppatori disponibili.
+	The developer channel is updated automatically every night with the latest code. It may have bugs, performance and stability issues, and unfinished work. Please use the stable channel for important work.	Il canale per sviluppatori viene aggiornato automaticamente ogni notte con il codice più recente. Può contenere bug, problemi di prestazioni e di stabilità e funzioni incomplete. Per il lavoro importante usa il canale stabile.
+	Developer builds let you try new work early, but they will have bugs and may lose unsaved work.	Le versioni per sviluppatori ti permettono di provare in anticipo le novità, ma conterranno bug e potresti perdere il lavoro non salvato.
+	They install alongside your stable apps with their own settings and data, leaving your stable setup untouched. Always back up important files before opening them in a developer build, as newer saves may not open in stable versions.	Si installano accanto alle tue app stabili, con impostazioni e dati propri, e lasciano intatta la tua configurazione stabile. Fai sempre un backup dei file importanti prima di aprirli in una versione per sviluppatori, perché i file salvati con versioni più recenti potrebbero non aprirsi nelle versioni stabili.
+	You can turn this off at any time without deleting your installed developer builds or their data.	Puoi disattivare questa opzione in qualsiasi momento senza eliminare le versioni per sviluppatori installate né i loro dati.
+	{month}/{day}/{year}	{day}/{month}/{year}
+	Nightly builds	Build nightly
+	Discover nightly builds (Developer Builds page)	Scopri le build nightly (pagina Versioni per sviluppatori)
+	Separate installs, settings and data. Turning this off keeps installed copies and their data.	Installazioni, impostazioni e dati separati. Disattivando l'opzione, le copie installate e i loro dati vengono conservati.
+	Developer builds aren't available on this platform yet.	Le versioni per sviluppatori non sono ancora disponibili su questa piattaforma.
+	Betas and release candidates can replace your stable installation.	Le beta e le release candidate possono sostituire la tua installazione stabile.
+	Previous verified result is stale. Check again before installing.	L'ultimo esito della verifica non è più attuale. Ricontrolla prima di installare.
+	Last verified: {ago}	Ultima verifica: {ago}
+	Last attempt: {ago}	Ultimo tentativo: {ago}
+	Retry available in {minutes} min	Nuovo tentativo possibile tra {minutes} min
+	Announcements	Annunci
+	No announcements	Nessun annuncio
+@plural	Announcements, {n} unread|Announcements, {n} unread	Annunci, {n} non letto|Annunci, {n} non letti
+	Go back to {version}?	Tornare alla versione {version}?
+	{app} {installed} isn't published, so if going back to {chosen} fails, the launcher reinstalls {fallback} instead. That's most likely the version you have.	{app} {installed} non è pubblicata, quindi se il ritorno a {chosen} non riesce, il launcher reinstalla al suo posto {fallback}. Con ogni probabilità è la versione che hai già.
+	Go back	Torna indietro
+	{app} {version} isn't published any more, so it couldn't be put back if going back fails.	{app} {version} non è più pubblicata, quindi non si potrebbe ripristinare se il ritorno alla versione precedente non riesce.
+	Going back to an older version of {app} isn't available for this kind of install yet.	Il ritorno a una versione precedente di {app} non è ancora disponibile per questo tipo di installazione.
+	Release notes are unavailable.	Le note di rilascio non sono disponibili.
+
+# Fortibyte: descrizioni delle schede del catalogo locale e frasi aggiunte dal fork.
+photocraft	layered photo editor	editor di foto a livelli
+lightcraft	non-destructive photo development	sviluppo foto non distruttivo
+pdfcraft	PDF reader and editor	lettore ed editor PDF
+wordcraft	word processor	elaboratore di testi
+gridcraft	spreadsheet	foglio di calcolo
+deckcraft	presentations	presentazioni
+filmcraft	video editing	montaggio video
+vectorcraft	vector graphics	grafica vettoriale
+designcraft	page layout	impaginazione
+soundcraft	audio recording and editing	registrazione e montaggio audio
+cadcraft	CAD technical drawing	disegno tecnico CAD
+craft-anything	how a program works	come funziona un programma
+effectcraft	motion graphics and effects	grafica animata ed effetti
+figcraft	interface design	progettazione di interfacce
+anicraft	2D animation	animazione 2D
+materialcraft	node-based 3D materials	materiali 3D a nodi
+stencilcraft	laser cutting preparation	preparazione per taglio laser
+artcraft	images and video with artificial intelligence	immagini e video con l'intelligenza artificiale
+photocraft	Photo editing with layers and masks	Fotoritocco con livelli e maschere
+photocraft	Editable adjustments	Regolazioni modificabili
+photocraft	Curves, levels and hue are applied on adjustment layers that can be reordered, turned off or limited with a mask.	Curve, livelli e tonalità si applicano su livelli di regolazione che possono essere riordinati, disattivati o limitati con una maschera.
+photocraft	Selections and masks	Selezioni e maschere
+photocraft	Selections can be refined along edges and converted into layer masks, vector paths or shapes.	Le selezioni si possono rifinire lungo i contorni e convertire in maschere di livello, tracciati vettoriali o forme.
+photocraft	PSD and PSB documents	Documenti PSD e PSB
+photocraft	PSD files can be opened and saved, and large PSB documents can be opened.	Si possono aprire e salvare file PSD e aprire documenti PSB di grandi dimensioni.
+lightcraft	Non-destructive RAW photo development	Sviluppo fotografico RAW non distruttivo
+lightcraft	Light adjustments	Regolazione della luce
+lightcraft	Exposure, contrast, highlights, shadows, whites and blacks are adjusted separately.	Esposizione, contrasto, alte luci, ombre, bianchi e neri si regolano separatamente.
+lightcraft	White balance and color	Bilanciamento del bianco e colore
+lightcraft	White balance has temperature and tint controls. The color mixer adjusts hue, saturation and luminance by color range.	Il bilanciamento del bianco ha controlli per temperatura e tinta. Il mixer del colore regola tonalità, saturazione e luminanza per intervallo cromatico.
+lightcraft	Local adjustments	Correzioni localizzate
+lightcraft	Brush, gradients and color or luminance range selections define the areas where corrections are applied.	Pennello, gradienti e selezioni per colore o luminanza delimitano le aree su cui applicare le correzioni.
+pdfcraft	Reading, editing and reorganizing PDF documents	Lettura, modifica e riordino di documenti PDF
+pdfcraft	Page organization	Organizzazione delle pagine
+pdfcraft	Thumbnails let you reorder, rotate or delete pages and insert pages from other PDFs.	Le miniature permettono di riordinare, ruotare o eliminare le pagine e di inserirne da altri PDF.
+pdfcraft	Merge and split	Unione e divisione
+pdfcraft	Several files can be combined into a single PDF. A document can be split into several files, or selected pages can be extracted from it.	Più file possono confluire in un solo PDF. Un documento si può dividere in più file o estrarne le pagine selezionate.
+pdfcraft	Text recognition	Riconoscimento del testo
+pdfcraft	Optical character recognition, OCR, makes the text of scans searchable.	Il riconoscimento ottico dei caratteri, OCR, rende ricercabile il testo delle scansioni.
+wordcraft	Writing and laying out DOCX documents	Scrittura e impaginazione di documenti DOCX
+wordcraft	Text styles	Stili di testo
+wordcraft	Text and paragraph styles can be created, updated and reused in the document.	Gli stili di testo e di paragrafo si possono creare, aggiornare e riutilizzare nel documento.
+wordcraft	Comments and revisions	Commenti e revisioni
+wordcraft	You can add comments, track changes and accept or reject revisions.	Si possono aggiungere commenti, tenere traccia delle modifiche e accettare o rifiutare le revisioni.
+wordcraft	Mail merge	Stampa unione
+wordcraft	A CSV file feeds the mail merge fields. The result can be previewed and saved as a document.	Un file CSV alimenta i campi di stampa unione. Il risultato si può vedere in anteprima e salvare come documento.
+gridcraft	XLSX spreadsheets with formulas and charts	Fogli di calcolo XLSX con formule e grafici
+gridcraft	Dynamic arrays	Matrici dinamiche
+gridcraft	A formula can return several results and spill them into adjacent cells. Recalculation takes dependencies between cells into account.	Una formula può restituire più risultati e distribuirli nelle celle adiacenti. Il ricalcolo tiene conto delle dipendenze tra le celle.
+gridcraft	Filters and subtotals	Filtri e subtotali
+gridcraft	Sorting, filters and subtotals let you examine data by group.	Ordinamento, filtri e subtotali permettono di esaminare i dati per gruppi.
+gridcraft	Data exchange	Scambio di dati
+gridcraft	Besides XLSX files, CSV and TSV files can be read and written. Saved values are imported from XLSB and ODS sheets.	Oltre ai file XLSX, si possono leggere e scrivere file CSV e TSV. Dai fogli XLSB e ODS si importano i valori salvati.
+deckcraft	Creating and presenting slide shows	Creazione e proiezione di presentazioni
+deckcraft	Slide masters and themes	Schemi e temi
+deckcraft	Slide masters and layouts define the position and formatting of placeholders. Themes bring together color and font schemes.	Gli schemi e i layout definiscono posizione e formattazione dei segnaposto. I temi raccolgono gli schemi di colori e caratteri.
+deckcraft	Animations and transitions	Animazioni e transizioni
+deckcraft	Elements can be animated, and you can set the transitions used when moving to the next slide.	Si possono animare gli elementi e impostare le transizioni usate nel passaggio alla diapositiva successiva.
+deckcraft	Presenter view	Vista del relatore
+deckcraft	The presentation can run full screen, with presenter view and rehearse timings.	La presentazione si può eseguire a schermo intero, con vista del relatore e prova dei tempi.
+filmcraft	Non-linear video editing, color correction and mixing	Montaggio video non lineare, correzione del colore e mixaggio
+filmcraft	Three-point editing	Montaggio a tre punti
+filmcraft	The clip's in and out points mark the range to insert or overwrite in the sequence.	I punti di ingresso e di uscita della clip delimitano l'intervallo da inserire o sovrascrivere nella sequenza.
+filmcraft	Color correction	Correzione del colore
+filmcraft	The color panel adjusts temperature, tint, exposure, contrast and saturation, with separate controls for highlights and shadows.	Il pannello colore regola temperatura, tinta, esposizione, contrasto e saturazione, con controlli distinti per luci e ombre.
+filmcraft	Audio mixing and metering	Mixaggio e misurazione audio
+filmcraft	The mixer handles tracks and clips. The meters report loudness and true peak.	Il mixer gestisce tracce e clip. I misuratori riportano sonorità e picco reale.
+vectorcraft	Vector drawing and illustration	Disegno e illustrazione vettoriale
+vectorcraft	Paths and shapes	Tracciati e forme
+vectorcraft	The pen draws paths. Boolean operations let you combine shapes by working on their outlines.	La penna disegna i tracciati. Le operazioni booleane permettono di combinare le forme agendo sui contorni.
+vectorcraft	Fills and gradients	Riempimenti e sfumature
+vectorcraft	Swatches, gradients and transparency controls let you define how shapes look.	Campioni, sfumature e controlli di trasparenza consentono di definire l'aspetto delle forme.
+vectorcraft	Export for screen	Esportazione per lo schermo
+vectorcraft	The drawing can be exported to PNG, JPEG or WebP.	Il disegno si può esportare in PNG, JPEG o WebP.
+designcraft	Page layout and typesetting	Impaginazione e composizione tipografica
+designcraft	Text flow	Flusso del testo
+designcraft	Text flows between threaded frames and can wrap around objects.	Il testo scorre tra cornici collegate e si può disporre attorno agli oggetti.
+designcraft	Paragraph composition	Composizione dei paragrafi
+designcraft	Text composition includes hyphenation, justification, margin alignment and a baseline grid.	La composizione del testo prevede sillabazione, giustificazione, allineamento ai margini e griglia delle linee di base.
+designcraft	Publishing formats	Formati di pubblicazione
+designcraft	The document can be exported to PDF, EPUB or PNG. The IDML format can be imported and exported.	Il documento si può esportare in PDF, EPUB o PNG. Il formato IDML si può importare ed esportare.
+soundcraft	Multitrack recording, editing and mixing	Registrazione, montaggio e mixaggio multitraccia
+soundcraft	Loop recording	Registrazione in ciclo
+soundcraft	Loop recording can keep each take in a separate playlist.	La registrazione in ciclo può conservare ciascuna ripresa in una playlist distinta.
+soundcraft	Mixer and automation	Mixer e automazione
+soundcraft	The mixer handles sends and buses. Volume, pan and effect parameters can be automated.	Il mixer gestisce mandate e bus. Si possono automatizzare il volume, la posizione stereo e i parametri degli effetti.
+soundcraft	MIDI editor	Editor MIDI
+soundcraft	The editor grid lets you edit notes and their velocity, and quantize or transpose them.	La griglia dell'editor consente di modificare le note e la loro dinamica, quantizzarle o trasporle.
+cadcraft	CAD technical drawing and dimensioning	Disegno tecnico CAD e quotatura
+cadcraft	Precision drawing	Disegno di precisione
+cadcraft	Object snaps let you pick key points on objects. The command line accepts coordinates and distances.	Gli agganci consentono di selezionare punti notevoli degli oggetti. La riga di comando accetta coordinate e distanze.
+cadcraft	Associative dimensions	Quote associative
+cadcraft	Associative dimensions follow changes to the geometry they are linked to.	Le quote associative seguono le modifiche della geometria a cui sono collegate.
+cadcraft	DXF and DWG drawings	Disegni DXF e DWG
+cadcraft	DXF and DWG drawings can be opened, saved in R2000 version and exported to SVG or PNG.	Si possono aprire disegni DXF e DWG, salvarli nella versione R2000 ed esportarli in SVG o PNG.
+craft-anything	Studying how websites and programs work	Studio del funzionamento di siti e programmi
+craft-anything	Project page	Pagina del progetto
+craft-anything	The page reports the ongoing activities in plain language and presents the questions and decisions that need confirmation.	La pagina riporta in linguaggio corrente le attività in corso e presenta le domande e le decisioni che richiedono conferma.
+craft-anything	Evidence and open points	Evidenze e punti aperti
+craft-anything	The advanced view collects evidence, items to clarify and activity logs.	La vista avanzata raccoglie evidenze, elementi da chiarire e registri delle attività.
+craft-anything	Web viewer	Visualizzatore Web
+craft-anything	The viewer identifies the file type directly in the browser.	Il visualizzatore indica il tipo di file direttamente nel browser.
+effectcraft	Motion graphics and visual effects compositing	Grafica animata e composizione di effetti visivi
+effectcraft	Keyframes	Fotogrammi chiave
+effectcraft	Keyframes set values over time. The graph editor lets you adjust the interpolation between one value and the next.	I fotogrammi chiave impostano i valori nel tempo. L'editor grafico permette di regolare l'interpolazione tra un valore e l'altro.
+effectcraft	Masks and effects	Maschere ed effetti
+effectcraft	Masks are drawn with the pen and can be feathered. Layer effects include blurs, distortions and color corrections.	Le maschere si disegnano con la penna e si possono sfumare. Tra gli effetti sui livelli ci sono sfocature, distorsioni e correzioni del colore.
+effectcraft	Export queue	Coda di esportazione
+effectcraft	The render queue collects the compositions to export. Available formats include MP4, WebM and PNG image sequences.	La coda di rendering raccoglie le composizioni da esportare. Tra i formati disponibili ci sono MP4, WebM e sequenze di immagini PNG.
+figcraft	Interface design and interactive prototypes	Progettazione di interfacce e prototipi interattivi
+figcraft	Auto layout	Layout automatico
+figcraft	Elements are arranged in rows, columns or grids with rules for spacing, alignment and sizing.	Gli elementi si dispongono su righe, colonne o griglie con regole di spaziatura, allineamento e dimensionamento.
+figcraft	Components and variants	Componenti e varianti
+figcraft	Components can have several variants. Instances keep their local changes when the main component changes.	I componenti possono avere più varianti. Le istanze mantengono le modifiche locali quando cambia il componente principale.
+figcraft	Interactions and preview	Interazioni e anteprima
+figcraft	The prototype links events to actions and transitions. The preview lets you try them in a device frame.	Il prototipo associa eventi ad azioni e transizioni. L'anteprima consente di provarli nel riquadro di un dispositivo.
+anicraft	Multi-layer 2D vector animation	Animazione vettoriale 2D su più livelli
+anicraft	Vector drawing	Disegno vettoriale
+anicraft	Pen, pencil and shape tools are used to draw on the stage. Paths are refined by working on anchor points and curve handles.	Penna, matita e strumenti forma servono a disegnare sulla scena. I tracciati si rifiniscono intervenendo sui nodi e sulle maniglie delle curve.
+anicraft	Tweening between frames	Interpolazione tra fotogrammi
+anicraft	Classic tweens control the transition between keyframes. Shape tweens morph one vector outline into another.	L'interpolazione classica regola il passaggio tra fotogrammi chiave. L'interpolazione di forma trasforma un contorno vettoriale in un altro.
+anicraft	Adjacent frames view	Vista dei fotogrammi adiacenti
+anicraft	Previous and next frames can be overlaid on the current frame as a drawing reference.	I fotogrammi precedenti e successivi si possono sovrapporre a quello corrente come riferimento per il disegno.
+texturecraft	Texture painting directly on 3D models	Pittura di texture direttamente su modelli 3D
+texturecraft	Per-channel painting	Pittura per canale
+texturecraft	Layers let you set blending for each texture channel and limit where it applies with masks.	I livelli consentono di impostare la fusione per ciascun canale della texture e di limitare l'applicazione con maschere.
+texturecraft	Maps baked from geometry	Mappe ricavate dalla geometria
+texturecraft	Maps can be baked from the model geometry and used as inputs for materials.	Si possono calcolare mappe a partire dalla geometria del modello e usarle come input per i materiali.
+texturecraft	Texture export	Esportazione delle texture
+texturecraft	Textures can be exported to PNG, TIFF or EXR, including as UDIM tiles.	Si possono esportare texture in PNG, TIFF o EXR, anche in riquadri UDIM.
+materialcraft	Designing 3D materials with a node editor	Progettazione di materiali 3D con un editor a nodi
+materialcraft	Node parameters	Parametri dei nodi
+materialcraft	The library shows node previews. Each node's parameters are edited in the properties panel.	La libreria mostra le anteprime dei nodi. I parametri di ciascun nodo si modificano dal pannello delle proprietà.
+materialcraft	Tileable patterns	Motivi ripetibili
+materialcraft	Pattern and noise nodes generate textures that can be tiled with no visible seams.	I nodi per motivi e rumore generano texture che si possono affiancare senza giunzioni visibili.
+materialcraft	Map export	Esportazione delle mappe
+materialcraft	Base color, normal, roughness, metallic, height and ambient occlusion maps can be exported.	Si possono esportare mappe di colore di base, normali, rugosità, metallicità, altezza e occlusione ambientale.
+stencilcraft	Preparing shapes for laser, blade and vinyl cutting	Preparazione di sagome per taglio laser, a lama e su vinile
+stencilcraft	Kerf compensation	Compensazione del taglio
+stencilcraft	Outlines can be offset to account for the kerf width, with miter, round or bevel joins.	I contorni si possono spostare per tenere conto della larghezza del taglio, con raccordi a spigolo, arrotondati o smussati.
+stencilcraft	Tiling across sheets	Suddivisione su fogli
+stencilcraft	A large drawing can be split across several sheets with overlap and registration marks.	Un disegno di grandi dimensioni può essere suddiviso su più fogli con sovrapposizione e segni di registro.
+stencilcraft	Drawing export	Esportazione del disegno
+stencilcraft	The prepared drawing can be exported to SVG, DXF or G-code.	Il disegno preparato si può esportare in SVG, DXF o G-code.
+artcraft	Creating images and video with artificial intelligence	Creazione di immagini e video con intelligenza artificiale
+artcraft	2D compositing	Composizione 2D
+artcraft	The canvas combines image layers and drawing tools. Subjects can be separated from the background to place them in the composition.	La tela combina livelli di immagine e strumenti di disegno. I soggetti si possono separare dallo sfondo per inserirli nella composizione.
+artcraft	3D scene composition	Composizione della scena 3D
+artcraft	You can position backgrounds, objects and characters in the scene and set up the framing before generation.	Si possono posizionare sfondi, oggetti e personaggi nella scena e definire l'inquadratura prima della generazione.
+artcraft	Editing selected areas	Modifica di aree selezionate
+artcraft	Drawing and masks mark the areas of the image where the generative edit is applied.	Disegno e maschere indicano le zone dell'immagine in cui applicare la modifica generativa.
+photocraft	A document can combine images, text and vector shapes. Brushes, layer styles and filters are used to refine the composition.	Il documento può combinare immagini, testo e forme vettoriali. Pennelli, stili di livello e filtri servono a rifinire la composizione.
+lightcraft	The library groups photos into albums and folders. Search can filter shots by rating, camera or ISO sensitivity.	La libreria raggruppa le foto in album e cartelle. La ricerca può filtrare gli scatti per valutazione, fotocamera o sensibilità ISO.
+pdfcraft	Text in the document can be searched and selected, with a choice of continuous, single-page or two-page view. The reader shows comments and lets you open attachments.	Si può cercare e selezionare il testo del documento e scegliere tra vista continua, a pagina singola o a due pagine. Il lettore mostra i commenti e permette di aprire gli allegati.
+wordcraft	A document can include tables, images and footnotes. Page layout includes columns and a different header for the first page.	Il documento può includere tabelle, immagini e note a piè di pagina. L'impaginazione comprende colonne e intestazioni differenziate tra la prima pagina e le altre.
+gridcraft	Data can be organized in tables, checked with data validation rules and summarized in pivot tables.	I dati si possono organizzare in tabelle, controllare con regole di convalida e riepilogare in tabelle pivot.
+deckcraft	Slides can contain text, images, tables and charts. Presentations in PPTX format can be opened and saved.	Le diapositive possono contenere testo, immagini, tabelle e grafici. Le presentazioni in formato PPTX si possono aprire e salvare.
+filmcraft	A sequence is built on a multitrack timeline, where clips are inserted and edit points are adjusted. The project can be exported to MP4 with H.264 video and AAC audio.	La sequenza si costruisce su una timeline multitraccia, dove si inseriscono le clip e si modificano i punti di montaggio. Il progetto si può esportare in MP4 con video H.264 e audio AAC.
+vectorcraft	Illustrations are built from paths and shapes, organized in layers. SVG and PDF files can be imported and exported.	Le illustrazioni si costruiscono con tracciati e forme, organizzati in livelli. I file SVG e PDF si possono importare ed esportare.
+designcraft	A document can be laid out on spreads, with text frames, tables, and paragraph and character styles.	Il documento si può impaginare su pagine affiancate, con cornici di testo, tabelle e stili di paragrafo e di carattere.
+soundcraft	Clips are edited in the edit window and balanced in the mixer. The full mix or stems are exported to WAV, AIFF or FLAC.	Le clip si montano nella finestra di modifica e si regolano nel mixer. Il mix completo o gli stem si esportano in WAV, AIFF o FLAC.
+cadcraft	Entities are drawn in model space and organized in layers. Paper space collects the drawing views to lay out for printing.	Le entità si disegnano nello spazio modello e si organizzano in livelli. Lo spazio carta raccoglie le viste del disegno da impaginare per la stampa.
+craft-anything	Consultation mode lets you ask questions about how the program under examination works.	La modalità di consultazione consente di porre domande sul funzionamento del programma che si sta esaminando.
+effectcraft	A composition can bring together text, shapes, video footage and other compositions. Layer properties can be animated over time.	Una composizione può riunire testo, forme, riprese video e altre composizioni. Le proprietà dei livelli si possono animare nel tempo.
+figcraft	Screens are composed in frames with layers, text and vector graphics. Prototypes link screens to simulate navigation.	Le schermate si compongono in riquadri con livelli, testi e grafica vettoriale. I prototipi collegano le schermate per simulare la navigazione.
+anicraft	Drawings and symbols are composed on the stage. The timeline organizes layers and frames and can include guide layers and masks.	I disegni e i simboli si compongono sulla scena. La timeline organizza livelli e fotogrammi e può includere livelli guida e maschere.
+texturecraft	Materials are applied to the model surface with brushes, layers and masks. The 2D view sits next to the preview on the 3D model.	I materiali si applicano alla superficie del modello con pennelli, livelli e maschere. La vista 2D affianca l'anteprima sul modello 3D.
+materialcraft	A material is built by connecting primitives and functions in a graph. Changes are visible in the 2D view and on the 3D model.	Il materiale si costruisce collegando primitive e funzioni in un grafo. Le modifiche sono visibili nella vista bidimensionale e sul modello 3D.
+stencilcraft	Shapes can be duplicated, mirrored and aligned. Paths can be joined, closed or simplified before cutting.	Le forme si possono duplicare, specchiare e allineare. I tracciati si possono unire, chiudere o semplificare prima del taglio.
+artcraft	Images can be generated from text prompts. A starting image can be animated to produce a video.	Le immagini si possono generare da indicazioni testuali. Un'immagine di partenza può essere animata per ottenere un video.
+	Details	Dettagli
+	Availability	Disponibilità
+	Last updated	Ultimo aggiornamento
+	Source project platforms	Piattaforme del progetto originale

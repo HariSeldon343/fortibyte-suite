@@ -1,0 +1,23 @@
+SoundCraft
+Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+Antonio Silvestro Amodeo, trading as Fortibyte (https://fortibyte.it), owns the Fortibyte Marks.
+They include the Fortibyte name, wordmark and shield, the name Suonobyte when used as a
+product name, and the shield-based Fortibyte icons supplied with Suonobyte.
+These marks fall outside the MIT OR Apache-2.0 code license. The terms for their use are in
+assets/brand/LICENSE-brand.txt.
+Unbranded gray placeholders in assets/brand/neutral/ replace the original ArtCraft logos. The
+placeholders are not marks.
+
+Third-party material
+
+This product bundles third-party material under its own licenses, listed below. The per-file
+list (author, source, license) is in ATTRIBUTION.md.
+
+None: every bundled asset is original to SoundCraft. Icons are drawn in code; demo audio is
+synthesised in code. The egui default fonts (Ubuntu-Light, Hack, Noto Emoji, Emoji Icon Font) ship
+inside the egui crate under their own open licenses (see ATTRIBUTION.md).
+
+Basato su SoundCraft dell'ArtCraft Team, licenza MIT o Apache 2.0.

@@ -1,0 +1,116 @@
+{
+  "selection": "Fortibyte fork: development builds are turned off. These files are plain grey placeholders, not the upstream Pre-Release artwork and not marks.",
+  "official_app_ids": [
+    "photocraft",
+    "vectorcraft",
+    "filmcraft",
+    "lightcraft",
+    "pdfcraft",
+    "effectcraft",
+    "anicraft",
+    "designcraft",
+    "figcraft",
+    "soundcraft",
+    "wordcraft",
+    "deckcraft",
+    "cadcraft",
+    "gridcraft",
+    "texturecraft",
+    "materialcraft",
+    "craft-anything",
+    "artcraft-launcher"
+  ],
+  "runtime_tint": false,
+  "assets": {
+    "photocraft": {
+      "output": "photocraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "vectorcraft": {
+      "output": "vectorcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "filmcraft": {
+      "output": "filmcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "lightcraft": {
+      "output": "lightcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "pdfcraft": {
+      "output": "pdfcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "effectcraft": {
+      "output": "effectcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "anicraft": {
+      "output": "anicraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "designcraft": {
+      "output": "designcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "figcraft": {
+      "output": "figcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "soundcraft": {
+      "output": "soundcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "wordcraft": {
+      "output": "wordcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "deckcraft": {
+      "output": "deckcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "cadcraft": {
+      "output": "cadcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "gridcraft": {
+      "output": "gridcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "texturecraft": {
+      "output": "texturecraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "materialcraft": {
+      "output": "materialcraft.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "craft-anything": {
+      "output": "craft-anything.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    },
+    "artcraft-launcher": {
+      "output": "artcraft-launcher.png",
+      "output_sha256": "50ab551b225482544edcebf7ee0f02c5a5050e40649381fc3d33c1bd3b40279d",
+      "kind": "generated plain grey placeholder"
+    }
+  }
+}

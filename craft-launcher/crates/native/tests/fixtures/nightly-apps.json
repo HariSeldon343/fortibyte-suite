@@ -1,0 +1,1004 @@
+{
+  "apps": {
+    "anicraft": {
+      "default_branch": "main",
+      "display_name": "Animabyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "anicraft-bin",
+          "entrypoint": "anicraft"
+        },
+        "macos-aarch64": {
+          "binary": "Animabyte Nightly.app/Contents/MacOS/Animabyte",
+          "entrypoint": "Animabyte Nightly.app/Contents/MacOS/Animabyte"
+        },
+        "windows-x86_64": {
+          "binary": "anicraft.exe",
+          "entrypoint": "anicraft.exe"
+        }
+      },
+      "env_prefix": "ANICRAFT",
+      "note": "Animabyte nightly-v1 Windows x86_64 GUI ZIP (anicraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (anicraft) with anicraft-bin beside it, and macOS aarch64 notarized app ZIP (Animabyte Nightly.app), published together in one release.",
+      "repository": "storytold/anicraft",
+      "targets": [
+        {
+          "asset_pattern": "anicraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.animabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "anicraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.animabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "anicraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.animabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "artcraft": {
+      "default_branch": "main",
+      "note": "Public Studio uses custom OS publish workflows, not the shared Rust release caller; adapter remains separate/unimplemented.",
+      "repository": "storytold/artcraft",
+      "targets": []
+    },
+    "cadcraft": {
+      "default_branch": "main",
+      "display_name": "Disegnobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "cadcraft-bin",
+          "entrypoint": "cadcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Disegnobyte Nightly.app/Contents/MacOS/Disegnobyte",
+          "entrypoint": "Disegnobyte Nightly.app/Contents/MacOS/Disegnobyte"
+        },
+        "windows-x86_64": {
+          "binary": "cadcraft.exe",
+          "entrypoint": "cadcraft.exe"
+        }
+      },
+      "env_prefix": "CADCRAFT",
+      "note": "Disegnobyte nightly-v1 Windows x86_64 GUI ZIP (cadcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (cadcraft) with cadcraft-bin beside it, and macOS aarch64 notarized app ZIP (Disegnobyte Nightly.app), published together in one release.",
+      "repository": "storytold/cadcraft",
+      "targets": [
+        {
+          "asset_pattern": "cadcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.disegnobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "cadcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.disegnobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "cadcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.disegnobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "craft-anything": {
+      "default_branch": "main",
+      "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
+      "repository": "storytold/craft-anything",
+      "targets": []
+    },
+    "craft-launcher": {
+      "default_branch": "main",
+      "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
+      "repository": "storytold/craft-launcher",
+      "targets": []
+    },
+    "deckcraft": {
+      "default_branch": "main",
+      "display_name": "Slidebyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "deckcraft-bin",
+          "entrypoint": "deckcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Slidebyte Nightly.app/Contents/MacOS/Slidebyte",
+          "entrypoint": "Slidebyte Nightly.app/Contents/MacOS/Slidebyte"
+        },
+        "windows-x86_64": {
+          "binary": "deckcraft.exe",
+          "entrypoint": "deckcraft.exe"
+        }
+      },
+      "env_prefix": "DECKCRAFT",
+      "note": "Slidebyte nightly-v1 Windows x86_64 GUI ZIP (deckcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (deckcraft) with deckcraft-bin beside it, and macOS aarch64 notarized app ZIP (Slidebyte Nightly.app), published together in one release.",
+      "repository": "storytold/deckcraft",
+      "targets": [
+        {
+          "asset_pattern": "deckcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.slidebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "deckcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.slidebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "deckcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.slidebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "designcraft": {
+      "default_branch": "main",
+      "display_name": "Paginabyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "designcraft-bin",
+          "entrypoint": "designcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Paginabyte Nightly.app/Contents/MacOS/Paginabyte",
+          "entrypoint": "Paginabyte Nightly.app/Contents/MacOS/Paginabyte"
+        },
+        "windows-x86_64": {
+          "binary": "designcraft.exe",
+          "entrypoint": "designcraft.exe"
+        }
+      },
+      "env_prefix": "DESIGNCRAFT",
+      "note": "Paginabyte nightly-v1 Windows x86_64 GUI ZIP (designcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (designcraft) with designcraft-bin beside it, and macOS aarch64 notarized app ZIP (Paginabyte Nightly.app), published together in one release.",
+      "repository": "storytold/designcraft",
+      "targets": [
+        {
+          "asset_pattern": "designcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.paginabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "designcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.paginabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "designcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.paginabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "effectcraft": {
+      "default_branch": "main",
+      "display_name": "Effettobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "effectcraft-bin",
+          "entrypoint": "effectcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Effettobyte Nightly.app/Contents/MacOS/Effettobyte",
+          "entrypoint": "Effettobyte Nightly.app/Contents/MacOS/Effettobyte"
+        },
+        "windows-x86_64": {
+          "binary": "effectcraft.exe",
+          "entrypoint": "effectcraft.exe"
+        }
+      },
+      "env_prefix": "EFFECTCRAFT",
+      "note": "Effettobyte nightly-v1 Windows x86_64 GUI ZIP (effectcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (effectcraft) with effectcraft-bin beside it, and macOS aarch64 notarized app ZIP (Effettobyte Nightly.app), published together in one release.",
+      "repository": "storytold/effectcraft",
+      "targets": [
+        {
+          "asset_pattern": "effectcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.effettobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "effectcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.effettobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "effectcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.effettobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "figcraft": {
+      "default_branch": "main",
+      "display_name": "Prototipobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "figcraft-bin",
+          "entrypoint": "figcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Prototipobyte Nightly.app/Contents/MacOS/Prototipobyte",
+          "entrypoint": "Prototipobyte Nightly.app/Contents/MacOS/Prototipobyte"
+        },
+        "windows-x86_64": {
+          "binary": "figcraft.exe",
+          "entrypoint": "figcraft.exe"
+        }
+      },
+      "env_prefix": "FIGCRAFT",
+      "note": "Prototipobyte nightly-v1 Windows x86_64 GUI ZIP (figcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (figcraft) with figcraft-bin beside it, and macOS aarch64 notarized app ZIP (Prototipobyte Nightly.app), published together in one release.",
+      "repository": "storytold/figcraft",
+      "targets": [
+        {
+          "asset_pattern": "figcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.prototipobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "figcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.prototipobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "figcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.prototipobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "filmcraft": {
+      "default_branch": "main",
+      "display_name": "Videobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "filmcraft-bin",
+          "entrypoint": "filmcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Videobyte Nightly.app/Contents/MacOS/Videobyte",
+          "entrypoint": "Videobyte Nightly.app/Contents/MacOS/Videobyte"
+        },
+        "windows-x86_64": {
+          "binary": "filmcraft.exe",
+          "entrypoint": "filmcraft.exe"
+        }
+      },
+      "env_prefix": "FILMCRAFT",
+      "note": "Videobyte nightly-v1 Windows x86_64 GUI ZIP (filmcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (filmcraft) with filmcraft-bin beside it, and macOS aarch64 notarized app ZIP (Videobyte Nightly.app), published together in one release.",
+      "repository": "storytold/filmcraft",
+      "targets": [
+        {
+          "asset_pattern": "filmcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.videobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "filmcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.videobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "filmcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.videobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "gridcraft": {
+      "default_branch": "main",
+      "display_name": "Cellabyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "gridcraft-bin",
+          "entrypoint": "gridcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Cellabyte Nightly.app/Contents/MacOS/Cellabyte",
+          "entrypoint": "Cellabyte Nightly.app/Contents/MacOS/Cellabyte"
+        },
+        "windows-x86_64": {
+          "binary": "gridcraft.exe",
+          "entrypoint": "gridcraft.exe"
+        }
+      },
+      "env_prefix": "GRIDCRAFT",
+      "note": "Cellabyte nightly-v1 Windows x86_64 GUI ZIP (gridcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (gridcraft) with gridcraft-bin beside it, and macOS aarch64 notarized app ZIP (Cellabyte Nightly.app), published together in one release.",
+      "repository": "storytold/gridcraft",
+      "targets": [
+        {
+          "asset_pattern": "gridcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.cellabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "gridcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.cellabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "gridcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.cellabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "lightcraft": {
+      "default_branch": "main",
+      "display_name": "Lucebyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "lightcraft-bin",
+          "entrypoint": "lightcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Lucebyte Nightly.app/Contents/MacOS/Lucebyte",
+          "entrypoint": "Lucebyte Nightly.app/Contents/MacOS/Lucebyte"
+        },
+        "windows-x86_64": {
+          "binary": "lightcraft.exe",
+          "entrypoint": "lightcraft.exe"
+        }
+      },
+      "env_prefix": "LIGHTCRAFT",
+      "note": "Lucebyte nightly-v1 Windows x86_64 GUI ZIP (lightcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (lightcraft) with lightcraft-bin beside it, and macOS aarch64 notarized app ZIP (Lucebyte Nightly.app), published together in one release.",
+      "repository": "storytold/lightcraft",
+      "targets": [
+        {
+          "asset_pattern": "lightcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.lucebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "lightcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.lucebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "lightcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.lucebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "materialcraft": {
+      "default_branch": "main",
+      "display_name": "Materiabyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "materialcraft-bin",
+          "entrypoint": "materialcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Materiabyte Nightly.app/Contents/MacOS/Materiabyte",
+          "entrypoint": "Materiabyte Nightly.app/Contents/MacOS/Materiabyte"
+        },
+        "windows-x86_64": {
+          "binary": "materialcraft.exe",
+          "entrypoint": "materialcraft.exe"
+        }
+      },
+      "env_prefix": "MATERIALCRAFT",
+      "note": "Materiabyte nightly-v1 Windows x86_64 GUI ZIP (materialcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (materialcraft) with materialcraft-bin beside it, and macOS aarch64 notarized app ZIP (Materiabyte Nightly.app), published together in one release.",
+      "repository": "storytold/materialcraft",
+      "targets": [
+        {
+          "asset_pattern": "materialcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.materiabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "materialcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.materiabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "materialcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.materiabyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "pdfcraft": {
+      "default_branch": "main",
+      "note": "No source-vetted isolated package/profile adapter yet; build artifacts are not Launcher-installable.",
+      "repository": "storytold/pdfcraft",
+      "targets": []
+    },
+    "photocraft": {
+      "default_branch": "main",
+      "display_name": "Fotobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "photocraft",
+          "entrypoint": "photocraft"
+        },
+        "macos-aarch64": {
+          "binary": "Fotobyte Nightly.app/Contents/MacOS/Fotobyte",
+          "entrypoint": "Fotobyte Nightly.app/Contents/MacOS/Fotobyte"
+        },
+        "windows-x86_64": {
+          "binary": "photocraft.exe",
+          "entrypoint": "photocraft.exe"
+        }
+      },
+      "env_prefix": "PHOTOCRAFT",
+      "note": "Photo nightly-v1 Windows x86_64 GUI ZIP, Linux x86_64 GUI tar.gz (OpenPGP detached .asc, stable key) and macOS aarch64 notarized app ZIP, published together in one release. Production signing and publication stay off until the app caller opts in.",
+      "repository": "storytold/photocraft",
+      "targets": [
+        {
+          "asset_pattern": "photocraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.fotobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "photocraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.fotobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "photocraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.fotobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "soundcraft": {
+      "default_branch": "main",
+      "display_name": "Suonobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "soundcraft-bin",
+          "entrypoint": "soundcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Suonobyte Nightly.app/Contents/MacOS/Suonobyte",
+          "entrypoint": "Suonobyte Nightly.app/Contents/MacOS/Suonobyte"
+        },
+        "windows-x86_64": {
+          "binary": "soundcraft.exe",
+          "entrypoint": "soundcraft.exe"
+        }
+      },
+      "env_prefix": "SOUNDCRAFT",
+      "note": "Suonobyte nightly-v1 Windows x86_64 GUI ZIP (soundcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (soundcraft) with soundcraft-bin beside it, and macOS aarch64 notarized app ZIP (Suonobyte Nightly.app), published together in one release.",
+      "repository": "storytold/soundcraft",
+      "targets": [
+        {
+          "asset_pattern": "soundcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.suonobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "soundcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.suonobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "soundcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.suonobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "texturecraft": {
+      "default_branch": "main",
+      "display_name": "Texturebyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "texturecraft-bin",
+          "entrypoint": "texturecraft"
+        },
+        "macos-aarch64": {
+          "binary": "Texturebyte Nightly.app/Contents/MacOS/Texturebyte",
+          "entrypoint": "Texturebyte Nightly.app/Contents/MacOS/Texturebyte"
+        },
+        "windows-x86_64": {
+          "binary": "texturecraft.exe",
+          "entrypoint": "texturecraft.exe"
+        }
+      },
+      "env_prefix": "TEXTURECRAFT",
+      "note": "Texturebyte nightly-v1 Windows x86_64 GUI ZIP (texturecraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (texturecraft) with texturecraft-bin beside it, and macOS aarch64 notarized app ZIP (Texturebyte Nightly.app), published together in one release.",
+      "repository": "storytold/texturecraft",
+      "targets": [
+        {
+          "asset_pattern": "texturecraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.texturebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "texturecraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.texturebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "texturecraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.texturebyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "vectorcraft": {
+      "default_branch": "main",
+      "display_name": "Vettorbyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "vectorcraft-bin",
+          "entrypoint": "vectorcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Vettorbyte Nightly.app/Contents/MacOS/Vettorbyte",
+          "entrypoint": "Vettorbyte Nightly.app/Contents/MacOS/Vettorbyte"
+        },
+        "windows-x86_64": {
+          "binary": "vectorcraft.exe",
+          "entrypoint": "vectorcraft.exe"
+        }
+      },
+      "env_prefix": "VECTORCRAFT",
+      "note": "Vettorbyte nightly-v1 Windows x86_64 GUI ZIP (vectorcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (vectorcraft) with vectorcraft-bin beside it, and macOS aarch64 notarized app ZIP (Vettorbyte Nightly.app), published together in one release.",
+      "repository": "storytold/vectorcraft",
+      "targets": [
+        {
+          "asset_pattern": "vectorcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.vettorbyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "vectorcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.vettorbyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "vectorcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.vettorbyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    },
+    "wordcraft": {
+      "default_branch": "main",
+      "display_name": "Testobyte",
+      "entrypoints": {
+        "linux-x86_64": {
+          "binary": "wordcraft-bin",
+          "entrypoint": "wordcraft"
+        },
+        "macos-aarch64": {
+          "binary": "Testobyte Nightly.app/Contents/MacOS/Testobyte",
+          "entrypoint": "Testobyte Nightly.app/Contents/MacOS/Testobyte"
+        },
+        "windows-x86_64": {
+          "binary": "wordcraft.exe",
+          "entrypoint": "wordcraft.exe"
+        }
+      },
+      "env_prefix": "WORDCRAFT",
+      "note": "Testobyte nightly-v1 Windows x86_64 GUI ZIP (wordcraft.exe at the archive root), Linux x86_64 GUI tar.gz started through the canonical launcher (wordcraft) with wordcraft-bin beside it, and macOS aarch64 notarized app ZIP (Testobyte Nightly.app), published together in one release.",
+      "repository": "storytold/wordcraft",
+      "targets": [
+        {
+          "asset_pattern": "wordcraft-{version}-windows-x86_64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.testobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "portable_zip",
+            "os": "windows"
+          }
+        },
+        {
+          "asset_pattern": "wordcraft-{version}-linux-x86_64-nightly.tar.gz",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.testobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "x86_64",
+            "format": "tar_gz",
+            "os": "linux"
+          }
+        },
+        {
+          "asset_pattern": "wordcraft-{version}-macos-aarch64-nightly.zip",
+          "isolation": {
+            "associations": "none",
+            "package_identity": "it.fortibyte.testobyte.nightly",
+            "profile_contract": "nightly",
+            "profile_version": 1
+          },
+          "target": {
+            "arch": "aarch64",
+            "format": "portable_zip",
+            "os": "macos"
+          }
+        }
+      ]
+    }
+  },
+  "schema": "craft-nightly-registry/v1"
+}

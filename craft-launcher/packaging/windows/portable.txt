@@ -1,0 +1,9 @@
+Fortibyte Studio portable mode
+
+While this file sits next to artcraft-launcher.exe, Fortibyte Studio keeps its settings, its
+download cache and its record of installed apps in the FortibyteLauncherData folder beside it, and
+writes nothing to %APPDATA%. Copy the whole folder to move Fortibyte Studio with its settings.
+
+Delete this file to use the normal per-user settings folder (%APPDATA%\Fortibyte Studio) instead.
+If FortibyteLauncherData can't be written (for example on a read-only drive), Fortibyte Studio says
+so and uses %APPDATA%\Fortibyte Studio instead.
