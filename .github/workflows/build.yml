@@ -1,0 +1,122 @@
+name: Build and test on Linux and macOS
+
+# Started by hand. Builds every app of the Fortibyte suite for Linux x86_64 and macOS on Apple
+# silicon, and runs the tests of the fork and of the original app at the same revision, so that
+# a test that passes on the original and fails on the fork shows up. The archives for the release
+# are assembled from the build artifacts; nothing is published from here.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "Run the tests of the fork and of the original"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: "1.100.0"
+  CARGO_TERM_COLOR: never
+  LINUX_PACKAGES: >-
+    pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev
+    libxi-dev libgtk-3-dev libfontconfig1-dev libfreetype-dev libgl1-mesa-dev libasound2-dev
+
+jobs:
+  build:
+    name: build ${{ matrix.app }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+        app: [craft-launcher, photocraft, pdfcraft, wordcraft, gridcraft, deckcraft, soundcraft, cadcraft]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - name: Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - name: Build
+        run: python3 tools/build_app.py ${{ matrix.app }} --out dist
+      - name: Archive
+        # A tar keeps the executable bits, which an artifact zip would lose.
+        run: tar -C dist -cf app.tar .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ runner.os }}-${{ matrix.app }}
+          path: app.tar
+          retention-days: 14
+
+  test:
+    name: test ${{ matrix.variant }} ${{ matrix.app }} (${{ matrix.os }})
+    if: inputs.tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+        variant: [fork, original]
+        app: [craft-launcher, photocraft, pdfcraft, wordcraft, gridcraft, deckcraft, soundcraft, cadcraft]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    env:
+      # Test builds without debug info: much less disk, same results.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES xvfb mesa-vulkan-drivers libvulkan1 qpdf poppler-utils
+      - name: Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - name: Source
+        id: src
+        run: |
+          python3 - "${{ matrix.app }}" "${{ matrix.variant }}" >> "$GITHUB_OUTPUT" <<'PY'
+          import sys
+          app, variant = sys.argv[1:]
+          fork = {"craft-launcher": "craft-launcher", "photocraft": "fotobyte-workspace/fotobyte"}.get(app, app)
+          original = {
+              "craft-launcher": "6b68b738a6f0cdd6e775e6e836582a546d89c0af",
+              "photocraft": "291f972216be757c492aa62207949fa54345d1bc",
+              "pdfcraft": "ac140f809d554981a5276d748e6193fcf4d4bdfa",
+              "wordcraft": "fc41918814f62645b6746ed68e71e8c2c2e85d6f",
+              "gridcraft": "d9d09f0baa912e88c5111107903fc8c640214b57",
+              "deckcraft": "d78e657e4cb1e490ceb5445785c052d9cf5ad963",
+              "soundcraft": "3a28a657692c1b98b28c276d8f61df9471074f0f",
+              "cadcraft": "fc4e98315a8d771b5ab832f0ade0b5e7b106df7f",
+          }[app]
+          print(f"dir={fork if variant == 'fork' else 'original'}")
+          print(f"commit={original}")
+          PY
+      - name: Original app at the fork's base revision
+        if: matrix.variant == 'original'
+        run: |
+          git init original
+          git -C original remote add origin "https://github.com/storytold/${{ matrix.app }}.git"
+          git -C original fetch --depth 1 origin "${{ steps.src.outputs.commit }}"
+          git -C original checkout FETCH_HEAD
+      - name: Tests
+        working-directory: ${{ steps.src.outputs.dir }}
+        run: |
+          set +e
+          jobs=$( [ "$RUNNER_OS" = macOS ] && echo 3 || echo 4 )
+          if [ "$RUNNER_OS" = Linux ]; then run="xvfb-run -a -s '-screen 0 1920x1080x24'"; else run=""; fi
+          eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$jobs > "$GITHUB_WORKSPACE/test.log" 2>&1
+          echo "exit $?" >> "$GITHUB_WORKSPACE/test.log"
+          grep -E "^test result|^exit" "$GITHUB_WORKSPACE/test.log" | tail -5
+          df -h . | tail -1
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-${{ runner.os }}-${{ matrix.variant }}-${{ matrix.app }}
+          path: test.log
+          retention-days: 14
