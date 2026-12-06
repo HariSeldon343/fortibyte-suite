@@ -561,6 +561,11 @@ pub fn toast(app: &mut PdfCraftApp, ctx: &egui::Context) {
     // A running batch keeps its toast up (poll_ocr re-notifies), so it can carry the one
     // control a long job needs: Cancel — the file in flight finishes, the rest are not run.
     let batch_running = app.ocr_batch.is_some();
+    // Fortibyte fork, as storytold's main does since its UI port (#8160, notices.rs): the
+    // recognition of the open document asked by the user is cancellable too — the page in
+    // flight finishes and the pages read so far are applied. The automatic reading in Edit
+    // shows no notice, so it has nothing to cancel here.
+    let run_cancellable = app.ocr_run.as_ref().is_some_and(|r| r.automatic.is_none());
     egui::Area::new(egui::Id::unique("toast"))
         .order(egui::Order::Tooltip)
         .pivot(Align2::CENTER_BOTTOM)
@@ -580,8 +585,12 @@ pub fn toast(app: &mut PdfCraftApp, ctx: &egui::Context) {
                     let text = |ui: &mut egui::Ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.add(egui::Label::new(egui::RichText::new(msg).color(ink)).wrap());
-                            if batch_running && ui.small_button(crate::i18n::t("Cancel")).clicked() {
-                                app.cancel_ocr_batch();
+                            if (batch_running || run_cancellable) && ui.small_button(crate::i18n::t("Cancel")).clicked() {
+                                if batch_running {
+                                    app.cancel_ocr_batch();
+                                } else {
+                                    app.cancel_ocr();
+                                }
                             }
                         });
                     };

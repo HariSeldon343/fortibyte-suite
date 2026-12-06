@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use egui::{Align, Layout};
 use pdfcraft_engine::DocId;
-use pdfcraft_engine::ocr::{EngineChoice, LANGUAGES, MergeStrategy, OcrPage, OcrSettings, OutputMode};
+use pdfcraft_engine::ocr::{EngineChoice, MergeStrategy, OcrPage, OcrSettings, OutputMode};
 
 use crate::theme::{self, Tokens};
 use crate::{PdfCraftApp, widgets};
@@ -80,11 +80,22 @@ impl Default for OcrDraft {
 }
 
 impl OcrDraft {
+    /// Keep the language one the chosen engine can be asked for: Tesseract's languages need
+    /// Tesseract chosen, so changing the engine away from it goes back to English (storytold
+    /// PR #7510).
+    pub(crate) fn keep_language_readable(&mut self) {
+        let readable = pdfcraft_engine::ocr::language_for(self.engine, &self.language);
+        if readable != self.language {
+            self.language = readable.to_string();
+        }
+    }
+
     /// The recognition settings these choices make.
     pub fn settings(&self) -> OcrSettings {
         OcrSettings {
             dpi: self.dpi as f32,
-            language: self.language.clone(),
+            // Only a language the chosen engine can be asked for reaches a run.
+            language: pdfcraft_engine::ocr::language_for(self.engine, &self.language).to_string(),
             engine: self.engine,
             strategy: self.strategy,
             auto_rotate: self.auto_rotate,
@@ -102,12 +113,14 @@ impl OcrDraft {
     /// Restore from the preferences JSON (`ocr` object); unknown or malformed values keep the
     /// defaults, like every other restored setting.
     pub fn apply_pref(&mut self, v: &serde_json::Value) {
-        if let Some(l) = v["language"].as_str().filter(|l| LANGUAGES.iter().any(|x| x.0 == *l)) {
+        if let Some(l) = v["language"].as_str().filter(|l| pdfcraft_engine::ocr::language_name(l).is_some()) {
             self.language = l.to_string();
         }
         if let Some(e) = v["engine"].as_str() {
             self.engine = EngineChoice::parse(e);
         }
+        // A Tesseract language saved with another engine (a hand-edited file) reads as English.
+        self.keep_language_readable();
         if let Some(s) = v["strategy"].as_str() {
             self.strategy = match s.trim().to_ascii_lowercase().as_str() {
                 "confidence" | "confidence-weighted" | "confidence_weighted" => MergeStrategy::ConfidenceWeighted,
@@ -210,6 +223,9 @@ pub struct OcrRun {
     /// The dialog promised an editable document: the result goes to the OCR Verify screen
     /// (whose Accept produces the editable document), not to an invisible layer.
     pub editable: bool,
+    /// The language the pages are read in. The review of an editable result keeps its
+    /// dictionary in it and reads a page or a region again in it (storytold PR #7510).
+    pub language: String,
     /// The web build reads the pages in Web Workers, pumped by [`PdfCraftApp::poll_ocr`].
     #[cfg(target_arch = "wasm32")]
     pub web: Option<crate::ocr_web::Pages>,
@@ -283,10 +299,13 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens) -> (boo
             group(ui, "Settings", &mut |ui| {
                 egui::Grid::new("ocr-settings").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
                     ui.label(tl!("Document language"));
-                    let name = LANGUAGES.iter().find(|l| l.0 == d.language).map_or("English", |l| l.1);
+                    // The built-in languages, and with Tesseract chosen the allow-listed ones whose
+                    // pack is installed, Italian among them (storytold PR #7510).
+                    d.keep_language_readable();
+                    let name = pdfcraft_engine::ocr::language_name(&d.language).unwrap_or("English");
                     craft_ui::ComboBox::from_id_salt("ocr-language").selected_text(tl!(name)).width(220.0).show_ui(ui, |ui| {
-                        for (code, name) in LANGUAGES {
-                            ui.selectable_value(&mut d.language, (*code).to_string(), tl!(*name));
+                        for (code, name) in language_choices(d.engine, &d.language) {
+                            ui.selectable_value(&mut d.language, code.to_string(), tl!(name));
                         }
                     });
                     ui.end_row();
@@ -436,10 +455,37 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens) -> (boo
     (go, cancel)
 }
 
+/// What a Document language choice lists for `engine`: the built-in languages, with Tesseract
+/// chosen also the allow-listed ones whose pack is installed, and the language chosen now when
+/// that list lacks it (its pack is gone, or Tesseract is still being looked for), so the
+/// choice shows as what it is and a run with it fails with Tesseract's own message
+/// (storytold PR #7510).
+pub(crate) fn language_choices(engine: EngineChoice, chosen: &str) -> Vec<(&'static str, &'static str)> {
+    let mut choices = pdfcraft_engine::ocr::document_languages(engine);
+    let chosen = pdfcraft_engine::ocr::language_for(engine, chosen);
+    if !choices.iter().any(|choice| choice.0 == chosen)
+        && let Some(name) = pdfcraft_engine::ocr::language_name(chosen)
+    {
+        choices.push((chosen, name));
+    }
+    choices
+}
+
 impl PdfCraftApp {
     /// Recognize text on the pages chosen in the dialog, in the background.
     pub fn start_ocr(&mut self) {
         let Some((vi, id)) = self.active_ids() else { return };
+        // Fortibyte fork: the automatic reading Edit starts on a scanned page gives way to the
+        // reading the user asks for, instead of refusing it with "already running" (it shows no
+        // progress, so the refusal looked like a stall). Its page may be read again later.
+        let automatic = self.ocr_run.as_ref().and_then(|r| r.automatic.as_ref().map(|a| (r.doc, a.page)));
+        if let Some((doc, page)) = automatic {
+            self.cancel_ocr();
+            self.ocr_run = None;
+            if let Some(view) = self.views.iter_mut().find(|v| v.id == doc) {
+                view.auto_ocr_tried.remove(&page);
+            }
+        }
         if self.ocr_run.is_some() {
             self.notify_tr("Text recognition is already running");
             return;
@@ -573,7 +619,7 @@ impl PdfCraftApp {
         #[cfg(target_arch = "wasm32")]
         {
             let web = Some(crate::ocr_web::Pages::new(job.steps()));
-            self.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: auto, editable, web });
+            self.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: auto, editable, language: settings.language.clone(), web });
             self.poll_ocr();
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -594,6 +640,7 @@ impl PdfCraftApp {
         editable: bool,
     ) {
         let p = progress.clone();
+        let language = settings.language.clone();
         // A failure is written on the worker thread: in the UI's language.
         let lang = crate::i18n::current();
         let work = move || {
@@ -614,10 +661,14 @@ impl PdfCraftApp {
         };
         if self.run_inline {
             work();
-        } else {
-            std::thread::Builder::new().name("pdfcraft-ocr".into()).spawn(work).ok();
+        } else if let Err(e) = std::thread::Builder::new().name("pdfcraft-ocr".into()).spawn(work) {
+            // Fortibyte fork (storytold issue #1819): a worker that could not start ends the run
+            // with the reason, instead of leaving it "running" for ever.
+            if let Ok(mut s) = progress.lock() {
+                s.result = Some(Err(failed(&e.to_string())));
+            }
         }
-        self.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: auto, editable });
+        self.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: auto, editable, language });
         self.poll_ocr();
     }
 
@@ -678,6 +729,9 @@ impl PdfCraftApp {
                 .take(5)
                 .collect();
             if !hits.is_empty() {
+                // Ask for a different folder on retry, even if this one came from saved
+                // preferences (storytold PR #8784, issue #8745).
+                self.ocr_draft.output_folder = None;
                 self.notify_error(crate::i18n::fmt(
                     tl!("The output folder already holds files of these names; nothing was written: {list}"),
                     &[("list", &hits.join(", "))],
@@ -776,8 +830,13 @@ impl PdfCraftApp {
         };
         if self.run_inline {
             work();
-        } else {
-            std::thread::Builder::new().name("pdfcraft-ocr-files".into()).spawn(work).ok();
+        } else if let Err(e) = std::thread::Builder::new().name("pdfcraft-ocr-files".into()).spawn(work) {
+            // Fortibyte fork (storytold issue #1819): the batch ends with the reason instead of
+            // staying "running" for ever.
+            if let Ok(mut s) = progress.lock() {
+                s.done = s.total;
+                s.message = Some(failed(&e.to_string()));
+            }
         }
         self.ocr_batch = Some(progress);
         self.poll_ocr();
@@ -898,6 +957,7 @@ impl PdfCraftApp {
         }
         let Some(run) = self.ocr_run.as_ref() else { return };
         let (doc, progress, auto, guard, editable) = (run.doc, run.progress.clone(), run.automatic, run.guard.clone(), run.editable);
+        let language = run.language.clone();
         let automatic = auto.is_some();
         let mut s = match progress.lock() {
             Ok(s) => s,
@@ -953,27 +1013,43 @@ impl PdfCraftApp {
                 return;
             }
         };
+        let read = found.iter().filter(|p| p.skipped.is_none()).count();
+        let unreadable_count = found.iter().filter(|p| p.skipped.is_some() && !p.skipped_because_text()).count();
         // The dialog's "Editable text" choice is honored: the recognition is not written as an
         // invisible layer here. It opens in the OCR Verify screen, whose Accept produces the
-        // editable document (a NEW file) the choice promises.
+        // editable document (a NEW file) the choice promises. A run that read nothing is a
+        // failure with the real reason, not a review of an empty reading (storytold PR #9270).
         if editable && !automatic {
+            if read == 0 && unreadable_count > 0 {
+                let unreadable: Vec<&OcrPage> = found.iter().filter(|p| p.skipped.is_some() && !p.skipped_because_text()).collect();
+                self.notify_error(unreadable_message(&unreadable));
+                return;
+            }
+            // The review goes on in the language the pages were read in: its dictionary, and a
+            // page or a region read again (storytold PR #7510).
+            self.ocr_verify.dictionary_language = language;
             self.ocr_verify.load(doc, guard, found);
             self.ocr_verify.open = true;
             self.notify_tr("Review the recognition, then Accept to write the editable document");
             return;
         }
-        let read = found.iter().filter(|p| p.skipped.is_none()).count();
-        let skipped = found.len() - read;
+        let skipped_text = found.iter().filter(|p| p.skipped_because_text()).count();
+        let unreadable: Vec<&OcrPage> = found.iter().filter(|p| p.skipped.is_some() && !p.skipped_because_text()).collect();
         // The guard refuses a result that no longer fits its document (the user edited, or
         // redacted, while the worker was out); its reason says so.
         match self.session.apply_ocr_checked(doc, &found, &guard) {
             Ok(words) => {
+                // Nothing was read: a failure with the real reason, never "already had text".
+                if read == 0 && !unreadable.is_empty() {
+                    self.notify_error(unreadable_message(&unreadable));
+                    return;
+                }
                 if let Some(info) = self.session.get(doc).map(|d| d.info.clone())
                     && let Some(view) = self.views.iter_mut().find(|v| v.id == doc)
                 {
                     view.document_changed(&info);
                 }
-                // An automatic run that found nothing (a page that has text of its own) says nothing.
+                // An automatic run that read nothing (a page that has text of its own) says nothing.
                 if automatic && words == 0 {
                     return;
                 }
@@ -984,12 +1060,18 @@ impl PdfCraftApp {
                 };
                 let pages_part = if read == 1 { tl!("1 page").to_string() } else { crate::i18n::fmt(tl!("{n} pages"), &[("n", &read.to_string())]) };
                 let mut msg = crate::i18n::fmt(tl!("{words} on {pages}"), &[("words", &words_part), ("pages", &pages_part)]);
-                if skipped > 0 {
-                    msg.push_str(&if skipped == 1 {
+                if skipped_text > 0 {
+                    msg.push_str(&if skipped_text == 1 {
                         crate::i18n::fmt(tl!("; 1 page already had text"), &[])
                     } else {
-                        crate::i18n::fmt(tl!("; {n} pages already had text"), &[("n", &skipped.to_string())])
+                        crate::i18n::fmt(tl!("; {n} pages already had text"), &[("n", &skipped_text.to_string())])
                     });
+                }
+                // A partial reading is not a full success: the pages left unread are named
+                // with the real reason.
+                if !unreadable.is_empty() {
+                    msg.push_str("; ");
+                    msg.push_str(&unreadable_message(&unreadable));
                 }
                 // The pages' own notes (the editable output's unrenderable-character warning,
                 // for one) are part of the result: said here, not dropped.
@@ -1032,12 +1114,23 @@ pub(crate) fn run_batch_files(
         let r = pdfcraft_engine::ocr::recognize_file(&name, Arc::new(bytes), None, settings.clone(), recognizers, javascript, |_, _| true);
         match r {
             Ok(res) if res.skipped() => skipped += 1,
+            // A file in which nothing could be read is a failure with the real reason, never
+            // a recognized bucket: nothing is written for it (storytold PR #9270).
+            Ok(res) if res.read_nothing() => {
+                failed.push(format!("{name}: {}", unreadable_message(&res.unreadable_pages())));
+            }
             Ok(res) => match write(&name, &res) {
                 Ok(()) => {
                     ok += 1;
                     words += res.words();
                     if let Some(note) = low_confidence_note(&name, &res, settings.low_confidence_threshold) {
                         notes.push(note);
+                    }
+                    // A partial reading is not a full success: the pages left unread are
+                    // named with the real reason.
+                    let unreadable = res.unreadable_pages();
+                    if !unreadable.is_empty() {
+                        notes.push(format!("{name}: {}", unreadable_message(&unreadable)));
                     }
                 }
                 Err(e) => failed.push(format!("{name}: {e}")),
@@ -1054,6 +1147,37 @@ pub(crate) fn low_confidence_note(name: &str, res: &pdfcraft_engine::ocr::FileRe
     let (count, pages) = pdfcraft_engine::ocr::low_confidence_pages(&res.pages, threshold)?;
     let list = pages.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(", ");
     Some(crate::i18n::fmt(tl!("{name}: {n} low-confidence word(s) on pages {pages}"), &[("name", name), ("n", &count.to_string()), ("pages", &list)]))
+}
+
+/// The unreadable pages, 1-based, with their reasons. When every page shares one reason the
+/// pages are listed once with it; when the reasons differ, each page is paired with its own.
+/// From storytold PR #9270.
+pub(crate) fn unreadable_message(pages: &[&OcrPage]) -> String {
+    let page_list = pages.iter().map(|p| (p.page + 1).to_string()).collect::<Vec<_>>().join(", ");
+    // The distinct reasons, in first-seen order.
+    let mut reasons: Vec<String> = Vec::new();
+    for p in pages {
+        if let Some(why) = &p.skipped
+            && !reasons.contains(why)
+        {
+            reasons.push(why.clone());
+        }
+    }
+    if reasons.len() == 1 {
+        let reason = &reasons[0];
+        if pages.len() == 1 {
+            crate::i18n::fmt(tl!("Page {page} could not be read: {reason}"), &[("page", &page_list), ("reason", reason)])
+        } else {
+            crate::i18n::fmt(
+                tl!("{n} pages could not be read ({pages}): {reason}"),
+                &[("n", &pages.len().to_string()), ("pages", &page_list), ("reason", reason)],
+            )
+        }
+    } else {
+        // The reasons differ: pair each page with its own.
+        let list = pages.iter().map(|p| format!("page {}: {}", p.page + 1, p.skipped.as_deref().unwrap_or("unknown"))).collect::<Vec<_>>().join("; ");
+        crate::i18n::fmt(tl!("{n} pages could not be read: {list}"), &[("n", &pages.len().to_string()), ("list", &list)])
+    }
 }
 
 /// The batch summary: what was read, the skipped files as their own bucket, the failures, the
@@ -1206,6 +1330,7 @@ mod tests {
                 guard,
                 automatic: automatic.then_some(AutoOcr { page: 0, generation }),
                 editable: false,
+                language: "en".into(),
             }
         };
         let label = |app: &PdfCraftApp| app.session.get(app.active_ids().unwrap().1).unwrap().can_undo().map(String::from);
@@ -1255,7 +1380,7 @@ mod tests {
         };
         let progress = Arc::new(Mutex::new(OcrProgress { done: 1, total: 1, result: Some(Ok(vec![page])), cancel: false }));
         let guard = app.session.ocr_guard(id).unwrap();
-        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: Some(AutoOcr { page: 0, generation }), editable: false });
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: Some(AutoOcr { page: 0, generation }), editable: false, language: "en".into() });
         app.views[0].auto_ocr_tried.insert(0);
         // The document changes while the run is out.
         let img = craft_image_codecs::Image::from_u8(8, 8, craft_image_codecs::ChannelLayout::Rgba, [250, 250, 250, 255].repeat(64)).unwrap();
@@ -1295,7 +1420,7 @@ mod tests {
         let guard = app.session.ocr_guard(id).unwrap();
         let progress = Arc::new(Mutex::new(OcrProgress { total: 3, ..Default::default() }));
         poison(&progress);
-        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false });
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false, language: "en".into() });
         app.poll_ocr();
         assert!(app.ocr_run.is_none(), "the next run isn't refused as already running");
         let toast = app.toast.take().map(|t| t.0).unwrap_or_default();
@@ -1476,7 +1601,8 @@ mod tests {
         let toast = app.toast.clone().map(|t| t.0).unwrap_or_default();
         assert!(toast.contains("already holds files of these names"), "{toast}");
         assert!(toast.contains("a.pdf"), "the colliding names are in the error: {toast}");
-        assert_eq!(app.ocr_draft.output_folder.as_deref(), Some(dir.to_string_lossy().as_ref()), "the folder stays remembered for the next batch");
+        // storytold PR #8784: after a collision the next batch asks for a folder again.
+        assert_eq!(app.ocr_draft.output_folder, None, "the folder is forgotten, so the next batch asks again");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1502,7 +1628,7 @@ mod tests {
         };
         let page = OcrPage { page: 0, words: vec![word], already_on_page: 0, skipped: None, notes: Vec::new() };
         let progress = Arc::new(Mutex::new(OcrProgress { total: 1, done: 1, result: Some(Ok(vec![page])), cancel: false }));
-        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false });
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false, language: "en".into() });
         app.poll_ocr();
         assert!(app.ocr_run.is_none(), "the run is over");
         let toast = app.toast.clone().map(|t| t.0).unwrap_or_default();
@@ -1538,7 +1664,7 @@ mod tests {
         };
         let guard = app.session.ocr_guard(id).unwrap();
         let progress = Arc::new(Mutex::new(OcrProgress { total: 1, done: 1, result: Some(Ok(vec![page])), cancel: false }));
-        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false });
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false, language: "en".into() });
         app.poll_ocr();
         let toast = app.toast.take().map(|t| t.0).unwrap_or_default();
         assert!(toast.contains("3 characters had no font"), "{toast}");
@@ -1565,11 +1691,150 @@ mod tests {
         let guard = app.session.ocr_guard(id).unwrap();
         let progress = Arc::new(Mutex::new(OcrProgress { total: 1, done: 1, result: Some(Ok(vec![page])), cancel: false }));
         app.ocr_draft.output_mode = pdfcraft_engine::ocr::OutputMode::EditableText;
-        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: true });
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: true, language: "en".into() });
         app.poll_ocr();
         assert!(app.ocr_run.is_none(), "the run is over");
         assert_eq!(app.session.get(id).unwrap().can_undo(), None, "no invisible layer was written");
         assert!(app.ocr_verify.open, "the review opens, to accept as an editable document");
         assert_eq!(app.ocr_verify.phase, crate::workflows::ocr_verify::Phase::ReviewReady);
+    }
+
+    /// A failing engine: every reading fails with a named reason (storytold PR #9270).
+    struct Failing;
+
+    impl Recognizer for Failing {
+        fn id(&self) -> &'static str {
+            "failing"
+        }
+        fn available(&self) -> bool {
+            true
+        }
+        fn languages(&self) -> Vec<(String, String)> {
+            vec![("en".into(), "English".into())]
+        }
+        fn recognize(
+            &self,
+            _image: &pdfcraft_ocr::OcrImage,
+            _options: &pdfcraft_ocr::RecognizeOptions,
+        ) -> Result<Vec<pdfcraft_ocr::Line>, pdfcraft_engine::ocr::OcrError> {
+            Err(pdfcraft_engine::ocr::OcrError::Recognize("the engine failed".into()))
+        }
+    }
+
+    /// storytold #8156: a page that could not be read is reported with the real reason, not
+    /// "already had text"; a run that read nothing is not "Recognized 0 words".
+    #[test]
+    fn a_page_that_could_not_be_read_is_reported_as_failed() {
+        let mut app = app_with(scan());
+        let id = app.active_ids().unwrap().1;
+        let page = OcrPage { page: 0, words: vec![], already_on_page: 0, skipped: Some("the page could not be rendered".into()), notes: Vec::new() };
+        let guard = app.session.ocr_guard(id).unwrap();
+        let progress = Arc::new(Mutex::new(OcrProgress { total: 1, done: 1, result: Some(Ok(vec![page])), cancel: false }));
+        app.ocr_run = Some(OcrRun { doc: id, progress, guard, automatic: None, editable: false, language: "en".into() });
+        app.poll_ocr();
+        let toast = app.toast.take().map(|t| t.0).unwrap_or_default();
+        assert!(!toast.contains("already had text"), "{toast}");
+        assert!(toast.contains("Page 1 could not be read"), "{toast}");
+        assert!(toast.contains("the page could not be rendered"), "{toast}");
+        assert!(!toast.contains("Recognized 0 words"), "{toast}");
+    }
+
+    /// storytold #8156: a file in which nothing could be read (the engine fails) is a failure
+    /// with the real reason, never a recognized bucket, and nothing is written for it.
+    #[test]
+    fn batch_reports_a_file_nothing_could_be_read_as_failed() {
+        let s = pdfcraft_engine::Session::new();
+        let pdf = s.create_from_text("t", "fake scan").expect("fixture");
+        let files = vec![("scan.pdf".into(), pdf.to_vec())];
+        let progress = Mutex::new(BatchProgress { total: files.len(), ..Default::default() });
+        let recognizers = Recognizers { primary: Arc::new(Failing), secondary: None };
+        let settings = OcrSettings { skip_text_pages: false, ..Default::default() };
+        let writes = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let w = writes.clone();
+        let msg = run_batch_files(files, settings, &recognizers, true, &progress, move |_, _| {
+            w.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        });
+        assert_eq!(writes.load(std::sync::atomic::Ordering::SeqCst), 0, "nothing is written for a file nothing could be read");
+        assert!(msg.contains("; failed: scan.pdf:"), "{msg}");
+        assert!(msg.contains("could not be read"), "{msg}");
+        assert!(msg.contains("the engine failed"), "{msg}");
+        assert!(!msg.contains("in 1 file"), "a file nothing could be read is not a recognized bucket: {msg}");
+    }
+
+    /// A Tesseract language is kept with Tesseract chosen, through the preferences round trip
+    /// and into the run's settings; with another engine the language goes back to English; an
+    /// unknown code never replaces the saved choice (storytold PR #7510).
+    #[test]
+    fn a_tesseract_language_stays_with_the_tesseract_engine() {
+        let mut d = OcrDraft::default();
+        d.apply_pref(&serde_json::json!({ "engine": "tesseract", "language": "it" }));
+        assert_eq!((d.engine, d.language.as_str()), (EngineChoice::Tesseract, "it"));
+        assert_eq!(d.settings().language, "it");
+        let mut r = OcrDraft::default();
+        r.apply_pref(&d.to_pref());
+        assert_eq!((r.engine, r.language.as_str()), (EngineChoice::Tesseract, "it"), "the choice survives a restart");
+        for other in ["ocrs", "auto"] {
+            let mut e = OcrDraft::default();
+            e.apply_pref(&serde_json::json!({ "engine": other, "language": "it" }));
+            assert_eq!(e.language, "en", "{other}");
+        }
+        let mut bogus = OcrDraft::default();
+        bogus.apply_pref(&serde_json::json!({ "engine": "tesseract", "language": "it" }));
+        bogus.apply_pref(&serde_json::json!({ "language": "klingon" }));
+        assert_eq!(bogus.language, "it", "an unknown code keeps what was there");
+        assert!(language_choices(EngineChoice::Tesseract, "it").iter().any(|choice| choice.0 == "it"), "the choice is in its own list");
+        assert!(!language_choices(EngineChoice::Auto, "it").iter().any(|choice| choice.0 == "it"), "and in no other engine's");
+    }
+
+    /// Fortibyte fork: a reading the user asks for is not refused because Edit's automatic
+    /// reading of a scanned page is running; the automatic one is cancelled and its page may be
+    /// read again. A reading the user asked for still refuses a second one.
+    #[test]
+    fn the_users_reading_takes_the_place_of_an_automatic_one() {
+        let mut app = app_with(scan());
+        app.run_inline = true;
+        let id = app.active_ids().unwrap().1;
+        let generation = app.session.get(id).unwrap().edit_generation();
+        let running = |app: &PdfCraftApp, automatic: bool| {
+            let progress = Arc::new(Mutex::new(OcrProgress { total: 1, ..Default::default() }));
+            let guard = app.session.ocr_guard(id).unwrap();
+            OcrRun { doc: id, progress, guard, automatic: automatic.then_some(AutoOcr { page: 0, generation }), editable: false, language: "en".into() }
+        };
+        app.views[0].auto_ocr_tried.insert(0);
+        let auto = running(&app, true);
+        let auto_progress = auto.progress.clone();
+        app.ocr_run = Some(auto);
+        app.start_ocr();
+        let toast = app.toast.take().map(|t| t.0).unwrap_or_default();
+        assert_ne!(toast, "Text recognition is already running", "the user's reading is not refused");
+        assert!(auto_progress.lock().unwrap().cancel, "the automatic reading is asked to stop");
+        assert!(!app.views[0].auto_ocr_tried.contains(&0), "its page may be read again");
+        assert!(app.ocr_run.as_ref().is_none_or(|r| r.automatic.is_none()), "no automatic reading is left in its place");
+        // A reading the user asked for still refuses a second one.
+        app.ocr_run = Some(running(&app, false));
+        app.start_ocr();
+        let toast = app.toast.take().map(|t| t.0).unwrap_or_default();
+        assert_eq!(toast, "Text recognition is already running");
+    }
+
+    /// The unreadable message names the 1-based page(s) so the user can find the page to read
+    /// again; when the reasons differ, each page is paired with its own reason.
+    #[test]
+    fn the_unreadable_message_names_the_pages() {
+        let unreadable = |page: usize, why: &str| OcrPage { page, words: vec![], already_on_page: 0, skipped: Some(why.into()), notes: vec![] };
+        let one = unreadable(1, "the engine failed");
+        let msg = unreadable_message(&[&one]);
+        assert!(msg.contains("Page 2"), "the 1-based page number is named: {msg}");
+        assert!(msg.contains("the engine failed"), "{msg}");
+        let a = unreadable(1, "the engine failed");
+        let b = unreadable(2, "the engine failed");
+        let msg = unreadable_message(&[&a, &b]);
+        assert!(msg.contains("2, 3"), "the 1-based page numbers are listed: {msg}");
+        let a = unreadable(1, "the engine failed");
+        let b = unreadable(2, "the image is too small");
+        let msg = unreadable_message(&[&a, &b]);
+        assert!(msg.contains("page 2: the engine failed"), "each page is paired with its own reason: {msg}");
+        assert!(msg.contains("page 3: the image is too small"), "{msg}");
     }
 }

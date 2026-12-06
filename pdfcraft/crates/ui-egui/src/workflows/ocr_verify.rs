@@ -662,10 +662,23 @@ impl OcrVerify {
         true
     }
 
-    fn reread_settings(&self, draft: &super::ocr_ui::OcrDraft) -> OcrSettings {
+    /// The settings a page or a region is read again with: the options bar's choices, in the
+    /// language the reading under review was made in. Refused when the engine chosen now
+    /// cannot be asked for that language (Tesseract read the review in a language of its own
+    /// and the engine was changed since): read again in English, the page's words would be
+    /// replaced by another language's (storytold PR #7510).
+    fn reread_settings(&self, draft: &super::ocr_ui::OcrDraft) -> Result<OcrSettings, String> {
         let mut settings = draft.settings();
-        settings.language = self.dictionary_language.clone();
-        settings
+        let language = &self.dictionary_language;
+        if pdfcraft_engine::ocr::language_for(settings.engine, language) != language {
+            let name = pdfcraft_engine::ocr::language_name(language).map_or(language.as_str(), |name| tl!(name));
+            return Err(crate::i18n::fmt(
+                tl!("This review was read in {language}; choose Tesseract as the engine to read it again"),
+                &[("language", name)],
+            ));
+        }
+        settings.language.clone_from(language);
+        Ok(settings)
     }
 
     /// Whether this word's text was corrected in the review (the inspector says so, and the
@@ -930,7 +943,13 @@ impl OcrVerify {
             return; // one re-read at a time, and never under a run
         }
         let Some(doc) = self.doc else { return };
-        let settings = self.reread_settings(&app.ocr_draft);
+        let settings = match self.reread_settings(&app.ocr_draft) {
+            Ok(settings) => settings,
+            Err(why) => {
+                app.notify_error(why);
+                return;
+            }
+        };
         #[cfg(target_arch = "wasm32")]
         if app.web_models_missing(settings.engine) {
             self.wait_for_models(AwaitingModels::Reread { page, region });
@@ -1455,8 +1474,11 @@ fn toolbar(app: &mut PdfCraftApp, ui: &mut egui::Ui, n: &mut Intents) {
     // Row 1: the settings (each written back into the persisted draft).
     ui.horizontal_wrapped(|ui| {
         craft_ui::ComboBox::from_id_salt("ocr-verify-language").width(150.0).selected_text(language_name(&d.language)).show_ui(ui, |ui| {
-            for (code, name) in pdfcraft_engine::ocr::LANGUAGES {
-                ui.selectable_value(&mut d.language, (*code).to_string(), *name);
+            // The built-in languages, and with Tesseract chosen the allow-listed ones whose pack
+            // is installed (storytold PR #7510).
+            d.keep_language_readable();
+            for (code, name) in super::ocr_ui::language_choices(d.engine, &d.language) {
+                ui.selectable_value(&mut d.language, code.to_string(), name);
             }
         });
         engine_combo(ui, &mut d.engine, &mut d.strategy);
@@ -1533,7 +1555,7 @@ fn toolbar(app: &mut PdfCraftApp, ui: &mut egui::Ui, n: &mut Intents) {
 
 /// A language code's dropdown text: its name and its code ("English (en)").
 fn language_name(code: &str) -> String {
-    pdfcraft_engine::ocr::LANGUAGES.iter().find(|l| l.0 == code).map_or_else(|| code.to_owned(), |l| format!("{} ({})", l.1, l.0))
+    pdfcraft_engine::ocr::language_name(code).map_or_else(|| code.to_owned(), |name| format!("{name} ({code})"))
 }
 
 /// The Engine dropdown's text.
@@ -3052,10 +3074,20 @@ mod tests {
         let mut session = Session::new();
         let (_, mut v) = loaded(&mut session, &[Some(40.0)]);
         v.dictionary_language = "ja".into();
-        let draft = super::ocr_ui::OcrDraft { language: "fr".into(), ..Default::default() };
-        let settings = v.reread_settings(&draft);
+        let draft = super::ocr_ui::OcrDraft { language: "fr".into(), engine: EngineChoice::Tesseract, ..Default::default() };
+        let settings = v.reread_settings(&draft).expect("Tesseract can be asked for it");
         assert_eq!(settings.language, "ja");
         assert_eq!(settings.dpi, draft.settings().dpi);
+        // The engine was changed since the reading: the built-in engine (alone, or first under
+        // Automatic) cannot be asked for a Tesseract language, and the page is not quietly read
+        // again in English (storytold PR #7510).
+        for engine in [EngineChoice::Ocrs, EngineChoice::Auto] {
+            let draft = super::ocr_ui::OcrDraft { engine, ..Default::default() };
+            assert!(v.reread_settings(&draft).is_err(), "{engine:?}");
+        }
+        v.dictionary_language = "en".into();
+        let draft = super::ocr_ui::OcrDraft { language: "fr".into(), ..Default::default() };
+        assert_eq!(v.reread_settings(&draft).expect("every engine reads English").language, "en");
         assert!(dictionary_path(std::path::Path::new("prefs"), "../outside").is_err());
     }
 

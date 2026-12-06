@@ -26,7 +26,7 @@ APPS = {
     # id: folder in this repository, cargo package and binary, Fortibyte name, version
     "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.20.4"),
     "photocraft": ("fotobyte-workspace/fotobyte", "photocraft", "Fotobyte", "0.23.1"),
-    "pdfcraft": ("pdfcraft", "pdfcraft", "Pdfbyte", "0.22.0"),
+    "pdfcraft": ("pdfcraft", "pdfcraft", "Pdfbyte", "0.22.1"),
     "wordcraft": ("wordcraft", "wordcraft", "Testobyte", "0.7.0"),
     "gridcraft": ("gridcraft", "gridcraft", "Cellabyte", "0.7.0"),
     "deckcraft": ("deckcraft", "deckcraft", "Slidebyte", "0.7.0"),
