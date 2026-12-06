@@ -16,6 +16,9 @@ pub mod dialogs;
 pub mod editor;
 pub mod fonts;
 pub mod formula_bar;
+/// The Fortibyte update notice and Automate › Check for Updates.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fortibyte_updates;
 mod formula_locale;
 pub mod grid;
 pub mod i18n;
@@ -263,6 +266,9 @@ pub struct SheetApp {
     /// holding other text. Once the cut has been pasted, Paste leaves this text alone.
     cut_text: Option<String>,
     pub started: f64,
+    /// The Fortibyte update notice; off until [`SheetApp::enable_update_checks`].
+    #[cfg(not(target_arch = "wasm32"))]
+    update_notice: fortibyte_update::Notice,
 }
 
 impl SheetApp {
@@ -306,6 +312,8 @@ impl SheetApp {
             clipboard_text_at_copy: None,
             cut_text: None,
             started: now_ms(),
+            #[cfg(not(target_arch = "wasm32"))]
+            update_notice: fortibyte_updates::notice(),
         }
     }
 
@@ -1129,6 +1137,8 @@ impl SheetApp {
             });
         }
         dialogs::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_update_notice(&ctx);
         widgets::message_box(self, &ctx);
         widgets::toast(self, &ctx);
         control::issue_screenshots(self, &ctx);

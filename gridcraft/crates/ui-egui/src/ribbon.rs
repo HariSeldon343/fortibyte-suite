@@ -2263,6 +2263,25 @@ fn automate(app: &mut SheetApp, ui: &mut Ui) {
     if __k.clicked() {
         app.open_dialog("about", json!({}));
     }
+    // Asks the Fortibyte catalog for a newer Cellabyte (desktop only).
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let check = big_button(ui, Icon::Script, "Check for\nUpdates", "Ask whether a newer Cellabyte is available", false);
+        check.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Check for Updates"));
+        if check.clicked() {
+            let ctx = ui.ctx().clone();
+            app.check_for_updates(&ctx);
+        }
+        // Whether Cellabyte asks at start, from the next start.
+        let mut on = app.checks_updates_at_start();
+        let label = app.ui.language.tr("Check for updates when Cellabyte starts").to_string();
+        ui.vertical(|ui| {
+            ui.add_space(6.0);
+            if ui.checkbox(&mut on, label).changed() {
+                app.set_checks_updates_at_start(on);
+            }
+        });
+    }
 }
 
 fn table_design(app: &mut SheetApp, ui: &mut Ui) {

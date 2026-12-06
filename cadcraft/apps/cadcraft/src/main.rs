@@ -309,6 +309,8 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             let mut app = CadApp::new(Session::empty(), services());
+            // The Fortibyte update notice: the check at start and Help > Check for Updates.
+            app.enable_update_checks();
             let (workspace, restored, workspace_error) = workspace::Workspace::load();
             if let Some(ui) = restored {
                 app.ui = ui;

@@ -51,6 +51,9 @@ pub mod equation_tab;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod file_browser;
 pub mod file_dialogs;
+/// The Fortibyte update notice and File › Check for Updates.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fortibyte_updates;
 pub mod frame;
 pub mod i18n;
 pub mod icons;
@@ -458,6 +461,9 @@ pub struct WordApp {
     /// the session's document, no document is open: the window shows no page and only the File
     /// tab, Help and settings work. See [`WordApp::has_document`].
     no_document: Option<u64>,
+    /// The Fortibyte update notice; off until [`WordApp::enable_update_checks`].
+    #[cfg(not(target_arch = "wasm32"))]
+    update_notice: fortibyte_update::Notice,
 }
 
 /// The answer to "Do you want to save changes?" (`ui.saveChanges`).
@@ -544,6 +550,8 @@ impl WordApp {
             file_browser: file_browser::State::default(),
             info_editing: None,
             no_document: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            update_notice: fortibyte_updates::notice(),
         }
     }
 
@@ -1595,6 +1603,8 @@ impl WordApp {
         }
         content_controls::popup(self, &ctx);
         dialogs::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_update_notice(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         file_browser::show(self, &ctx);
         colors::show(self, &ctx);

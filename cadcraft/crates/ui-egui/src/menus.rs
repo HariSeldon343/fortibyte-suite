@@ -62,6 +62,9 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.dialog.qselect", "Quick Select...", &[], None),
     ("ui.dialog.parameters", "Parameters Manager", &["Window", "Parameters Manager"], None),
     ("ui.dialog.dsettings", "Drafting Settings...", &[], None),
+    ("ui.checkupdates", "Check for Updates...", &["Help", "Check for Updates..."], None),
+    // A check box under Help › Check for Updates (`menu_bar`), not a plain item.
+    ("ui.checkupdatesatstart", "Check for updates when Disegnobyte starts", &[], None),
     ("ui.dialog.about", "About Disegnobyte", &["Help", "About Disegnobyte"], None),
     ("ui.dialog.commands", "Command Reference", &["Help", "Disegnobyte Help"], Some("F1")),
     ("ui.toggle.history", "Command History", &["Window", "Command History"], Some("F2")),
@@ -354,6 +357,23 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             Ok(Value::Null)
         }
         "ui.noop" => Ok(Value::Null),
+        // Help › Check for Updates: the Fortibyte catalog, answered by the update notice.
+        #[cfg(not(target_arch = "wasm32"))]
+        "ui.checkupdates" => {
+            app.check_for_updates();
+            Ok(Value::Null)
+        }
+        #[cfg(target_arch = "wasm32")]
+        "ui.checkupdates" => Err("Checking for updates needs the desktop app".into()),
+        // "Check for updates when Disegnobyte starts": `{"on": bool}`, or flips without it.
+        #[cfg(not(target_arch = "wasm32"))]
+        "ui.checkupdatesatstart" => {
+            let on = params.get("on").and_then(Value::as_bool).unwrap_or(!app.checks_updates_at_start());
+            app.set_checks_updates_at_start(on);
+            Ok(json!({ "on": on }))
+        }
+        #[cfg(target_arch = "wasm32")]
+        "ui.checkupdatesatstart" => Err("Checking for updates needs the desktop app".into()),
         // From a menu or typed, closing asks about unsaved changes; JSON calls close without asking.
         "close" if params.is_null() => {
             app.request_close(None);
@@ -565,6 +585,9 @@ pub fn menu_bar(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = crate::theme::Tokens::get();
     let tree = tree(app);
     let mut clicked = None;
+    // Help › "Check for updates when Disegnobyte starts", under Check for Updates.
+    #[cfg(not(target_arch = "wasm32"))]
+    let (mut at_start, mut at_start_changed) = (app.checks_updates_at_start(), false);
     egui::Panel::top("cc_menubar").exact_size(22.0).frame(egui::Frame::NONE.fill(t.chrome_dark).inner_margin(egui::Margin::symmetric(6, 0))).show(
         ui,
         |ui| {
@@ -573,12 +596,22 @@ pub fn menu_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                     ui.menu_button(crate::i18n::menu(name), |ui| {
                         for e in entries {
                             entry_ui(ui, e, &mut clicked);
+                            #[cfg(not(target_arch = "wasm32"))]
+                            if matches!(e, Entry::Item { id, .. } if id == "ui.checkupdates")
+                                && ui.checkbox(&mut at_start, crate::i18n::t("Check for updates when Disegnobyte starts")).changed()
+                            {
+                                at_start_changed = true;
+                            }
                         }
                     });
                 }
             });
         },
     );
+    #[cfg(not(target_arch = "wasm32"))]
+    if at_start_changed {
+        let _ = app.run("ui.checkupdatesatstart", json!({ "on": at_start }));
+    }
     if let Some(id) = clicked {
         activate(app, &id);
     }

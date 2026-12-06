@@ -4,13 +4,15 @@ members = ["crates/*", "apps/*", "xtask"]
 # default-members
 
 [workspace.package]
-version = "0.7.0"
+version = "0.7.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.90"
 repository = "https://github.com/storytold/cadcraft"
 
 [workspace.dependencies]
+# The Fortibyte catalog: the check at start and Help > Check for Updates (no download).
+fortibyte-update = { path = "../fortibyte-update" }
 # internal
 cadcraft-geom = { path = "crates/geom" }
 cadcraft-dxf = { path = "crates/dxf" }

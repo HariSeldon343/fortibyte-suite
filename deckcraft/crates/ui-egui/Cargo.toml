@@ -23,11 +23,17 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# The Fortibyte catalog for the update notice (`fortibyte_updates.rs`).
+fortibyte-update = { workspace = true }
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
 
 [dev-dependencies]
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
+# A catalog server on 127.0.0.1 and a temporary configuration folder for the update tests.
+fortibyte-update = { workspace = true, features = ["testing"] }
 
 [build-dependencies]
 serde_json = { workspace = true }

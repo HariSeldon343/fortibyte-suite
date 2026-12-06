@@ -28,11 +28,11 @@ APPS = {
     "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.21.0"),
     "photocraft": ("fotobyte-workspace/fotobyte", "photocraft", "Fotobyte", "0.23.2"),
     "pdfcraft": ("pdfcraft", "pdfcraft", "Pdfbyte", "0.22.2"),
-    "wordcraft": ("wordcraft", "wordcraft", "Testobyte", "0.7.0"),
-    "gridcraft": ("gridcraft", "gridcraft", "Cellabyte", "0.7.0"),
-    "deckcraft": ("deckcraft", "deckcraft", "Slidebyte", "0.7.0"),
-    "soundcraft": ("soundcraft", "soundcraft", "Suonobyte", "0.7.0"),
-    "cadcraft": ("cadcraft", "cadcraft", "Disegnobyte", "0.7.0"),
+    "wordcraft": ("wordcraft", "wordcraft", "Testobyte", "0.7.1"),
+    "gridcraft": ("gridcraft", "gridcraft", "Cellabyte", "0.7.1"),
+    "deckcraft": ("deckcraft", "deckcraft", "Slidebyte", "0.7.1"),
+    "soundcraft": ("soundcraft", "soundcraft", "Suonobyte", "0.7.1"),
+    "cadcraft": ("cadcraft", "cadcraft", "Disegnobyte", "0.7.1"),
 }
 LEGAL = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md", "assets/brand/LICENSE-brand.txt"]
 MACOS = sys.platform == "darwin"

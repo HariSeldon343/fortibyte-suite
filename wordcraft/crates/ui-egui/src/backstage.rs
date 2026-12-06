@@ -123,6 +123,37 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                         app.dialog = crate::dialogs::Dialog::open("about", app);
                     }
                 }
+                // Between About and Check for Updates: whether Testobyte asks at start, from the
+                // next start (desktop only).
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let mut on = app.checks_updates_at_start();
+                    let changed = egui::Frame::NONE
+                        .inner_margin(egui::Margin { left: 20, right: 6, top: 2, bottom: 2 })
+                        .show(ui, |ui| {
+                            ui.visuals_mut().override_text_color = Some(egui::Color32::WHITE);
+                            ui.checkbox(&mut on, egui::RichText::new(tl!("Check for updates when Testobyte starts")).size(12.0)).changed()
+                        })
+                        .inner;
+                    if changed {
+                        app.set_checks_updates_at_start(on);
+                    }
+                }
+                // Above About: asks the Fortibyte catalog for a newer Testobyte (desktop only).
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let label = "Check for Updates";
+                    let (r, resp) = ui.allocate_exact_size(vec2(200.0, 32.0), Sense::click());
+                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), tl!(label)));
+                    if resp.hovered() {
+                        ui.painter().rect_filled(r, 0.0, egui::Color32::from_white_alpha(26));
+                    }
+                    ui.painter().text(pos2(r.min.x + 22.0, r.center().y), Align2::LEFT_CENTER, tl!(label), regular(13.0), egui::Color32::WHITE);
+                    if resp.clicked() {
+                        let ctx = ui.ctx().clone();
+                        app.check_for_updates(&ctx);
+                    }
+                }
             });
         });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(40, 30))).show(ui, |ui| {

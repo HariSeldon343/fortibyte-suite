@@ -298,6 +298,8 @@ fn main() -> eframe::Result<()> {
         session.new_workbook();
     }
     let mut app = SheetApp::new(session, services());
+    // The Fortibyte update notice: the check at start and Automate > Check for Updates.
+    app.enable_update_checks();
     app.watch_desktop_theme();
     app.after_engine(); // Show warnings from the sample.
     let control_port = control_port;

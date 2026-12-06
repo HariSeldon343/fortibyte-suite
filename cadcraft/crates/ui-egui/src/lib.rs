@@ -21,6 +21,9 @@ pub mod control;
 pub mod credits;
 pub mod dialogs;
 pub mod docking;
+/// The Fortibyte update notice and Help › Check for Updates.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fortibyte_updates;
 pub mod hatchdlg;
 mod mtext_editor;
 pub mod spacemouse;
@@ -243,6 +246,12 @@ pub struct CadApp {
     pub hatch_dlg: Option<hatchdlg::HatchDlgState>,
     /// The Edit Block Definition dialog ([`bedit`]).
     pub bedit: bedit::State,
+    /// The Fortibyte update notice; off until [`CadApp::enable_update_checks`].
+    #[cfg(not(target_arch = "wasm32"))]
+    update_notice: fortibyte_update::Notice,
+    /// Help › Check for Updates was chosen: the next frame asks.
+    #[cfg(not(target_arch = "wasm32"))]
+    update_check_requested: bool,
 }
 
 impl CadApp {
@@ -281,6 +290,10 @@ impl CadApp {
             gpu_notice: None,
             hatch_dlg: None,
             bedit: bedit::State::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            update_notice: fortibyte_updates::notice(),
+            #[cfg(not(target_arch = "wasm32"))]
+            update_check_requested: false,
         }
     }
 
@@ -637,6 +650,8 @@ impl CadApp {
             }
         });
         dialogs::show(self, ui.ctx());
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_update_notice(&ui.ctx().clone());
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());
         autosave::show(self, ui.ctx());

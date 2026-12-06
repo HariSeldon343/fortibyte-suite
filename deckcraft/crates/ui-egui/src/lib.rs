@@ -12,6 +12,9 @@ pub mod control;
 pub mod credits;
 pub mod dialogs;
 pub mod fillui;
+/// The Fortibyte update notice and File › Account › Check for Updates.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fortibyte_updates;
 pub mod icons;
 pub mod media;
 pub mod menus;
@@ -226,6 +229,9 @@ pub struct SlideApp {
     pub(crate) thumb_drag: Option<(usize, usize)>,
     /// Selection pane: folded groups, renaming, drag and drop.
     pub selpane: selpane::State,
+    /// The Fortibyte update notice; off until [`SlideApp::enable_update_checks`].
+    #[cfg(not(target_arch = "wasm32"))]
+    update_notice: fortibyte_update::Notice,
 }
 
 impl SlideApp {
@@ -266,6 +272,8 @@ impl SlideApp {
             ui_fonts: uifonts::UiFonts::default(),
             thumb_drag: None,
             selpane: selpane::State::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            update_notice: fortibyte_updates::notice(),
         }
     }
 
@@ -979,6 +987,8 @@ impl SlideApp {
         toast::note_missing_fonts(self);
         toast::show(self, &ctx);
         dialogs::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_update_notice(&ctx);
         menus::palette(self, &ctx);
         for url in std::mem::take(&mut self.pending_urls) {
             ctx.open_url(egui::OpenUrl::new_tab(url));

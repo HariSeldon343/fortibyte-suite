@@ -1233,6 +1233,21 @@ fn account(app: &mut SlideApp, ui: &mut Ui) {
             ) {
                 let _ = app.run("app.about", json!({}));
             }
+            // Asks the Fortibyte catalog for a newer Slidebyte (desktop only).
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                ui.add_space(10.0);
+                if task(ui, Icon::Help, "Check for Updates", "Updates", "Ask whether a newer Slidebyte is available.", true) {
+                    let ctx = ui.ctx().clone();
+                    app.check_for_updates(&ctx);
+                }
+                // Whether Slidebyte asks at start, from the next start.
+                ui.add_space(6.0);
+                let mut on = app.checks_updates_at_start();
+                if ui.checkbox(&mut on, "Check for updates when Slidebyte starts").changed() {
+                    app.set_checks_updates_at_start(on);
+                }
+            }
         });
     });
 }

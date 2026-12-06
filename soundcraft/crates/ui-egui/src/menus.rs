@@ -224,6 +224,18 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                     if ui.button("About Suonobyte").clicked() {
                         app.ui.show_about = true;
                     }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if ui.button("Check for Updates…").clicked() {
+                        let _ = app.run("window.check_updates", json!({"value": true}));
+                    }
+                    // Whether Suonobyte asks at start, from the next start.
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        let mut on = app.checks_updates_at_start();
+                        if ui.checkbox(&mut on, "Check for updates when Suonobyte starts").changed() {
+                            let _ = app.run("window.check_updates_at_start", json!({"on": on}));
+                        }
+                    }
                     if ui.button("Session Info").clicked() {
                         app.ui.show_session_info = true;
                     }
@@ -321,6 +333,8 @@ pub fn item_state(app: &SoundApp, path: &str, id: Option<&str>) -> (bool, bool) 
 fn checked_state(app: &SoundApp, path: &str, id: Option<&str>) -> bool {
     let e = &app.engine.session().edit;
     match id {
+        #[cfg(not(target_arch = "wasm32"))]
+        Some("window.check_updates_at_start") => app.checks_updates_at_start(),
         Some("options.loop_playback") => e.loop_playback,
         Some("options.loop_record") => e.loop_record,
         Some("options.quickpunch") => e.quickpunch,
@@ -527,6 +541,20 @@ pub fn run_ui_command(app: &mut SoundApp, id: &str, p: &Value) -> Option<Result<
             toggle(&mut app.ui.show_audio_health)
         }
         "window.about" => toggle(&mut app.ui.show_about),
+        // Suonobyte › Check for Updates: the Fortibyte catalog, answered by the update notice.
+        #[cfg(not(target_arch = "wasm32"))]
+        "window.check_updates" => {
+            app.check_for_updates();
+            json!({"pending": "check_updates"})
+        }
+        // "Check for updates when Suonobyte starts": `{"on": bool}` from the window's menu; the macOS
+        // menu sends `{"value": true}` for every application-menu item, so without `on` it flips.
+        #[cfg(not(target_arch = "wasm32"))]
+        "window.check_updates_at_start" => {
+            let on = p.get("on").and_then(Value::as_bool).unwrap_or(!app.checks_updates_at_start());
+            app.set_checks_updates_at_start(on);
+            json!({"on": on})
+        }
         "window.midi_editor" => toggle(&mut app.ui.show_midi_editor),
         "window.midi_front" => {
             app.ui.show_midi_editor = true;

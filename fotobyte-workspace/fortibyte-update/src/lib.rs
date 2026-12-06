@@ -16,6 +16,8 @@
 //!   on request always runs.
 //! - Nothing reaches the network when `Fortibyte/update-check.json`, in the same folder, holds
 //!   `{"enabled": false}` (Fortibyte Studio writes it), or when [`NO_CHECK_VAR`] is set.
+//! - Each app can also keep its own check at start off with `Fortibyte/update-check-apps.json`
+//!   (`{"wordcraft": false}`, [`at_start_on`], [`set_at_start`]); checks on request still run.
 //!
 //! [`Notice`] holds what an app shows: the check at start, Help ▸ Check for updates, and the
 //! answer, with the texts in English as in the rest of the interface.
@@ -55,6 +57,8 @@ pub const FOLDER: &str = "Fortibyte";
 pub const SWITCH_FILE: &str = "update-check.json";
 /// The time of the last check of each app.
 pub const STATE_FILE: &str = "update-check-state.json";
+/// Each app's own preference for the check at start (`{"wordcraft": false}`), see [`at_start_on`].
+pub const APPS_FILE: &str = "update-check-apps.json";
 const STATE_SCHEMA: &str = "fortibyte-update-check-state-1";
 /// The largest switch or state file read.
 const MAX_LOCAL_FILE: u64 = 64 << 10;
@@ -292,14 +296,46 @@ pub fn record_check(config_dir: &Path, app_id: &str, now: u64) -> Result<(), Str
     if let Some(times) = state.get_mut("last_check").and_then(Value::as_object_mut) {
         times.insert(app_id.to_string(), Value::from(now));
     }
-    let text = serde_json::to_string_pretty(&state).map_err(|e| e.to_string())?;
+    replace_json(&folder, STATE_FILE, &state)
+}
+
+/// Writes `value` to `folder/name` through a temporary file renamed into place, so a reader never
+/// sees half a file.
+fn replace_json(folder: &Path, name: &str, value: &Value) -> Result<(), String> {
+    let path = folder.join(name);
+    let text = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
-    let temporary = folder.join(format!("{STATE_FILE}.{}.{nanos}.tmp", std::process::id()));
+    let temporary = folder.join(format!("{name}.{}.{nanos}.tmp", std::process::id()));
     std::fs::write(&temporary, text).map_err(|e| format!("could not write {}: {e}", temporary.display()))?;
     std::fs::rename(&temporary, &path).map_err(|e| {
         let _ = std::fs::remove_file(&temporary);
         format!("could not replace {}: {e}", path.display())
     })
+}
+
+/// Whether `app_id`'s own preference lets the check at start run. `Fortibyte/update-check-apps.json`
+/// in `config_dir` holds one entry per app that has one, `{"wordcraft": false}`; only `false` turns
+/// it off. A missing, unreadable or different file, or no entry, leaves it on. Unlike the switch
+/// ([`turned_off`]), it is the app's own and leaves checks on request alone.
+pub fn at_start_on(config_dir: &Path, app_id: &str) -> bool {
+    let Ok(text) = read_small(&config_dir.join(FOLDER).join(APPS_FILE), MAX_LOCAL_FILE) else { return true };
+    !matches!(serde_json::from_str::<Value>(strip_bom(&text)), Ok(value) if value.get(app_id) == Some(&Value::Bool(false)))
+}
+
+/// Writes `app_id`'s preference to `Fortibyte/update-check-apps.json` in `config_dir`, keeping the
+/// other apps' entries; a file that is not a JSON object is replaced.
+pub fn set_at_start(config_dir: &Path, app_id: &str, on: bool) -> Result<(), String> {
+    let folder = config_dir.join(FOLDER);
+    std::fs::create_dir_all(&folder).map_err(|e| format!("could not create {}: {e}", folder.display()))?;
+    let mut apps = read_small(&folder.join(APPS_FILE), MAX_LOCAL_FILE)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(strip_bom(&text)).ok())
+        .filter(Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+    if let Some(entries) = apps.as_object_mut() {
+        entries.insert(app_id.to_string(), Value::Bool(on));
+    }
+    replace_json(&folder, APPS_FILE, &apps)
 }
 
 /// Whether a check at start may ask again: never asked, [`CHECK_INTERVAL`] gone by, or a last
@@ -507,12 +543,15 @@ pub struct Notice {
     start_decided: bool,
     running: Option<Check>,
     shown: Option<Shown>,
+    /// The app's own preference for the check at start ([`at_start_on`]), read by
+    /// [`Notice::enable`].
+    start_preference: bool,
 }
 
 impl Notice {
     /// Checks stay off, and off the network, until [`Notice::enable`].
     pub const fn new(app: App) -> Self {
-        Self { app, settings: None, at_start: false, start_decided: false, running: None, shown: None }
+        Self { app, settings: None, at_start: false, start_decided: false, running: None, shown: None, start_preference: true }
     }
 
     pub fn app(&self) -> &App {
@@ -520,10 +559,29 @@ impl Notice {
     }
 
     /// Turns checks on with `settings` ([`Settings::from_env`] in the desktop app). `at_start`:
-    /// the first [`Notice::tick`] starts the check at start.
+    /// the first [`Notice::tick`] starts the check at start. Reads the app's own preference
+    /// ([`Notice::start_preference`]) from the configuration folder.
     pub fn enable(&mut self, settings: Settings, at_start: bool) {
+        self.start_preference = settings.config_dir.as_deref().is_none_or(|dir| at_start_on(dir, self.app.id));
         self.settings = Some(settings);
         self.at_start = at_start;
+    }
+
+    /// The app's own preference for the check at start, as [`Notice::enable`] read it or
+    /// [`Notice::set_start_preference`] changed it. An app without a preference of its own passes
+    /// it to [`Notice::tick`] as `allowed`.
+    pub fn start_preference(&self) -> bool {
+        self.start_preference
+    }
+
+    /// Changes the app's own preference and writes it ([`set_at_start`]); it counts from the next
+    /// start. Without a configuration folder it lasts until the app closes, and this says so.
+    pub fn set_start_preference(&mut self, on: bool) -> Result<(), String> {
+        self.start_preference = on;
+        match self.settings.as_ref().and_then(|settings| settings.config_dir.as_deref()) {
+            Some(dir) => set_at_start(dir, self.app.id, on),
+            None => Err("no configuration folder to keep the preference in".to_string()),
+        }
     }
 
     pub fn enabled(&self) -> bool {

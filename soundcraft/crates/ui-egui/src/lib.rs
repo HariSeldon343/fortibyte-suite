@@ -12,6 +12,9 @@ pub mod docking;
 pub mod edit_window;
 pub mod extra_windows;
 pub mod fonts;
+/// The Fortibyte update notice and Suonobyte › Check for Updates.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod fortibyte_updates;
 pub mod icons;
 pub mod menus;
 pub mod midi_editor;
@@ -326,6 +329,12 @@ pub struct SoundApp {
     pub video: video_track::VideoPool,
     /// The Bounce Mix in progress, rendered a slice per frame.
     pub bounce: Option<soundcraft_engine::io::Bounce>,
+    /// The Fortibyte update notice; off until [`SoundApp::enable_update_checks`].
+    #[cfg(not(target_arch = "wasm32"))]
+    update_notice: fortibyte_update::Notice,
+    /// Suonobyte › Check for Updates was chosen: the next frame asks.
+    #[cfg(not(target_arch = "wasm32"))]
+    update_check_requested: bool,
     /// Test-only: owns the process-wide palette lock while this app exists, so frames painted
     /// and colour assertions in one test can never straddle another test's palette change.
     #[cfg(test)]
@@ -400,6 +409,10 @@ impl SoundApp {
             last_meter_poll: f64::NEG_INFINITY,
             video: video_track::VideoPool::default(),
             bounce: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            update_notice: fortibyte_updates::notice(),
+            #[cfg(not(target_arch = "wasm32"))]
+            update_check_requested: false,
             #[cfg(test)]
             _palette_lock: theme::lock_test_palette(),
         }
@@ -1237,6 +1250,8 @@ impl SoundApp {
         score_editor::show(self, &ctx);
         palette::show(self, &ctx);
         dialogs::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.show_update_notice(&ctx);
         // Here, not in logic(): a covered or minimized window runs only logic(), with no vsync to pace it.
         if self.meters_live() {
             let hz = if self.ui.window == MainWindow::Mix { 60 } else { 30 };

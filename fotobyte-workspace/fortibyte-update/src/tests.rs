@@ -515,3 +515,84 @@ fn dismissing_the_checking_notice_drops_its_answer() {
     notice.tick(true, || {});
     assert_eq!(notice.shown(), None);
 }
+
+// --- the app's own preference for the check at start ---
+
+#[test]
+fn the_apps_own_preference_is_on_unless_its_entry_is_false() {
+    let config = TempConfig::new("apps-read");
+    assert!(at_start_on(config.path(), "wordcraft"), "no file: on");
+    let write = |text: &str| {
+        std::fs::create_dir_all(config.path().join(FOLDER)).unwrap();
+        std::fs::write(config.path().join(FOLDER).join(APPS_FILE), text).unwrap();
+    };
+    for (text, wordcraft, gridcraft) in [
+        (r#"{"wordcraft": false}"#, false, true),
+        ("\u{feff}{\"wordcraft\": false}", false, true),
+        (r#"{"wordcraft": true, "gridcraft": false}"#, true, false),
+        (r#"{"wordcraft": "false"}"#, true, true),
+        (r#"{}"#, true, true),
+        (r#"[false]"#, true, true),
+        ("not json", true, true),
+    ] {
+        write(text);
+        assert_eq!(at_start_on(config.path(), "wordcraft"), wordcraft, "{text}");
+        assert_eq!(at_start_on(config.path(), "gridcraft"), gridcraft, "{text}");
+    }
+}
+
+#[test]
+fn writing_the_preference_keeps_the_other_apps_and_replaces_a_broken_file() {
+    let config = TempConfig::new("apps-write");
+    std::fs::create_dir_all(config.path().join(FOLDER)).unwrap();
+    std::fs::write(config.path().join(FOLDER).join(APPS_FILE), "not json").unwrap();
+    set_at_start(config.path(), "wordcraft", false).unwrap();
+    set_at_start(config.path(), "gridcraft", false).unwrap();
+    assert!(!at_start_on(config.path(), "wordcraft"));
+    assert!(!at_start_on(config.path(), "gridcraft"));
+    set_at_start(config.path(), "wordcraft", true).unwrap();
+    assert!(at_start_on(config.path(), "wordcraft"));
+    assert!(!at_start_on(config.path(), "gridcraft"), "the other app's entry stays");
+    assert!(!turned_off(config.path()), "the shared switch is a different file");
+    let left: Vec<_> = std::fs::read_dir(config.path().join(FOLDER)).unwrap().map(|e| e.unwrap().file_name()).collect();
+    assert_eq!(left, vec![OsString::from(APPS_FILE)], "no temporary file is left behind");
+}
+
+#[test]
+fn the_notice_reads_the_preference_and_a_new_notice_keeps_it() {
+    let config = TempConfig::new("apps-notice");
+    let server = CatalogServer::start(newer());
+    let mut first = Notice::new(APP);
+    assert!(first.start_preference(), "on by default");
+    first.enable(config.settings(&server), true);
+    assert!(first.start_preference());
+    first.set_start_preference(false).unwrap();
+    assert!(!first.start_preference());
+
+    // The next start: a new notice reads the file, and an app that passes the preference asks nothing.
+    let mut next = Notice::new(APP);
+    next.enable(config.settings(&server), true);
+    assert!(!next.start_preference(), "the choice is kept");
+    next.tick(next.start_preference(), || {});
+    std::thread::sleep(Duration::from_millis(200));
+    next.tick(true, || {});
+    assert!(!next.busy());
+    assert_eq!(server.connections(), 0, "nothing is asked at start");
+
+    // A check on request still asks.
+    next.check_now(|| {});
+    settle(&mut next);
+    assert_eq!(server.connections(), 1);
+    assert!(matches!(next.shown(), Some(Shown::Available(_))));
+}
+
+#[test]
+fn without_a_configuration_folder_the_preference_lasts_until_the_app_closes() {
+    let mut notice = Notice::new(APP);
+    assert!(notice.set_start_preference(false).is_err());
+    assert!(!notice.start_preference());
+    let mut settings = Settings::from_vars("windows", |_| None);
+    settings.config_dir = None;
+    notice.enable(settings, true);
+    assert!(notice.start_preference(), "nothing kept it");
+}

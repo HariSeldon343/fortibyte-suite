@@ -33,6 +33,8 @@ impl NativeMenu {
         let mut native = Self { menu, entries: Vec::new(), events, last_sync: None };
         let app_menu = Submenu::new("Suonobyte", true);
         native.add_item(app, &app_menu, "About Suonobyte", "", Some("window.about".into()))?;
+        native.add_item(app, &app_menu, "Check for Updates…", "", Some("window.check_updates".into()))?;
+        native.add_item(app, &app_menu, "Check for updates when Suonobyte starts", "", Some("window.check_updates_at_start".into()))?;
         native.add_item(app, &app_menu, "Session Info", "", Some("window.session_info".into()))?;
         native.add_item(app, &app_menu, "Session Audio Health", "", Some("window.audio_health".into()))?;
         app_menu.append(&PredefinedMenuItem::separator())?;

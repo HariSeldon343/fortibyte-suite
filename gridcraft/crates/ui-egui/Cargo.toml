@@ -27,12 +27,16 @@ zbus = "=5.19.0"
 
 [dev-dependencies]
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
+# A catalog server on 127.0.0.1 and a temporary configuration folder for the update tests.
+fortibyte-update = { workspace = true, features = ["testing"] }
 epaint_default_fonts = { workspace = true }
 gridcraft-xlsx = { workspace = true, features = ["test-support"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # The desktop's preferred language for the first-run interface language.
 sys-locale = { workspace = true }
+# The Fortibyte catalog for the update notice (`fortibyte_updates.rs`).
+fortibyte-update = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Read the browser's preferred language for the first-run web interface language.
