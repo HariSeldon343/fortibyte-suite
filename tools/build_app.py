@@ -4,9 +4,10 @@
 Usage: python3 tools/build_app.py <app-id> --out <dir>
 
 Writes, inside <dir>:
-- the launcher: fortibyte-studio (Linux) or "Fortibyte Studio.app" (macOS, ad-hoc signed), plus
-  fortibyte-studio-licenses/ with its licence files;
-- any other app: <app-id>/<app-id> with .fortibyte-app, fortibyte-app.json and its licence files;
+- the launcher: fortibyte-studio (Linux), fortibyte-studio.exe (Windows) or "Fortibyte Studio.app"
+  (macOS, ad-hoc signed), plus fortibyte-studio-licenses/ with its licence files;
+- any other app: <app-id>/<app-id> (<app-id>.exe on Windows) with .fortibyte-app, fortibyte-app.json and
+  its licence files;
   Pdfbyte also gets models/, the text recognition models fetched by `cargo xtask models`.
 
 Fortibyte Studio finds an app in a folder named after its id, next to the launcher or up to five
@@ -35,6 +36,8 @@ APPS = {
 }
 LEGAL = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md", "assets/brand/LICENSE-brand.txt"]
 MACOS = sys.platform == "darwin"
+WINDOWS = sys.platform == "win32"
+EXE = ".exe" if WINDOWS else ""
 
 
 def run(cmd, cwd):
@@ -78,29 +81,29 @@ def main():
     if MACOS:
         os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "11.0")
     run(["cargo", "build", "--release", "-p", package], cwd=src)
-    binary = target / "release" / package
+    binary = target / "release" / (package + EXE)
     if not binary.is_file():
         sys.exit(f"{binary} not found after the build")
     if a.app == "craft-launcher":
         if MACOS:
             macos_app(binary, src, out, version)
         else:
-            shutil.copy2(binary, out / "fortibyte-studio")
-            os.chmod(out / "fortibyte-studio", 0o755)
+            shutil.copy2(binary, out / ("fortibyte-studio" + EXE))
+            os.chmod(out / ("fortibyte-studio" + EXE), 0o755)
         copy_legal(src, out / "fortibyte-studio-licenses")
         return
     dest = out / a.app
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
-    shutil.copy2(binary, dest / a.app)
-    os.chmod(dest / a.app, 0o755)
+    shutil.copy2(binary, dest / (a.app + EXE))
+    os.chmod(dest / (a.app + EXE), 0o755)
     (dest / ".fortibyte-app").write_text(name, encoding="utf-8")
     info = {
         "id": a.app,
         "nome": name,
         "versione": version,
         "data_compilazione": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "dimensione_exe": (dest / a.app).stat().st_size,
+        "dimensione_exe": (dest / (a.app + EXE)).stat().st_size,
     }
     (dest / "fortibyte-app.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     copy_legal(src, dest)
