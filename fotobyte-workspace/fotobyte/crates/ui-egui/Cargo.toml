@@ -61,6 +61,8 @@ web-time = { workspace = true }
 # `FilePanels::pump_with`: rfd's folder picker and file paths exist on native only. Agents in the
 # open window (`craft::automation::agents`: the link, the launcher's switch, the Agents page) too.
 craft = { workspace = true, features = ["dialogs", "update", "automation-agents"] }
+# The Fortibyte catalog for the update notice (`updates_ui.rs`).
+fortibyte-update = { workspace = true }
 rayon = { workspace = true }
 # Safe native UI-language APIs (Windows/macOS); no subprocess or web dependency.
 sys-locale = "=0.3.2"
@@ -89,6 +91,8 @@ tempfile = "3"
 # The framework's test helpers, e.g. the thumbnail and fx badge rects of a Layers panel row
 # (`craft::layers::testing`), and the in-memory settings files (`craft::settings::testing`).
 craft = { workspace = true, features = ["screen-testing", "settings-testing"] }
+# A catalog server on 127.0.0.1 and a temporary configuration folder for the update tests.
+fortibyte-update = { workspace = true, features = ["testing"] }
 # The prefs tests write a saved settings file (`toml::to_string`).
 toml = { version = "1.1", default-features = false, features = ["std", "serde", "display"] }
 

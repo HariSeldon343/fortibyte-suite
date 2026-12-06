@@ -17,7 +17,6 @@ impl PdfCraftApp {
             let covered = self.pending_link.is_some()
                 || self.pending_remote_link.is_some()
                 || self.pending_full_screen.is_some()
-                || self.updates.open
                 || self.dialog.is_some()
                 || self.unlock_prompt.is_some();
             if !covered && let Some(choice) = dialogs::save_prompt_key(ctx, &mut self.save_prompt_button) {
@@ -40,7 +39,7 @@ impl PdfCraftApp {
         // chords wait meanwhile: the registered commands', Select all and the view's.
         let chords = !craft_menu::bar::is_open(ctx) && !craft_menu::bar::is_focused(ctx);
         // The pages' own chords (Select all, the view's) don't reach pages something covers: the
-        // full-screen and update prompts, or the OCR Verify screen in their place (a dialog has
+        // full-screen prompt, or the OCR Verify screen in its place (a dialog has
         // returned above, and the palette holds the keyboard).
         let page_chords = !self.covers_pages();
         if chords {

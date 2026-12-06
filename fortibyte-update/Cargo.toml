@@ -1,0 +1,26 @@
+[package]
+name = "fortibyte-update"
+description = "Tells a Fortibyte app that the Fortibyte catalog lists a newer version of it"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/HariSeldon343/fortibyte-suite"
+publish = false
+
+# Its own workspace: the apps use it by path from theirs (`path = "../fortibyte-update"`), and
+# `cargo test` in this folder builds it alone.
+[workspace]
+
+[features]
+default = []
+# `testing`: a catalog server on 127.0.0.1 and a temporary configuration folder, for the apps'
+# interface tests. Only in [dev-dependencies].
+testing = []
+
+[dependencies]
+serde_json = "1"
+semver = "1.0.28"
+# The client craft-update already uses in Pdfbyte and Fotobyte: rustls with ring, and the
+# operating system's certificate store through rustls-platform-verifier. No gzip.
+ureq = { version = "3.4", default-features = false, features = ["rustls-no-provider", "_ring", "platform-verifier"] }

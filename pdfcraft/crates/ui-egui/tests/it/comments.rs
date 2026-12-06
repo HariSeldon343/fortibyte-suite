@@ -5708,31 +5708,16 @@ fn full_screen_closes_the_hotbar_tools_window() {
     assert!(comments(&h).is_empty(), "Delete removed the comment");
 }
 
-/// A square drawn and selected, then the update prompt a check at start shows when it finds a
-/// newer release (the check waits until the square is selected).
-fn selected_square_under_the_update_prompt() -> Harness<'static, PdfCraftApp> {
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
-    let found = Arc::new(AtomicBool::new(false));
-    let answer = found.clone();
+/// A square drawn and selected, then the update notice that Help ▸ Check for updates shows when
+/// the catalog, served from 127.0.0.1, lists a newer version. The server and the configuration
+/// folder live as long as the harness.
+fn selected_square_with_the_update_notice() -> (Harness<'static, PdfCraftApp>, fortibyte_update::testing::CatalogServer, fortibyte_update::testing::TempConfig) {
+    use fortibyte_update::testing::{CatalogServer, TempConfig, catalog, release_url};
+    let server = CatalogServer::start(catalog("pdfcraft", "Pdfbyte", "99.0.0", &release_url("pdfbyte-v99.0.0")));
+    let config = TempConfig::new("pdfbyte-comments");
+    let settings = config.settings(&server);
     let mut h = harness(move |app| {
-        app.set_startup_update_check(true);
-        app.set_update_source(Arc::new(move || {
-            // Not forever: a test that fails before the square is selected leaves no thread behind.
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
-            while !answer.load(Ordering::SeqCst) {
-                if std::time::Instant::now() >= deadline {
-                    return Ok(None);
-                }
-                std::thread::sleep(std::time::Duration::from_millis(5));
-            }
-            Ok(Some(craft_update::Release {
-                tag: "v99.0.0".into(),
-                version: craft_update::parse_version("v99.0.0"),
-                html_url: "https://example.invalid/release".into(),
-                ..Default::default()
-            }))
-        }));
+        app.set_update_settings(settings);
         app.set_option("quick", "square").unwrap();
     });
     drag_pt(&mut h, (40.0, 100.0), (140.0, 40.0));
@@ -5740,54 +5725,42 @@ fn selected_square_under_the_update_prompt() -> Harness<'static, PdfCraftApp> {
     click_pt(&mut h, (250.0, 20.0));
     click_pt(&mut h, (90.0, 70.0));
     assert_eq!(h.state().views[0].comments.selected, Some((0, 0)));
-    found.store(true, Ordering::SeqCst);
+    h.state_mut().check_for_updates();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     while h.query_by_label_contains("is available").is_none() {
         h.run_steps(2);
-        assert!(std::time::Instant::now() < deadline, "timed out waiting for the update prompt");
+        assert!(std::time::Instant::now() < deadline, "timed out waiting for the update notice");
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     h.run_steps(2);
-    h
+    (h, server, config)
 }
 
-/// The update prompt is over the window, in full screen too: Delete under it leaves the selected
-/// comment, and the Escape that closes it (Later) leaves it selected. Both acted on the comment.
+/// The update notice is not modal: with it open, Delete removes the selected comment, and the
+/// notice stays.
 #[test]
-fn keys_under_the_update_prompt_leave_the_selected_comment() {
-    for full_screen in [false, true] {
-        let mut h = selected_square_under_the_update_prompt();
-        if full_screen {
-            assert!(h.state_mut().execute("view.full_screen"));
-            h.run_steps(4);
-            assert!(h.state().full_screen && h.query_by_label_contains("is available").is_some(), "full screen, the prompt over it");
-        }
-        h.key_press(egui::Key::Delete);
-        h.run_steps(3);
-        assert_eq!(comments(&h).len(), 1, "Delete under the update prompt deleted the comment (full screen: {full_screen})");
-        h.key_press(egui::Key::Escape);
-        h.run_steps(3);
-        assert!(h.query_by_label_contains("is available").is_none(), "Escape closed the prompt");
-        assert_eq!(h.state().full_screen, full_screen, "the Escape that closed the prompt is the prompt's alone");
-        let selected = h.state().views[0].comments.selected;
-        assert_eq!(selected, Some((0, 0)), "Escape under the update prompt deselected the comment (full screen: {full_screen})");
-    }
+fn the_update_notice_leaves_the_pages_working() {
+    let (mut h, _server, _config) = selected_square_with_the_update_notice();
+    h.key_press(egui::Key::Delete);
+    h.run_steps(3);
+    assert!(comments(&h).is_empty(), "Delete with the update notice open removed the comment");
+    assert!(h.query_by_label_contains("Pdfbyte 99.0.0 is available").is_some(), "the notice stays");
 }
 
-/// The update prompt leaves the menus on, but covers the pages as a dialog does: Edit ▸ Delete from
-/// a native menu under it leaves the selected comment, which the prompt hides.
+/// The update notice leaves the menus and the pages on: Edit ▸ Delete from a native menu removes
+/// the selected comment.
 #[test]
-fn edit_delete_from_a_native_menu_under_the_update_prompt_leaves_the_comment() {
-    let mut h = selected_square_under_the_update_prompt();
+fn edit_delete_from_a_native_menu_with_the_update_notice_open_removes_the_comment() {
+    let (mut h, _server, _config) = selected_square_with_the_update_notice();
     let ctx = h.ctx.clone();
     h.state_mut().run_menu_command(&ctx, &craft_menu::CommandRef::new("edit.delete"));
     h.run_steps(4);
-    assert_eq!(comments(&h).len(), 1, "Edit ▸ Delete under the update prompt deleted the comment");
-    assert!(h.query_by_label_contains("is available").is_some(), "the prompt is still open");
+    assert!(comments(&h).is_empty(), "Edit ▸ Delete with the update notice open removed the comment");
+    assert!(h.query_by_label_contains("is available").is_some(), "the notice is still open");
 }
 
-/// "Open in Full Screen mode?", asked for a document that wants it, leaves the menus on as the
-/// update prompt does, and covers the pages as it does, in full screen too: neither the user's
+/// "Open in Full Screen mode?", asked for a document that wants it, leaves the menus on and
+/// covers the pages, in full screen too: neither the user's
 /// Delete nor Edit ▸ Delete from a native menu removes the comment selected in another document
 /// under it, and the Escape that answers the prompt is the prompt's alone.
 #[test]
