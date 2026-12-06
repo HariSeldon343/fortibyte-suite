@@ -577,6 +577,7 @@ impl LauncherUi {
             launcher_version: self.settings.launcher_version.clone(),
             simultaneous_downloads: self.settings.simultaneous_downloads,
             install_locations: self.settings.install_locations.clone(),
+            update_checks_off: !self.settings.check_updates,
         };
         if self.sent_options.as_ref() != Some(&options) {
             self.backend.send(Command::Configure(options.clone()));
@@ -616,7 +617,8 @@ impl LauncherUi {
     /// installed, it opens the folder dialog and sends nothing until that is confirmed; otherwise
     /// it queues `Install` immediately, including for an already installed app (update/reinstall).
     pub(crate) fn install_app(&mut self, id: &str) {
-        if !self.custom_install_folders() || self.entry(id).is_some_and(|e| e.installed.is_some()) {
+        // Fortibyte: a backend with a suite folder installs there, so there is no folder to pick.
+        if self.backend.suite_folder().is_some() || !self.custom_install_folders() || self.entry(id).is_some_and(|e| e.installed.is_some()) {
             self.act_command(Command::Install { app: id.to_string() });
             return;
         }
@@ -665,7 +667,8 @@ impl LauncherUi {
             self.last_detect = now;
             self.backend.send(Command::Detect);
         }
-        if let Some(every) = self.settings.check_every.seconds()
+        // Fortibyte: with Check for updates off, nothing is looked up on a timer.
+        if let Some(every) = self.settings.check_every.seconds().filter(|_| self.settings.check_updates)
             && !self.checking
             && update_check_due(self.settings.last_check, now, every)
         {
@@ -807,9 +810,13 @@ impl LauncherUi {
     }
 
     // A failed check keeps the release we already know about (and where it came from).
+    /// Fortibyte: turning Check for updates off does withdraw the release ([`CHECKS_OFF`]).
+    ///
+    /// [`CHECKS_OFF`]: artcraft_launcher_core::fortibyte::CHECKS_OFF
     fn on_latest(&mut self, app: String, latest: LatestRelease, from: artcraft_launcher_core::protocol::Origin) {
+        let withdrawn = matches!(&latest, LatestRelease::Failed(why) if why == artcraft_launcher_core::fortibyte::CHECKS_OFF);
         if let Some(e) = self.entry_mut(&app)
-            && !(matches!(latest, LatestRelease::Failed(_)) && matches!(e.latest, Some(LatestRelease::Found(_))))
+            && (withdrawn || !(matches!(latest, LatestRelease::Failed(_)) && matches!(e.latest, Some(LatestRelease::Found(_)))))
         {
             e.latest = Some(latest);
             e.origin = Some(from);

@@ -26,6 +26,7 @@ mod details;
 mod dialogs;
 #[cfg(not(target_arch = "wasm32"))]
 mod fonts;
+mod fortibyte;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod framework;
 pub mod i18n;

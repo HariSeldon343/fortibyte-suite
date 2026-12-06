@@ -1,0 +1,218 @@
+//! Fortibyte: the apps of the version catalog as a backend with a suite folder shows them. An app
+//! the catalog offers and isn't installed can be installed, one installed at an older version is
+//! announced with its new version and can be updated, every installed app can be removed, and the
+//! Check for updates switch tells the backend to stop reading the catalog.
+//! `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots.
+#![cfg(not(target_arch = "wasm32"))]
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, LatestRelease, Origin, Source};
+use artcraft_launcher_core::release::{Asset, Release};
+use artcraft_launcher_core::{Arch, InstallSource, Installed, Os, Platform, version};
+use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
+use egui::accesskit::Role;
+use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
+
+const NOW: i64 = 1_791_500_000;
+const SUITE_FOLDER: &str = r"C:\Users\someone\Fortibyte Suite";
+
+/// A backend with a suite folder, like the desktop one, that remembers what it was asked.
+struct SuiteBackend {
+    events: Rc<RefCell<Vec<Event>>>,
+    sent: Rc<RefCell<Vec<Command>>>,
+}
+
+impl Backend for SuiteBackend {
+    fn send(&mut self, command: Command) {
+        self.sent.borrow_mut().push(command);
+    }
+    fn poll(&mut self) -> Vec<Event> {
+        std::mem::take(&mut *self.events.borrow_mut())
+    }
+    fn capabilities(&self) -> Capabilities {
+        Capabilities { manage_apps: true, reveal_label: "Show in Explorer", self_update: false, desktop_shortcuts: false }
+    }
+    fn platform(&self) -> Option<Platform> {
+        Some(Platform { os: Os::Windows, arch: Arch::X64 })
+    }
+    fn now(&self) -> i64 {
+        NOW
+    }
+    fn suite_folder(&self) -> Option<String> {
+        Some(SUITE_FOLDER.into())
+    }
+}
+
+struct NoHost;
+impl Host for NoHost {}
+
+/// The catalog's release of `name` (`Slidebyte`) at `v`, with its Windows archive.
+fn catalog_release(name: &str, v: &str) -> Release {
+    let file = format!("{}-{v}-windows-x64.zip", name.to_lowercase());
+    Release {
+        tag: format!("v{v}"),
+        version: version::parse(v),
+        name: format!("{name} {v}"),
+        html_url: "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06".into(),
+        assets: vec![Asset {
+            url: format!("https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/{file}"),
+            name: file,
+            size: 16_571_266,
+            sha256: Some("1df60b45b72da7ab78ce5ae3e48b4ce502ae7dea3d5da03dd8e202736e75703c".into()),
+        }],
+        ..Release::default()
+    }
+}
+
+fn in_suite(id: &str, v: &str) -> Installed {
+    Installed {
+        version: version::parse(v),
+        source: InstallSource::Launcher,
+        location: format!(r"{SUITE_FOLDER}\{id}\{id}.exe"),
+        package: None,
+        externally_managed: false,
+        origin: None,
+        installation: None,
+    }
+}
+
+/// Slidebyte offered and not installed, Cellabyte installed at 0.7.0 with 0.7.1 out, Testobyte up
+/// to date, Pdfbyte not in the catalog; nothing else installed.
+fn catalog_events() -> Vec<Event> {
+    let found = |id: &str, name: &str, v: &str| Event::Latest { app: id.into(), latest: LatestRelease::Found(catalog_release(name, v)), from: Origin::ArtCraftApi };
+    let mut ev = vec![found("deckcraft", "Slidebyte", "0.7.0"), found("gridcraft", "Cellabyte", "0.7.1"), found("wordcraft", "Testobyte", "0.7.0")];
+    ev.push(Event::Latest { app: "pdfcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+    for app in &artcraft_launcher_core::SUITE {
+        let installed = match app.id {
+            "gridcraft" => Some(in_suite("gridcraft", "0.7.0")),
+            "wordcraft" => Some(in_suite("wordcraft", "0.7.0")),
+            _ => None,
+        };
+        ev.push(Event::Detected { app: app.id.into(), installed });
+    }
+    ev.push(Event::Installable { app: "gridcraft".into(), installable: true });
+    ev.push(Event::Installable { app: "wordcraft".into(), installable: true });
+    ev.push(Event::CheckFinished { at: NOW - 60, source: Source::Feed, rate_limited_until: None });
+    ev
+}
+
+fn harness(events: Vec<Event>) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>, Rc<RefCell<Vec<Event>>>) {
+    artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::EN);
+    let sent = Rc::new(RefCell::new(Vec::new()));
+    let queue = Rc::new(RefCell::new(events));
+    let mut backend = Some(SuiteBackend { events: queue.clone(), sent: sent.clone() });
+    let harness = egui_kittest::HarnessBuilder::default()
+        .with_accessibility_check(true)
+        .with_render_cursor(false)
+        .with_size(egui::vec2(1180.0, 3200.0))
+        .with_context_setup(|ctx| {
+            artcraft_launcher_ui_egui::framework::install_headless(ctx);
+            artcraft_launcher_ui_egui::theme::install_fonts(ctx, None);
+            egui_extras::install_image_loaders(ctx);
+            artcraft_launcher_ui_egui::theme::apply(ctx, artcraft_launcher_ui_egui::theme::ThemeChoice::Light);
+        })
+        .build_ui_state(
+            move |ui, state: &mut Option<LauncherUi>| {
+                if state.is_none()
+                    && let Some(b) = backend.take()
+                {
+                    let settings = Settings {
+                        notify: false,
+                        theme: artcraft_launcher_ui_egui::theme::ThemeChoice::Light,
+                        ..Settings::default()
+                    };
+                    *state = Some(LauncherUi::new(ui.ctx(), Box::new(b), settings));
+                }
+                if let Some(l) = state.as_mut() {
+                    l.logic(&ui.ctx().clone(), &mut NoHost);
+                    l.ui(ui, &mut NoHost);
+                }
+            },
+            None,
+        );
+    (harness, sent, queue)
+}
+
+fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
+    let Some(dir) = std::env::var_os("ARTCRAFT_LAUNCHER_SNAPSHOTS") else { return };
+    assert!(!name.is_empty() && !name.contains(['/', '\\']));
+    let img = h.render().unwrap();
+    img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
+}
+
+#[test]
+fn catalog_apps_offer_install_update_and_uninstall() {
+    let (mut h, sent, _) = harness(catalog_events());
+    h.run_steps(8);
+    snapshot(&mut h, "fortibyte-catalog-grid");
+    // The new version is announced on the card, with Update beside Open.
+    assert!(h.query_all_by_label("Update available").count() >= 1, "the update isn't announced");
+    h.get_by_label("Update to 0.7.1").click();
+    h.run_steps(3);
+    // Slidebyte installs at once: there is no folder to choose, the suite folder is fixed.
+    assert_eq!(h.query_all_by_label("Install").count(), 1, "only Slidebyte is offered to install");
+    h.get_by_label("Install").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Choose…").is_none() && h.query_by_label("Install Slidebyte").is_none(), "no install folder dialog");
+    {
+        let sent = sent.borrow();
+        assert!(sent.iter().any(|c| matches!(c, Command::Install { app } if app == "gridcraft")), "{sent:?}");
+        assert!(sent.iter().any(|c| matches!(c, Command::Install { app } if app == "deckcraft")), "{sent:?}");
+    }
+    // An app the catalog doesn't list is still "Coming soon".
+    assert!(h.query_all_by_label("Coming soon").count() >= 1);
+    // Testobyte is up to date: Open, and Uninstall in its menu, after a question.
+    h.get_by_role_and_label(Role::Button, "More actions for Testobyte").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Choose version").is_none(), "the catalog has no version list");
+    h.get_by_label("Uninstall…").click();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Label, "Uninstall Testobyte?");
+    snapshot(&mut h, "fortibyte-uninstall-prompt");
+    assert!(!sent.borrow().iter().any(|c| matches!(c, Command::Uninstall { .. })), "nothing is removed before the answer");
+    h.get_by_label("Uninstall").click();
+    h.run_steps(3);
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Uninstall { app } if app == "wordcraft")));
+}
+
+#[test]
+fn the_switch_in_settings_turns_update_checks_off() {
+    let (mut h, sent, _) = harness(catalog_events());
+    h.run_steps(8);
+    // At first the backend is told to read the catalog.
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Configure(o) if !o.update_checks_off)));
+    h.get_by_label("Settings").click();
+    h.run_steps(4);
+    // The suite folder is shown, not a folder to choose; the old schedule is not offered.
+    h.get_by_label(SUITE_FOLDER);
+    assert!(h.query_by_label("Browse…").is_none());
+    assert!(h.query_by_label("Only when I ask").is_none() && h.query_by_label("Automatically").is_none());
+    snapshot(&mut h, "fortibyte-settings");
+    h.get_by_role_and_label(Role::CheckBox, "Check for updates").click();
+    h.run_steps(3);
+    assert!(!h.state().as_ref().unwrap().settings.check_updates);
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Configure(o) if o.update_checks_off)));
+}
+
+#[test]
+fn turned_off_the_offers_are_withdrawn() {
+    let (mut h, _, queue) = harness(catalog_events());
+    h.run_steps(8);
+    assert_eq!(h.query_all_by_label("Install").count(), 1);
+    // What the desktop backend sends once Check for updates is off.
+    for app in &artcraft_launcher_core::SUITE {
+        queue.borrow_mut().push(Event::Latest {
+            app: app.id.into(),
+            latest: LatestRelease::Failed(artcraft_launcher_core::fortibyte::CHECKS_OFF.into()),
+            from: Origin::ArtCraftApi,
+        });
+    }
+    h.run_steps(6);
+    assert!(h.query_by_label("Install").is_none(), "Install is still offered");
+    assert!(h.query_by_label("Update to 0.7.1").is_none(), "Update is still offered");
+    assert!(h.query_all_by_label("Not available").count() >= 1);
+    snapshot(&mut h, "fortibyte-checks-off");
+}

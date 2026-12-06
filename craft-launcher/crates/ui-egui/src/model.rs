@@ -35,8 +35,13 @@ impl AppEntry {
         Self { app, latest: None, installed: None, built_at: None, detected: false, job: None, origin: None, paused: None, ready: false, installable: None }
     }
 
+    /// Fortibyte: an app is only found on disk and opened, with nothing to install or update,
+    /// unless the version catalog offers it a release ([`fortibyte::is_catalog_release`]).
+    ///
+    /// [`fortibyte::is_catalog_release`]: artcraft_launcher_core::fortibyte::is_catalog_release
     pub fn is_local(&self) -> bool {
         artcraft_launcher_core::SUITE.iter().any(|app| app.id == self.app.id)
+            && !matches!(&self.latest, Some(LatestRelease::Found(r)) if artcraft_launcher_core::fortibyte::is_catalog_release(r))
     }
 
     pub fn release(&self) -> Option<&Release> {
@@ -51,6 +56,10 @@ impl AppEntry {
     /// Whether the latest release has something for `platform`.
     pub fn has_download(&self, platform: Option<Platform>) -> bool {
         let (Some(r), Some(p)) = (self.release(), platform) else { return false };
+        // Fortibyte: the catalog's archive for this system.
+        if artcraft_launcher_core::fortibyte::platform_asset(r, p).is_some() {
+            return true;
+        }
         let stems: Vec<&str> = self.app.stems().collect();
         let kinds: Vec<_> = p.download_kinds().iter().copied().filter(|k| self.app.installs(*k)).collect();
         pick_asset(r, &stems, p, &kinds).is_some()
@@ -137,6 +146,8 @@ pub fn entry_status_text(e: &AppEntry, status: &AppStatus, manage_apps: bool) ->
     if e.is_local() {
         if e.installed.is_some() { return (t("Installed").to_string(), Tone::Good); }
         if *status == AppStatus::Checking { return (t("Checking…").to_string(), Tone::Faint); }
+        // The version catalog couldn't be read, or Check for updates is off.
+        if e.failure().is_some() { return (t("Not available").to_string(), Tone::Faint); }
         return (t("Coming soon").to_string(), Tone::Info);
     }
     match (e.job, e.paused) {

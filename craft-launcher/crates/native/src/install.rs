@@ -649,7 +649,7 @@ fn selected_folder(folder: &str, writable: bool) -> Result<PathBuf, String> {
 }
 
 /// Creates and removes a scratch file in `dir`, the way a real write would be refused.
-fn write_probe(dir: &Path) -> std::io::Result<()> {
+pub(crate) fn write_probe(dir: &Path) -> std::io::Result<()> {
     let probe = dir.join(format!(
         ".artcraft-launcher-write-test-{}-{}",
         std::process::id(),
@@ -1161,9 +1161,9 @@ fn staging_dir(dir: &Path) -> Result<tempfile::TempDir, String> {
         .map_err(|e| format!("couldn't create a staging folder in {} ({e})", dir.display()))
 }
 
-/// Moves `staged` into place at `dest`, keeping the old copy until the new one is there.
-#[allow(dead_code)]
-fn swap_into_place(staged: &Path, dest: &Path) -> Result<(), String> {
+/// Moves `staged` into place at `dest`, keeping the old copy until the new one is there. Also
+/// used by the Fortibyte suite folder installs (`fortibyte_suite`).
+pub(crate) fn swap_into_place(staged: &Path, dest: &Path) -> Result<(), String> {
     swap_into_place_via(staged, dest, |from, to| std::fs::rename(from, to))
 }
 

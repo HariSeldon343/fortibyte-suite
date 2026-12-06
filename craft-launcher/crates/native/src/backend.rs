@@ -190,6 +190,8 @@ struct Shared {
     feed_throttle: Mutex<FeedThrottle>,
     /// Apps whose details pictures are on their way (a second request meanwhile does nothing).
     pictures_busy: Mutex<std::collections::HashSet<&'static str>>,
+    /// Fortibyte: the version catalog and the Check for updates switch (stable context only).
+    fortibyte: crate::fortibyte_suite::State,
 }
 
 #[derive(Clone, Copy)]
@@ -510,6 +512,7 @@ impl NativeBackend {
             last_check: Mutex::new(None),
             last_forced: Mutex::new(None),
             reusing_forced: AtomicBool::new(false),
+            fortibyte: Default::default(),
         });
         let pins = if channel == artcraft_launcher_core::nightly::InstallChannel::Stable {
             craft_update::pins::Pins::default_path()
@@ -2133,6 +2136,10 @@ fn installable_event(app: &CraftApp, shared: &Shared, platform: Option<Platform>
     }
     let existing = shared.installed.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned()?;
     let release = shared.latest.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned()?;
+    // Fortibyte: a catalog release goes over the copy in the suite folder only.
+    if let Some(installable) = crate::fortibyte_suite::installable(app, &release, &existing, platform) {
+        return Some(Event::Installable { app: app.id.to_string(), installable });
+    }
     let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
     let options = shared.options.lock().unwrap_or_else(PoisonError::into_inner).clone();
     let installable = match repository_update(app, Some(&existing), &options) {
@@ -2253,6 +2260,13 @@ fn planned_download(
         return Some((install::download_path(paths, asset), plan.verified.adapter().kind(), asset.size));
     }
     let release = shared.latest.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned()?;
+    // Fortibyte: a catalog release downloads its archive for this system, where the install keeps it.
+    if let Some(platform) = platform
+        && let Some(asset) = artcraft_launcher_core::fortibyte::platform_asset(&release, platform)
+    {
+        let kind = if platform.os == Os::Linux { PackageKind::TarGz } else { PackageKind::PortableZip };
+        return Some((install::download_path(paths, asset), kind, asset.size));
+    }
     let existing = shared.installed.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
     let record = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).apps.get(app.id).cloned();
     let (asset, kind) = planned_asset(app, &release, platform?, options, existing.as_ref(), record.as_ref())?;
@@ -2943,6 +2957,132 @@ impl NativeBackend {
     }
 }
 
+/// Fortibyte: the version catalog and the suite folder (`crate::fortibyte_suite`).
+impl NativeBackend {
+    /// Reads the version catalog on a worker (when it starts, at most every six hours after that,
+    /// or now when `force`) and tells the UI each app's release. With Check for updates off it
+    /// says so, without reading anything.
+    fn check_fortibyte(&self, force: bool) {
+        if self.shared.checking.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let shared = self.shared.clone();
+        let busy = BusyGuard { shared: shared.clone(), flag: BusyFlag::Checking };
+        let paths = self.paths.clone();
+        let platform = self.platform;
+        std::thread::spawn(move || {
+            let busy = busy;
+            shared.emit(Event::CheckStarted);
+            let answer = shared.fortibyte.answer(force, crate::now());
+            publish_fortibyte(&shared, &paths, &answer, platform);
+            drop(busy);
+            shared.emit(Event::CheckFinished { at: crate::now(), source: Source::Feed, rate_limited_until: None });
+        });
+    }
+
+    /// Keeps the settings and turns the catalog on or off. Turned off, every release is withdrawn
+    /// at once; turned on, the catalog is read.
+    fn configure_fortibyte(&self, options: BackendOptions) {
+        let off = options.update_checks_off;
+        *self.shared.options.lock().unwrap_or_else(PoisonError::into_inner) = options;
+        if !self.shared.fortibyte.set_off(off) {
+            return;
+        }
+        if off {
+            let (shared, paths, platform) = (self.shared.clone(), self.paths.clone(), self.platform);
+            std::thread::spawn(move || publish_fortibyte(&shared, &paths, &crate::fortibyte_suite::Answer::Off, platform));
+        } else {
+            self.check_fortibyte(false);
+        }
+    }
+
+    /// Installs or updates `app_id` from its catalog release, or removes it, in the suite folder,
+    /// on a worker, reporting progress and the result like the original jobs.
+    fn start_fortibyte_job(&self, app_id: &str, uninstall: bool) {
+        let Some(app) = CraftApp::by_id(app_id) else { return };
+        if self.platform.is_some_and(|p| !app.runs_on(p.os)) {
+            return;
+        }
+        let release = self.shared.latest.lock().unwrap_or_else(PoisonError::into_inner).get(app.id).cloned();
+        // The original installers stay off: only a release of the version catalog is installed.
+        if !uninstall && !release.as_ref().is_some_and(artcraft_launcher_core::fortibyte::is_catalog_release) {
+            return;
+        }
+        let stop = Arc::new(Stop::default());
+        match self.shared.reserve_job(app.id, stop.clone()) {
+            Admission::AlreadyActive => return,
+            Admission::Restarting => {
+                let result = Err("Fortibyte Studio is restarting to finish its update. Try again once it's back.".into());
+                self.shared.emit(Event::JobFinished { app: app.id.to_string(), result });
+                return;
+            }
+            Admission::Reserved => {}
+        }
+        log::info!("{}: starting {} job in the suite folder", app.name, if uninstall { "uninstall" } else { "install/update" });
+        let shared = self.shared.clone();
+        let job = JobGuard { shared: shared.clone(), app_id: app.id.to_string() };
+        let paths = self.paths.clone();
+        let platform = self.platform;
+        (self.spawn)(Box::new(move || {
+            let job = job;
+            let progress = |phase| shared.emit(Event::Progress { app: app.id.to_string(), phase });
+            let running = |path: &std::path::Path| process::is_running(path);
+            let result = match (crate::fortibyte_suite::suite_dir(), release, platform) {
+                (None, _, _) => Err("The suite folder couldn't be found.".to_string()),
+                (Some(suite), _, _) if uninstall => {
+                    progress(JobPhase::Removing);
+                    crate::fortibyte_suite::uninstall(app, &suite, &running)
+                }
+                _ if shared.fortibyte.is_off() => Err(artcraft_launcher_core::fortibyte::CHECKS_OFF.to_string()),
+                (Some(suite), Some(release), Some(platform)) => match shared.fortibyte.http() {
+                    None => Err(format!("Couldn't download {}: there is no network connection here", app.name)),
+                    Some(http) => {
+                        let downloads = paths.downloads();
+                        let job = crate::fortibyte_suite::Job { app, release: &release, platform, suite: &suite, downloads: &downloads };
+                        let fetch = |asset: &Asset, dest: &std::path::Path| {
+                            http.download(&asset.url, dest, asset.size, asset.sha256.as_deref().unwrap_or_default(), &stop, &mut |transfer| {
+                                progress(match transfer {
+                                    http::Transfer::Bytes { done, total } => JobPhase::Downloading { done, total },
+                                    http::Transfer::Reconnecting { done, total } => JobPhase::Reconnecting { done, total },
+                                })
+                            })
+                        };
+                        crate::fortibyte_suite::install(&job, &fetch, &running, &progress)
+                    }
+                },
+                _ => Err(format!("{} isn't offered for this system in the version list.", app.name)),
+            };
+            // Stopped by the connection rather than by the person: say so, and how to go on.
+            let result = match result {
+                Err(e) if is_paused(&e) && stop.check().is_ok() => Err(PAUSED_BY_CONNECTION.into()),
+                other => other,
+            };
+            // Look again: the result is whatever is on disk now.
+            let manifest = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).clone();
+            let found = shared.host.detect(app, &manifest, &shared.host.snapshot());
+            shared.invalidate_download_size(app.id);
+            publish_detected(app, found, &shared, platform);
+            report_partial(app, &shared, &paths, platform);
+            drop(job);
+            shared.emit(Event::JobFinished { app: app.id.to_string(), result });
+        }));
+    }
+}
+
+/// Tells the UI what the catalog `answer` offers each app on `platform`. An app without a catalog
+/// release keeps nothing that could be installed.
+fn publish_fortibyte(shared: &Shared, paths: &Paths, answer: &crate::fortibyte_suite::Answer, platform: Option<Platform>) {
+    for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
+        let latest = answer.latest(app, platform);
+        if !matches!(latest, LatestRelease::Found(_)) {
+            shared.latest.lock().unwrap_or_else(PoisonError::into_inner).remove(app.id);
+            shared.invalidate_download_size(app.id);
+        }
+        publish_latest(app, latest, Origin::ArtCraftApi, shared, platform);
+        report_partial(app, shared, paths, platform);
+    }
+}
+
 impl Backend for NativeBackend {
     fn has_active_jobs(&self) -> bool {
         !self.shared.jobs.lock().unwrap_or_else(PoisonError::into_inner).is_empty()
@@ -2962,15 +3102,42 @@ impl Backend for NativeBackend {
     /// Carries out a command from the UI. Long work (checks, installs, removals) runs on its own
     /// thread.
     fn send(&mut self, command: Command) {
-        // Only local discovery, launch and user-requested machine actions are enabled.
+        // Local discovery, launch and user-requested machine actions, and (Fortibyte) the version
+        // catalog's checks, installs, updates and removals in the suite folder. The original
+        // release lookups, installers, version choices and self-update stay off.
+        let stable = self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable;
         match &command {
-            Command::CheckForUpdates { .. } => {
-                for installed in artcraft_launcher_core::hosted_catalog::apps() {
-                    self.shared.emit(Event::Latest { app: installed.id.into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-                }
+            Command::CheckForUpdates { force } => {
                 self.detect_all();
+                if stable {
+                    self.check_fortibyte(*force);
+                } else {
+                    for installed in artcraft_launcher_core::hosted_catalog::apps() {
+                        self.shared.emit(Event::Latest { app: installed.id.into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
+                    }
+                }
                 return;
             }
+            Command::Configure(options) if stable => {
+                self.configure_fortibyte(options.clone());
+                return;
+            }
+            Command::Install { app } if stable => {
+                self.start_fortibyte_job(app, false);
+                return;
+            }
+            Command::InstallAll { apps } if stable => {
+                for app in apps {
+                    self.start_fortibyte_job(app, false);
+                }
+                return;
+            }
+            Command::Uninstall { app } if stable => {
+                self.start_fortibyte_job(app, true);
+                return;
+            }
+            // A running download pauses or stops; a paused one is thrown away.
+            Command::Pause { .. } | Command::Cancel { .. } if stable => {}
             Command::Detect | Command::Launch { .. } | Command::Reveal { .. }
             | Command::CreateDesktopShortcut { .. } | Command::McpState | Command::McpSetAgents { .. }
             | Command::McpSetClient { .. } | Command::McpRestartClient { .. } => {}
@@ -3213,6 +3380,13 @@ impl Backend for NativeBackend {
 
     fn download_size(&self, app: &str) -> Option<(PackageKind, u64)> {
         self.shared.download_sizes.lock().unwrap_or_else(PoisonError::into_inner).get(app).and_then(|cached| cached.plan)
+    }
+
+    fn suite_folder(&self) -> Option<String> {
+        (self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable)
+            .then(crate::fortibyte_suite::suite_dir)
+            .flatten()
+            .map(|dir| dir.display().to_string())
     }
 
     fn now(&self) -> i64 {
@@ -3739,6 +3913,7 @@ mod tests {
             feed_ok_at: Mutex::new(None),
             feed_throttle: Mutex::new(FeedThrottle::new()),
             pictures_busy: Mutex::new(std::collections::HashSet::new()),
+            fortibyte: Default::default(),
         }
     }
 

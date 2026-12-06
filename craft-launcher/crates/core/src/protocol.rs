@@ -149,6 +149,9 @@ pub struct BackendOptions {
     pub nightly_enabled: bool,
     /// Downloads that may run at once (1 to 4; 0 for no limit).
     pub simultaneous_downloads: u8,
+    /// Fortibyte: Settings › Check for updates is off. The backend then never reads the version
+    /// catalog, installs nothing and tells the apps not to look either.
+    pub update_checks_off: bool,
 }
 
 /// The answer to "what's the latest release of this app?".
@@ -472,6 +475,12 @@ pub trait Backend {
     /// The cached package format and published bytes the next install would download.
     /// Unknown until the backend has planned it; this must never perform installer discovery.
     fn download_size(&self, _app: &str) -> Option<(PackageKind, u64)> {
+        None
+    }
+    /// Fortibyte: the suite folder beside the launcher, where this backend installs and updates
+    /// the apps of the version catalog. `None` for a backend that doesn't (the original install
+    /// folders and formats then apply).
+    fn suite_folder(&self) -> Option<String> {
         None
     }
     /// Unix seconds now.

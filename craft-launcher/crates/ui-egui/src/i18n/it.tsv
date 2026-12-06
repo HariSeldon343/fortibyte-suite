@@ -692,3 +692,26 @@ artcraft	Images can be generated from text prompts. A starting image can be anim
 	Availability	Disponibilità
 	Last updated	Ultimo aggiornamento
 	Source project platforms	Piattaforme del progetto originale
+# Fortibyte Studio: installing, updating and removing apps in the suite folder, from the version list (06/12/2026).
+settings	Check for updates	Controlla gli aggiornamenti
+	Fortibyte Studio reads the list of versions when it starts and then every 6 hours. When this is off, it never connects to it, and the apps don't either.	Fortibyte Studio legge l'elenco delle versioni all'avvio e poi ogni 6 ore. Se disattivi questa opzione, non si collega mai all'elenco, e nemmeno le app.
+	Apps are installed and updated in the suite folder, beside Fortibyte Studio. It must be a folder you can write to: Fortibyte Studio never asks for administrator rights.	Le app si installano e si aggiornano nella cartella della suite, accanto a Fortibyte Studio. Deve essere una cartella in cui puoi scrivere: Fortibyte Studio non chiede mai i permessi di amministratore.
+@msg	Update checks are off. Turn on Check for updates in Settings to install or update apps.	Il controllo degli aggiornamenti è disattivato. Attiva Controlla gli aggiornamenti nelle impostazioni per installare o aggiornare le app.
+@msg	The version list couldn't be read: {reason}	Impossibile leggere l'elenco delle versioni: {reason}
+@msg	The version list isn't published yet.	L'elenco delle versioni non è ancora pubblicato.
+@msg	{name} isn't offered for this system in the version list.	L'elenco delle versioni non offre {name} per questo sistema.
+@msg	Fortibyte Studio can't write to {path}, so it can't install apps there. Move the suite to a folder of yours.	Fortibyte Studio non può scrivere in {path}, quindi non può installarvi le app. Sposta la suite in una tua cartella.
+@msg	The version list offers {name} {offered}, older than the installed {installed}: nothing was changed.	L'elenco delle versioni offre {name} {offered}, più vecchia della versione installata ({installed}): non è stato cambiato nulla.
+@msg	Couldn't download {name}: {reason}	Impossibile scaricare {name}: {reason}
+@msg	The download of {name} doesn't match the size or SHA-256 in the version list, so it wasn't installed.	Il download di {name} non corrisponde alla dimensione o allo SHA-256 dell'elenco delle versioni, quindi l'app non è stata installata.
+@msg	Couldn't prepare the installation of {name}: {reason}	Impossibile preparare l'installazione di {name}: {reason}
+@msg	The archive of {name} has something outside its {id} folder, so it wasn't installed.	L'archivio di {name} contiene qualcosa fuori dalla sua cartella {id}, quindi l'app non è stata installata.
+@msg	The archive of {name} has a link or an unsafe path, so it wasn't installed.	L'archivio di {name} contiene un collegamento o un percorso non sicuro, quindi l'app non è stata installata.
+@msg	The archive of {name} is too large or has too many files, so it wasn't installed.	L'archivio di {name} è troppo grande o contiene troppi file, quindi l'app non è stata installata.
+@msg	The archive of {name} couldn't be read ({reason}), so it wasn't installed.	Impossibile leggere l'archivio di {name} ({reason}), quindi l'app non è stata installata.
+@msg	The archive of {name} doesn't hold version {version} of the app, so it wasn't installed.	L'archivio di {name} non contiene la versione {version} dell'app, quindi l'app non è stata installata.
+@msg	Couldn't put the new {name} in place: {reason}	Impossibile mettere al suo posto la nuova versione di {name}: {reason}
+@msg	{name} isn't in the suite folder, so there is nothing to remove.	{name} non è nella cartella della suite, quindi non c'è nulla da rimuovere.
+@msg	{path} isn't a folder of {name}, so it wasn't removed.	{path} non è una cartella di {name}, quindi non è stata rimossa.
+@msg	Couldn't remove {name} ({reason}). Quit it if it is open, then try again.	Impossibile rimuovere {name} ({reason}). Chiudila se è aperta e riprova.
+@msg	The suite folder couldn't be found.	Impossibile trovare la cartella della suite.

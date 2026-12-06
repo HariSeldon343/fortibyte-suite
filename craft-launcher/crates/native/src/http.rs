@@ -465,6 +465,30 @@ impl Http {
         Self::get_bytes_with(&self.no_redirect, url, max)
     }
 
+    /// Fortibyte: the version catalog, from its fixed address ([`fortibyte::CATALOG_URL`]) or, for
+    /// development, from `http://127.0.0.1:<port>/…` (no proxy). A redirect is refused, so the
+    /// answer comes from that host. `Ok(None)`: not found.
+    ///
+    /// [`fortibyte::CATALOG_URL`]: artcraft_launcher_core::fortibyte::CATALOG_URL
+    pub fn get_fortibyte_catalog(&self, url: &str, max: usize) -> Result<Option<Vec<u8>>, String> {
+        if url == artcraft_launcher_core::fortibyte::CATALOG_URL {
+            return Self::get_bytes_with(&self.no_redirect, url, max).map_err(|e| e.why);
+        }
+        if url.starts_with("http://127.0.0.1:") && is_loopback(url) {
+            let local = ureq::Agent::config_builder()
+                .proxy(None)
+                .timeout_global(Some(Duration::from_secs(20)))
+                .http_status_as_error(false)
+                .max_redirects(0)
+                .max_redirects_will_error(false)
+                .user_agent(USER_AGENT)
+                .build()
+                .new_agent();
+            return Self::get_bytes_with(&local, url, max).map_err(|e| e.why);
+        }
+        Err("the version list must come from its fixed address".into())
+    }
+
     fn get_bytes_with(agent: &ureq::Agent, url: &str, max: usize) -> Result<Option<Vec<u8>>, FeedError> {
         let mut resp = agent.get(url).call().map_err(|e| FeedError::failed(format!("{UNREACHABLE} {} ({e})", host(url))))?;
         match resp.status().as_u16() {

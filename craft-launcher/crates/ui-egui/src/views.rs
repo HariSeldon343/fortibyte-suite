@@ -982,6 +982,9 @@ impl LauncherUi {
         if entry.is_local() {
             return if entry.installed.is_some() { Primary::Open }
                 else if *status == AppStatus::Checking { Primary::Unavailable(tl!("Checking…")) }
+                // Fortibyte: the version catalog couldn't be read, or Check for updates is off (the
+                // reason is on hover).
+                else if entry.failure().is_some() { Primary::Unavailable(tl!("Not available")) }
                 else { Primary::Unavailable(tl!("Coming soon")) };
         }
         if !self.caps.manage_apps {
@@ -1300,7 +1303,10 @@ impl LauncherUi {
                 }
             }
             Primary::Unavailable(label) => {
-                ui.add_enabled_ui(false, |ui| widgets::button(ui, label, Kind::Secondary, main_w));
+                let resp = ui.add_enabled_ui(false, |ui| widgets::button(ui, label, Kind::Secondary, main_w)).inner;
+                if let Some(why) = entry.failure() {
+                    let _ = resp.on_disabled_hover_text(crate::i18n::msg(why));
+                }
             }
         }
     }
@@ -1391,11 +1397,13 @@ impl LauncherUi {
         let manage = self.caps.manage_apps;
         let reveal = self.caps.reveal_label;
         widgets::more_menu(ui, entry.app.name, |ui| {
-            if !entry.is_local() && ui.button(tl!("Choose version")).clicked() {
+            // Fortibyte: the version catalog offers one version of each app, with no notes.
+            let catalog = entry.release().is_some_and(artcraft_launcher_core::fortibyte::is_catalog_release);
+            if !entry.is_local() && !catalog && ui.button(tl!("Choose version")).clicked() {
                 self.open_versions(&id);
                 ui.close();
             }
-            if !entry.is_local() && entry.release().is_some() && ui.button(tl!("Release notes")).clicked() {
+            if !entry.is_local() && entry.release().is_some_and(|r| !catalog || !r.notes.is_empty()) && ui.button(tl!("Release notes")).clicked() {
                 self.dialog = Some(Dialog::Notes(id.clone()));
                 ui.close();
             }

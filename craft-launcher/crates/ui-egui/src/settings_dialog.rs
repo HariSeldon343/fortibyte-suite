@@ -187,20 +187,26 @@ impl LauncherUi {
         let launcher_id = artcraft_launcher_core::catalog::LAUNCHER_ID;
         self.request_versions(launcher_id);
         sheet::panel(ui, tl!("Updates"), |ui| {
-            let mut every = self.settings.check_every;
-            row(ui, tl!("Check for updates"), 150.0, &mut |ui, label| {
-                egui::ComboBox::from_id_salt("every")
-                    .selected_text(every.label())
-                    .width(150.0)
-                    .show_ui(ui, |ui| {
-                        for e in CheckEvery::ALL {
-                            ui.selectable_value(&mut every, e, e.label());
-                        }
-                    })
-                    .response
-                    .labelled_by(label);
-            });
-            self.settings.check_every = every;
+            // Fortibyte: one switch for the version catalog, which is read at start and every six
+            // hours, instead of the original schedule.
+            if self.backend.suite_folder().is_some() {
+                self.fortibyte_update_switch(ui);
+            } else {
+                let mut every = self.settings.check_every;
+                row(ui, tl!("Check for updates"), 150.0, &mut |ui, label| {
+                    egui::ComboBox::from_id_salt("every")
+                        .selected_text(every.label())
+                        .width(150.0)
+                        .show_ui(ui, |ui| {
+                            for e in CheckEvery::ALL {
+                                ui.selectable_value(&mut every, e, e.label());
+                            }
+                        })
+                        .response
+                        .labelled_by(label);
+                });
+                self.settings.check_every = every;
+            }
             if self.caps.manage_apps
                 && ui.checkbox(&mut self.settings.auto_update, tl!("Automatically download and install updates")).changed()
                 && self.settings.auto_update
@@ -267,6 +273,11 @@ impl LauncherUi {
     /// Where apps go and in what format, for the desktop builds that manage installs.
     fn settings_install(&mut self, ui: &mut Ui, host: &mut dyn Host) {
         if !self.caps.manage_apps {
+            return;
+        }
+        // Fortibyte: apps go in the suite folder, in the suite's own format.
+        if let Some(folder) = self.backend.suite_folder() {
+            self.fortibyte_install_folder(ui, &folder);
             return;
         }
         sheet::panel(ui, tl!("Default install folder"), |ui| {

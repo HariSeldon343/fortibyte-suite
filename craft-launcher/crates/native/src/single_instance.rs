@@ -160,9 +160,11 @@ fn ours() -> Option<Version> {
     version::parse(env!("CARGO_PKG_VERSION"))
 }
 
-/// The port this launcher claims.
+/// The port this launcher claims. For development, `FORTIBYTE_INSTANCE_PORT` (1024 to 65535) names
+/// another one, so a test copy (a suite folder with a development catalog) runs beside the
+/// launcher this account already has open instead of handing over to it.
 fn port() -> u16 {
-    port_for(in_wsl())
+    std::env::var("FORTIBYTE_INSTANCE_PORT").ok().and_then(|p| p.trim().parse::<u16>().ok()).filter(|p| *p >= 1024).unwrap_or_else(|| port_for(in_wsl()))
 }
 
 /// [`WSL_PORT`] inside WSL, else [`PORT`].

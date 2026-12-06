@@ -104,6 +104,9 @@ pub struct Settings {
     /// macOS: hide the Dock icon while the launcher is running without a visible window.
     pub hide_from_dock_when_hidden: bool,
     pub check_every: CheckEvery,
+    /// Fortibyte: Settings › Check for updates. Off, the launcher never reads the version catalog
+    /// and tells the apps not to look either (`Fortibyte/update-check.json`).
+    pub check_updates: bool,
     /// Automatically download and install updates when found.
     #[serde(default)]
     pub auto_update: bool,
@@ -314,6 +317,7 @@ impl Default for Settings {
             show_on_current_desktop: true,
             hide_from_dock_when_hidden: false,
             check_every: CheckEvery::Hour,
+            check_updates: true,
             auto_update: false,
             batch_updates: false,
             notify: true,
