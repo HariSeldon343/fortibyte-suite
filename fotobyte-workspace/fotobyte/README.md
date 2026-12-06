@@ -1,13 +1,15 @@
 # Fotobyte
 
-Fotobyte is the layered photo editor of the [Fortibyte suite](../../README.md). It is a rebranded fork of [PhotoCraft](https://github.com/storytold/photocraft) by the ArtCraft Team, at version 0.23.1.
+Fotobyte 0.23.2 is the layered photo editor of the [Fortibyte suite](../../README.md). It is a rebranded fork of [PhotoCraft](https://github.com/storytold/photocraft) 0.23.1 by the ArtCraft Team.
 
 The code is free software under the MIT license or the Apache License 2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE)). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## What the fork changes
 
 - Name, icons and brand: Fotobyte and Fortibyte instead of PhotoCraft and ArtCraft. The About dialog and `NOTICE` credit the original app.
-- Automatic updates are off: the app does not check or download new versions.
+- Fotobyte checks for new versions at startup, at most once every 24 hours, and shows a notice when one is available. "Download" opens the GitHub release page. The app does not download updates.
+- Use "Help" > "Check for Updates…" to check immediately. The command reports the result even if the app is up to date or the check fails. Turn off "Automatically Check for Updates" in the preferences.
+- The "Check for updates" setting of Fortibyte Studio, `FORTIBYTE_NO_UPDATE_CHECK` and `{"enabled": false}` in `Fortibyte/update-check.json` in the user configuration folder turn off all checks of Fotobyte.
 - Links to storytold's website and community are removed.
 - Internal crate, module and identifier names stay as upstream.
 - The tests were aligned to the new names with the same renaming as the code.
