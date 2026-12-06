@@ -35,6 +35,39 @@ pub const RELEASE_PAGES: &str = "https://github.com/HariSeldon343/fortibyte-suit
 /// What the launcher says instead of a release while Settings › Check for updates is off.
 pub const CHECKS_OFF: &str = "Update checks are off. Turn on Check for updates in Settings to install or update apps.";
 
+/// Whether `url` is a page of the public repository's releases ([`RELEASE_PAGES`]…) that may be
+/// handed to the browser: a plain https link, with no `.` or `..` segment and no backslash.
+pub fn release_page(url: &str) -> bool {
+    url.len() > RELEASE_PAGES.len()
+        && url.starts_with(RELEASE_PAGES)
+        && crate::release::safe_web_link(url)
+        && !url.contains('\\')
+        && url[RELEASE_PAGES.len()..].split(['/', '?', '#']).all(|segment| segment != "." && segment != "..")
+}
+
+/// The catalog's `launcher` entry, checked: the version of Fortibyte Studio that is out and its
+/// release page. The launcher only points to that page; it never downloads or installs itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LauncherRelease {
+    pub version: Version,
+    /// A [`release_page`].
+    pub release_url: String,
+}
+
+/// The launcher release to announce to a launcher at `current`: the catalog's, when it is newer
+/// (SemVer precedence, build metadata aside).
+pub fn launcher_update<'a>(catalog: &'a Catalog, current: &Version) -> Option<&'a LauncherRelease> {
+    catalog.launcher.as_ref().filter(|launcher| crate::version::is_newer(&launcher.version, current))
+}
+
+/// The `launcher` entry, when its version is SemVer (without a leading `v`) and its release page is
+/// a [`release_page`]. Anything else in it is ignored, and so is an entry that isn't readable.
+fn launcher_entry(raw: &serde_json::Value) -> Option<LauncherRelease> {
+    let version = Version::parse(raw.get("version")?.as_str()?).ok()?;
+    let release_url = raw.get("release_url")?.as_str()?;
+    release_page(release_url).then(|| LauncherRelease { version, release_url: release_url.to_string() })
+}
+
 /// The systems the suite is built for: the catalog's key and the archive's extension.
 const PLATFORMS: [(&str, &str); 3] = [("windows-x64", ".zip"), ("linux-x64", ".tar.gz"), ("macos-arm64", ".zip")];
 
@@ -201,6 +234,8 @@ impl Entry {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Catalog {
     pub generated_at: Option<String>,
+    /// Fortibyte Studio's own entry, when it is readable.
+    pub launcher: Option<LauncherRelease>,
     pub apps: Vec<Entry>,
 }
 
@@ -209,6 +244,9 @@ struct RawCatalog {
     schema: String,
     #[serde(default)]
     generated_at: Option<String>,
+    /// Read loosely: a launcher entry that isn't readable doesn't refuse the catalog.
+    #[serde(default)]
+    launcher: Option<serde_json::Value>,
     #[serde(default)]
     apps: Vec<RawEntry>,
 }
@@ -252,6 +290,7 @@ impl Catalog {
         if raw.schema != SCHEMA {
             return Err(format!("the version list has format {:?}, not {SCHEMA:?}", raw.schema.chars().take(40).collect::<String>()));
         }
+        let launcher = raw.launcher.as_ref().and_then(launcher_entry);
         let mut apps: Vec<Entry> = Vec::new();
         for entry in raw.apps {
             if apps.iter().any(|known| known.id == entry.id) {
@@ -261,7 +300,7 @@ impl Catalog {
                 apps.push(entry);
             }
         }
-        Ok(Self { generated_at: raw.generated_at.filter(|g| g.len() <= 64), apps })
+        Ok(Self { generated_at: raw.generated_at.filter(|g| g.len() <= 64), launcher, apps })
     }
 
     fn entry(raw: RawEntry, downloads: Downloads) -> Option<Entry> {
@@ -412,5 +451,65 @@ mod tests {
         for upstream in ["photocraft-0.5.0-windows-x64.msi", "photocraft-0.5.0-windows-x64-portable.zip", "photocraft-0.5.0-linux-x86_64.tar.gz"] {
             assert!(!is_archive(upstream), "{upstream}");
         }
+    }
+
+    const LAUNCHER_PAGE: &str = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2027.01.01";
+
+    fn with_launcher(launcher: &str) -> Catalog {
+        let json = format!(r#"{{"schema": "fortibyte-catalog-1", "launcher": {launcher}, "apps": []}}"#);
+        Catalog::parse(json.as_bytes(), Downloads::Published).unwrap()
+    }
+
+    fn launcher(version: &str, release_url: &str) -> Catalog {
+        // JSON spells a backslash `\\`.
+        let release_url = release_url.replace('\\', r"\\");
+        with_launcher(&format!(
+            r#"{{"id": "craft-launcher", "name": "Fortibyte Studio", "version": "{version}", "release_url": "{release_url}", "archives": {{}}}}"#
+        ))
+    }
+
+    #[test]
+    fn the_launcher_is_announced_only_at_a_newer_version_with_its_release_page() {
+        let current = Version::parse("0.21.0").unwrap();
+        let announced = |catalog: &Catalog| launcher_update(catalog, &current).map(|l| (l.version.to_string(), l.release_url.clone()));
+        assert_eq!(announced(&launcher("99.0.0", LAUNCHER_PAGE)), Some(("99.0.0".to_string(), LAUNCHER_PAGE.to_string())));
+        assert!(announced(&launcher("0.21.1", LAUNCHER_PAGE)).is_some());
+        assert!(announced(&launcher("0.22.0-rc.1", LAUNCHER_PAGE)).is_some());
+        // The same version (build metadata aside), an older one, a pre-release of this one.
+        for version in ["0.21.0", "0.21.0+build.7", "0.20.4", "0.21.0-rc.1"] {
+            assert_eq!(announced(&launcher(version, LAUNCHER_PAGE)), None, "{version}");
+        }
+    }
+
+    #[test]
+    fn a_launcher_entry_without_semver_or_with_a_page_elsewhere_is_ignored() {
+        assert_eq!(launcher("99.0.0", LAUNCHER_PAGE).launcher.map(|l| l.version.to_string()).as_deref(), Some("99.0.0"));
+        for version in ["v99.0.0", "99.0", "99", "latest", ""] {
+            assert_eq!(launcher(version, LAUNCHER_PAGE).launcher, None, "{version}");
+        }
+        for page in [
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/",
+            "https://github.com/HariSeldon343/fortibyte-suite/issues/1",
+            "https://github.com/HariSeldon343/fortibyte-suite-copy/releases/tag/v99.0.0",
+            "https://github.com/someone-else/fortibyte-suite/releases/tag/v99.0.0",
+            "https://example.com/HariSeldon343/fortibyte-suite/releases/tag/v99.0.0",
+            "http://github.com/HariSeldon343/fortibyte-suite/releases/tag/v99.0.0",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/../../other/releases/tag/v99.0.0",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v99 0",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v99;calc",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/tag\\v99",
+        ] {
+            assert_eq!(launcher("99.0.0", page).launcher, None, "{page}");
+            assert!(!release_page(page), "{page}");
+        }
+        assert!(release_page(LAUNCHER_PAGE));
+        assert!(release_page("https://github.com/HariSeldon343/fortibyte-suite/releases/latest"));
+        // An unreadable entry, or none, leaves the rest of the catalog as it is.
+        for entry in ["null", "5", r#""99.0.0""#, r#"{"version": 99}"#, r#"{"version": "99.0.0"}"#, r#"{"release_url": 7, "version": "99.0.0"}"#] {
+            let catalog = with_launcher(entry);
+            assert_eq!(catalog.launcher, None, "{entry}");
+        }
+        let without = Catalog::parse(br#"{"schema": "fortibyte-catalog-1", "apps": []}"#, Downloads::Published).unwrap();
+        assert_eq!(without.launcher, None);
     }
 }

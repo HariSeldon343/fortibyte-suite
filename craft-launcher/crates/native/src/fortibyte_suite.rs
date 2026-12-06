@@ -150,6 +150,14 @@ impl Answer {
             },
         }
     }
+
+    /// The newer Fortibyte Studio the catalog announces to a launcher at `current` (this one's
+    /// version), with its release page. Nothing while Check for updates is off or without a catalog.
+    pub fn launcher_update(&self, current: &str) -> Option<fortibyte::LauncherRelease> {
+        let Self::Catalog(catalog) = self else { return None };
+        let current = version::Version::parse(current).ok()?;
+        fortibyte::launcher_update(catalog, &current).cloned()
+    }
 }
 
 #[derive(Default)]
@@ -812,6 +820,8 @@ mod tests {
         base: String,
         files: Arc<Mutex<HashMap<String, Vec<u8>>>>,
         hits: Arc<Mutex<Vec<String>>>,
+        /// Every connection accepted, counted before anything is read from it.
+        connections: Arc<std::sync::atomic::AtomicUsize>,
     }
 
     impl Server {
@@ -820,9 +830,11 @@ mod tests {
             let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
             let files: Arc<Mutex<HashMap<String, Vec<u8>>>> = Arc::default();
             let hits: Arc<Mutex<Vec<String>>> = Arc::default();
-            let (served, seen) = (files.clone(), hits.clone());
+            let connections: Arc<std::sync::atomic::AtomicUsize> = Arc::default();
+            let (served, seen, accepted) = (files.clone(), hits.clone(), connections.clone());
             std::thread::spawn(move || {
                 for stream in listener.incoming() {
+                    accepted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                     let Ok(mut stream) = stream else { continue };
                     let mut request = Vec::new();
                     let mut buf = [0u8; 1024];
@@ -847,7 +859,11 @@ mod tests {
                     let _ = stream.write_all(&reply);
                 }
             });
-            Self { base, files, hits }
+            Self { base, files, hits, connections }
+        }
+
+        fn connections(&self) -> usize {
+            self.connections.load(std::sync::atomic::Ordering::SeqCst)
         }
 
         fn put(&self, path: &str, body: Vec<u8>) -> String {
@@ -1212,5 +1228,84 @@ mod tests {
         let value: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(value, serde_json::json!({"enabled": false}));
         assert_eq!(std::fs::read_dir(path.parent().unwrap()).unwrap().count(), 1, "no temporary file is left");
+    }
+
+    const LAUNCHER_PAGE: &str = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2027.01.01";
+
+    /// A catalog whose `launcher` entry is at `version`, with `release_url`, and no apps.
+    fn catalog_announcing_launcher(version: &str, release_url: &str) -> Vec<u8> {
+        format!(
+            r#"{{"schema": "fortibyte-catalog-1", "generated_at": "2026-12-06T18:00:00Z",
+                "launcher": {{"id": "craft-launcher", "name": "Fortibyte Studio", "version": "{version}", "release_url": "{release_url}", "archives": {{}}}},
+                "apps": []}}"#
+        )
+        .into_bytes()
+    }
+
+    #[test]
+    fn a_newer_launcher_in_the_catalog_is_announced_with_its_release_page() {
+        let this = env!("CARGO_PKG_VERSION");
+        let server = Server::start();
+        let url = server.put("/catalog.json", catalog_announcing_launcher("99.0.0", LAUNCHER_PAGE));
+        let state = dev_state(&url);
+        let offer = state.answer(false, 1_000).launcher_update(this).expect("Fortibyte Studio 99.0.0 isn't announced");
+        assert_eq!((offer.version.to_string().as_str(), offer.release_url.as_str()), ("99.0.0", LAUNCHER_PAGE));
+        assert_eq!(server.connections(), 1);
+        // This launcher's own version, an older one, a version that isn't SemVer, a page outside
+        // the public repository's releases: nothing to announce.
+        for (version, page) in [
+            (this, LAUNCHER_PAGE),
+            ("0.20.4", LAUNCHER_PAGE),
+            ("99", LAUNCHER_PAGE),
+            ("99.0.0", "https://github.com/HariSeldon343/fortibyte-suite/issues/1"),
+            ("99.0.0", "https://example.com/fortibyte-studio-99.0.0.zip"),
+        ] {
+            server.put("/catalog.json", catalog_announcing_launcher(version, page));
+            assert_eq!(state.answer(true, 2_000).launcher_update(this), None, "{version} {page}");
+        }
+        assert_eq!(server.connections(), 6);
+    }
+
+    #[test]
+    fn with_checks_off_the_launcher_is_not_announced_and_nothing_is_asked() {
+        let this = env!("CARGO_PKG_VERSION");
+        let server = Server::start();
+        let url = server.put("/catalog.json", catalog_announcing_launcher("99.0.0", LAUNCHER_PAGE));
+        let state = dev_state(&url);
+        assert!(state.set_off(true));
+        for (force, now) in [(false, 10), (true, 20), (false, 20 + CHECK_EVERY)] {
+            let answer = state.answer(force, now);
+            assert!(matches!(answer, Answer::Off));
+            assert_eq!(answer.launcher_update(this), None);
+        }
+        assert_eq!(server.connections(), 0, "the network was used with checks off");
+        // Turned on again, the catalog is read and the launcher announced.
+        assert!(state.set_off(false));
+        assert!(state.answer(false, 30).launcher_update(this).is_some());
+        assert_eq!(server.connections(), 1);
+    }
+
+    /// An app the suite lists but hasn't published yet ("Coming soon") is offered as soon as the
+    /// catalog has a release of it, with no new launcher.
+    #[test]
+    fn an_app_coming_soon_gets_a_release_once_the_catalog_lists_it() {
+        let server = Server::start();
+        let app = CraftApp::by_id("anicraft").unwrap();
+        assert_eq!(app.name, "Animabyte");
+        let key = fortibyte::platform_key(here()).unwrap();
+        let ext = fortibyte::archive_extension(key).unwrap();
+        let archive = server.put(&format!("/files/animabyte-0.3.0-{key}{ext}"), b"x".to_vec());
+        // Not in the catalog: no release.
+        let url = server.put("/catalog.json", catalog_with(slidebyte(), "0.7.0", key, &archive.replace("animabyte-0.3.0", "slidebyte-0.7.0"), 1, &sha(b"x")));
+        let state = dev_state(&url);
+        let Answer::Catalog(catalog) = state.answer(false, 1_000) else { panic!("no catalog") };
+        assert_eq!(Answer::Catalog(catalog).latest(app, Some(here())), LatestRelease::None);
+        // Listed with an archive for this system: its release, with that archive.
+        server.put("/catalog.json", catalog_with(app, "0.3.0", key, &archive, 1, &sha(b"x")));
+        let Answer::Catalog(catalog) = state.answer(true, 1_060) else { panic!("no catalog") };
+        let release = release_from(&catalog, app, here());
+        assert_eq!(release.version.as_ref().map(ToString::to_string).as_deref(), Some("0.3.0"));
+        assert_eq!(fortibyte::platform_asset(&release, here()).map(|a| a.url.as_str()), Some(archive.as_str()));
+        assert!(fortibyte::is_catalog_release(&release));
     }
 }

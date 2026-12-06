@@ -237,6 +237,9 @@ impl LauncherUi {
             self.launcher_update_banner(ui, &t, &r);
             ui.add_space(14.0);
         }
+        if self.fortibyte_launcher_banner(ui, &t) {
+            ui.add_space(14.0);
+        }
         let updates = self.count(Filter::Updates);
         let compact = self.toolbar_row(ui, &t, updates);
         if compact {

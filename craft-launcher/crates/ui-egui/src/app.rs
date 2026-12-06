@@ -190,6 +190,10 @@ pub struct LauncherUi {
     pub(crate) last_source: Option<Source>,
     pub(crate) rate_limited_until: Option<i64>,
     pub(crate) launcher_update: Option<Release>,
+    /// Fortibyte: the newer Fortibyte Studio the version catalog announces.
+    pub(crate) fortibyte_launcher: Option<artcraft_launcher_core::fortibyte::LauncherRelease>,
+    /// The announced version closed with Dismiss: not shown again until the launcher restarts.
+    pub(crate) fortibyte_launcher_dismissed: Option<artcraft_launcher_core::version::Version>,
     pub(crate) version_lists: std::collections::HashMap<String, Result<Vec<Release>, String>>,
     pub(crate) version_requests: std::collections::HashSet<String>,
     /// While the Choose version dialog is open: its app and the choice it had before, put back
@@ -334,6 +338,8 @@ impl LauncherUi {
             last_source: None,
             rate_limited_until: None,
             launcher_update: None,
+            fortibyte_launcher: None,
+            fortibyte_launcher_dismissed: None,
             version_lists: std::collections::HashMap::new(),
             version_requests: std::collections::HashSet::new(),
             version_before: None,
@@ -785,6 +791,10 @@ impl LauncherUi {
             }
             Event::NightlyStatus { .. } => false, // Nightly metadata never changes Stable scheduling or presentation.
             Event::LauncherUpdate(r) => self.on_launcher_update(r),
+            Event::FortibyteLauncher(offer) => {
+                self.fortibyte_launcher = offer;
+                false
+            }
             Event::CheckStarted => {
                 self.checking = true;
                 false

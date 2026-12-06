@@ -3072,6 +3072,8 @@ impl NativeBackend {
 /// Tells the UI what the catalog `answer` offers each app on `platform`. An app without a catalog
 /// release keeps nothing that could be installed.
 fn publish_fortibyte(shared: &Shared, paths: &Paths, answer: &crate::fortibyte_suite::Answer, platform: Option<Platform>) {
+    // Fortibyte Studio itself is only announced, with its release page: it never updates itself.
+    shared.emit(Event::FortibyteLauncher(answer.launcher_update(env!("CARGO_PKG_VERSION"))));
     for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
         let latest = answer.latest(app, platform);
         if !matches!(latest, LatestRelease::Found(_)) {
@@ -5762,6 +5764,39 @@ prerelease = true
                 assert!(backend.shared.jobs.lock().unwrap().is_empty());
             }
         }
+    }
+
+    /// Fortibyte: every catalog check tells the UI about Fortibyte Studio itself, a newer version
+    /// with its release page or nothing, and turning checks off withdraws the announcement.
+    #[test]
+    fn fortibyte_checks_announce_a_newer_launcher_and_withdraw_it_when_turned_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::under(dir.path());
+        let page = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2027.01.01";
+        let platform = Some(Platform { os: artcraft_launcher_core::Os::Windows, arch: artcraft_launcher_core::Arch::X64 });
+        let announced = |version: &str| {
+            let file = dir.path().join(format!("catalog-{version}.json"));
+            let catalog = format!(
+                r#"{{"schema": "fortibyte-catalog-1", "launcher": {{"id": "craft-launcher", "name": "Fortibyte Studio", "version": "{version}", "release_url": "{page}"}}, "apps": []}}"#
+            );
+            std::fs::write(&file, catalog).unwrap();
+            let mut shared = shared();
+            shared.fortibyte = crate::fortibyte_suite::State::fixed(Some(crate::fortibyte_suite::CatalogSource::File(file)), None);
+            let answer = shared.fortibyte.answer(false, NOW);
+            publish_fortibyte(&shared, &paths, &answer, platform);
+            let events = std::mem::take(&mut *shared.events.lock().unwrap());
+            let launcher: Vec<_> = events.into_iter().filter_map(|e| if let Event::FortibyteLauncher(offer) = e { Some(offer) } else { None }).collect();
+            assert_eq!(launcher.len(), 1, "one announcement per check");
+            launcher.into_iter().next().unwrap()
+        };
+        let offer = announced("99.0.0").expect("Fortibyte Studio 99.0.0 isn't announced");
+        assert_eq!((offer.version.to_string().as_str(), offer.release_url.as_str()), ("99.0.0", page));
+        assert_eq!(announced(env!("CARGO_PKG_VERSION")), None);
+        assert_eq!(announced("0.1.0"), None);
+        // Check for updates turned off: the UI is told there is nothing to announce.
+        let shared = shared();
+        publish_fortibyte(&shared, &paths, &crate::fortibyte_suite::Answer::Off, platform);
+        assert!(shared.events.lock().unwrap().contains(&Event::FortibyteLauncher(None)));
     }
 }
 

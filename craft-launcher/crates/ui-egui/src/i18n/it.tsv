@@ -715,3 +715,6 @@ settings	Check for updates	Controlla gli aggiornamenti
 @msg	{path} isn't a folder of {name}, so it wasn't removed.	{path} non è una cartella di {name}, quindi non è stata rimossa.
 @msg	Couldn't remove {name} ({reason}). Quit it if it is open, then try again.	Impossibile rimuovere {name} ({reason}). Chiudila se è aperta e riprova.
 @msg	The suite folder couldn't be found.	Impossibile trovare la cartella della suite.
+# Fortibyte Studio: the announcement of a newer Fortibyte Studio from the version list, which only opens its release page (06/12/2026).
+	New version	Nuova versione
+	Opens the release page in your browser.	Apre la pagina della versione nel browser.

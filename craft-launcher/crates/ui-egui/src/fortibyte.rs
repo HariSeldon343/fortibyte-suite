@@ -1,16 +1,19 @@
 //! Fortibyte: the settings of a backend that installs the version catalog's apps in the suite
 //! folder ([`Backend::suite_folder`](artcraft_launcher_core::protocol::Backend::suite_folder)): the
-//! Check for updates switch and the install folder.
+//! Check for updates switch and the install folder. And the announcement of a newer Fortibyte
+//! Studio, which only opens its release page: the launcher doesn't download or install itself.
 //!
 //! These strings are in English, like the rest of the launcher, and in the fork's Italian catalog
 //! (`i18n/it.tsv`); the other languages show them in English. The switch keeps the plain
 //! "Check for updates" of every catalog, with its own Italian name ("settings" context).
 
-use egui::{RichText, Ui};
+use artcraft_launcher_core::fortibyte::{LauncherRelease, release_page};
+use egui::{Color32, RichText, Stroke, Ui};
 
 use crate::app::LauncherUi;
-use crate::i18n::{current, t, tr_ctx};
-use crate::theme::Tokens;
+use crate::i18n::{current, fmt, t, tr_ctx};
+use crate::theme::{self, Tokens, tint};
+use crate::widgets::{self, Kind};
 
 /// The context of the switch's own Italian name, "Controlla gli aggiornamenti".
 const SWITCH_CONTEXT: &str = "settings";
@@ -41,11 +44,97 @@ impl LauncherUi {
             );
         });
     }
+
+    /// The newer Fortibyte Studio to announce: the catalog's, while Check for updates is on, with a
+    /// release page of the public repository, unless Dismiss closed it since the launcher started.
+    pub(crate) fn fortibyte_launcher_offer(&self) -> Option<&LauncherRelease> {
+        self.fortibyte_launcher.as_ref().filter(|offer| {
+            self.settings.check_updates
+                && release_page(&offer.release_url)
+                && self.fortibyte_launcher_dismissed.as_ref() != Some(&offer.version)
+        })
+    }
+
+    /// A banner over the toolbar, "Fortibyte Studio X is available.", with Download, which opens the
+    /// release page in the browser, and Dismiss. Returns whether it is shown.
+    pub(crate) fn fortibyte_launcher_banner(&mut self, ui: &mut Ui, tokens: &Tokens) -> bool {
+        let Some(offer) = self.fortibyte_launcher_offer().cloned() else { return false };
+        egui::Frame::new()
+            .fill(tint(tokens.accent, if tokens.dark { 0.10 } else { 0.07 }))
+            .stroke(Stroke::new(1.0, tint(tokens.accent, 0.6)))
+            .inner_margin(egui::Margin::symmetric(16, 10))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    widgets::tag(ui, tl!("New version"), tokens.accent, Color32::WHITE);
+                    ui.add_space(4.0);
+                    ui.label(
+                        RichText::new(fmt(tl!("Fortibyte Studio {version} is available."), &[("version", &offer.version.to_string())]))
+                            .family(theme::medium())
+                            .color(tokens.ink_strong),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Dismiss")).clicked() {
+                            self.fortibyte_launcher_dismissed = Some(offer.version.clone());
+                        }
+                        if widgets::button(ui, tl!("Download"), Kind::Primary, 0.0)
+                            .on_hover_text(tl!("Opens the release page in your browser."))
+                            .clicked()
+                        {
+                            open_release_page(ui.ctx(), &offer.release_url);
+                        }
+                        ui.add_space(8.0);
+                    });
+                });
+            });
+        true
+    }
+}
+
+/// Opens `url` in the browser when it is a release page of the public repository
+/// ([`release_page`]); anything else is logged and dropped.
+pub(crate) fn open_release_page(ctx: &egui::Context, url: &str) {
+    if release_page(url) {
+        ctx.open_url(egui::OpenUrl::new_tab(url));
+    } else {
+        // Debug-format so control characters in a hostile URL cannot forge a log line.
+        log::warn!("refusing to open a page outside the releases: {url:?}");
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::i18n::{Lang, has, message, tr_ctx};
+
+    /// The URLs a frame that calls [`super::open_release_page`] with `url` asks to open.
+    fn opened(url: &str) -> Vec<String> {
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| super::open_release_page(ui.ctx(), url));
+        output.textures_delta.clear();
+        output
+            .platform_output
+            .commands
+            .into_iter()
+            .filter_map(|command| match command {
+                egui::OutputCommand::OpenUrl(open) => Some(open.url),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Only a release page of the public repository reaches the browser.
+    #[test]
+    fn only_a_release_page_is_opened() {
+        let page = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2027.01.01";
+        assert_eq!(opened(page), [page]);
+        for elsewhere in [
+            "https://example.com/fortibyte-studio-99.0.0.zip",
+            "https://github.com/HariSeldon343/fortibyte-suite/issues/1",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/../../other/releases/tag/v99.0.0",
+            "file:///C:/Windows/System32/calc.exe",
+        ] {
+            assert!(opened(elsewhere).is_empty(), "{elsewhere}");
+        }
+    }
 
     /// Every literal this file looks up, and every message the suite folder installs send, read in
     /// Italian.
@@ -62,7 +151,14 @@ mod tests {
                 literals.push(&source[start..start + len]);
             }
         }
-        assert!(literals.len() >= 3, "{literals:?}");
+        for (i, _) in source.match_indices("tl!(\"") {
+            let start = i + 5;
+            if let Some(len) = source[start..].find('"') {
+                literals.push(&source[start..start + len]);
+            }
+        }
+        assert!(literals.len() >= 8, "{literals:?}");
+        assert!(literals.contains(&"Opens the release page in your browser."), "{literals:?}");
         let missing: Vec<_> = literals.iter().filter(|l| !has(Lang::IT, l)).collect();
         assert!(missing.is_empty(), "missing in it.tsv: {missing:#?}");
         assert_eq!(tr_ctx(Lang::IT, "settings", "Check for updates"), "Controlla gli aggiornamenti");

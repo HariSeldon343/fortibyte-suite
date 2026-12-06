@@ -290,6 +290,10 @@ pub enum Event {
     LauncherUpdate(Release),
     /// The new launcher is in place (or will be, once this one exits): quit now so it can start.
     LauncherRestarting,
+    /// Fortibyte: the newer Fortibyte Studio the version catalog announces, or `None` (no newer
+    /// one, no catalog, or Check for updates is off). The UI only offers its release page: the
+    /// launcher doesn't download or install itself.
+    FortibyteLauncher(Option<crate::fortibyte::LauncherRelease>),
     /// News and alerts from ArtCraft's release feed (replaces any earlier set).
     Notices {
         announcements: Vec<crate::notices::Notice>,

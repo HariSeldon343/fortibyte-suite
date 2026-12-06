@@ -1,7 +1,9 @@
 //! Fortibyte: the apps of the version catalog as a backend with a suite folder shows them. An app
 //! the catalog offers and isn't installed can be installed, one installed at an older version is
 //! announced with its new version and can be updated, every installed app can be removed, and the
-//! Check for updates switch tells the backend to stop reading the catalog.
+//! Check for updates switch tells the backend to stop reading the catalog. A newer Fortibyte Studio
+//! is announced with a button that opens its release page, and an app the suite hasn't published
+//! yet is offered as soon as the catalog lists it.
 //! `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` also saves screenshots.
 #![cfg(not(target_arch = "wasm32"))]
 
@@ -215,4 +217,103 @@ fn turned_off_the_offers_are_withdrawn() {
     assert!(h.query_by_label("Update to 0.7.1").is_none(), "Update is still offered");
     assert!(h.query_all_by_label("Not available").count() >= 1);
     snapshot(&mut h, "fortibyte-checks-off");
+}
+
+const LAUNCHER_PAGE: &str = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2027.01.01";
+
+/// What the desktop backend says when the catalog announces Fortibyte Studio `v` with `page`.
+fn launcher_offer(v: &str, page: &str) -> Event {
+    Event::FortibyteLauncher(Some(artcraft_launcher_core::fortibyte::LauncherRelease {
+        version: version::Version::parse(v).unwrap(),
+        release_url: page.into(),
+    }))
+}
+
+/// Clicks `label` and returns the URLs the app asked to open in the frames after the click.
+fn click_opens(h: &mut Harness<'_, Option<LauncherUi>>, role: Role, label: &str) -> Vec<String> {
+    h.get_by_role_and_label(role, label).click();
+    let mut opened = Vec::new();
+    for _ in 0..3 {
+        h.step();
+        opened.extend(h.output().platform_output.commands.iter().filter_map(|c| match c {
+            egui::OutputCommand::OpenUrl(o) => Some(o.url.clone()),
+            _ => None,
+        }));
+    }
+    opened
+}
+
+#[test]
+fn a_newer_launcher_is_announced_and_download_opens_its_release_page() {
+    let mut events = catalog_events();
+    events.push(launcher_offer("99.0.0", LAUNCHER_PAGE));
+    let (mut h, sent, queue) = harness(events);
+    h.run_steps(8);
+    h.get_by_label("Fortibyte Studio 99.0.0 is available.");
+    snapshot(&mut h, "fortibyte-launcher-announced");
+    assert_eq!(click_opens(&mut h, Role::Button, "Download"), [LAUNCHER_PAGE]);
+    // Only the page: the launcher doesn't download, install or replace itself.
+    assert!(!sent.borrow().iter().any(|c| matches!(c, Command::UpdateLauncher | Command::Install { .. })), "{:?}", sent.borrow());
+    // Dismissed, it stays closed even when a later check announces the same version again.
+    h.get_by_role_and_label(Role::Button, "Dismiss").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Fortibyte Studio 99.0.0 is available.").is_none(), "still shown after Dismiss");
+    queue.borrow_mut().push(launcher_offer("99.0.0", LAUNCHER_PAGE));
+    h.run_steps(4);
+    assert!(h.query_by_label("Fortibyte Studio 99.0.0 is available.").is_none(), "the same announcement came back");
+    // A newer version is a new announcement.
+    queue.borrow_mut().push(launcher_offer("99.1.0", LAUNCHER_PAGE));
+    h.run_steps(4);
+    h.get_by_label("Fortibyte Studio 99.1.0 is available.");
+    // A check that finds nothing newer withdraws it.
+    queue.borrow_mut().push(Event::FortibyteLauncher(None));
+    h.run_steps(4);
+    assert!(h.query_by_label("Fortibyte Studio 99.1.0 is available.").is_none());
+}
+
+#[test]
+fn the_launcher_is_not_announced_with_checks_off_or_a_page_elsewhere() {
+    // A page outside the public repository's releases is neither announced nor opened.
+    let mut events = catalog_events();
+    events.push(launcher_offer("99.0.0", "https://example.com/fortibyte-studio-99.0.0.zip"));
+    let (mut h, _, queue) = harness(events);
+    h.run_steps(8);
+    assert!(h.query_by_label("Fortibyte Studio 99.0.0 is available.").is_none(), "announced with a page elsewhere");
+    assert!(h.query_by_role_and_label(Role::Button, "Download").is_none());
+    // Announced, then Check for updates turned off (the switch in Settings): gone at once, before
+    // the backend's answer withdraws it.
+    queue.borrow_mut().push(launcher_offer("99.0.0", LAUNCHER_PAGE));
+    h.run_steps(4);
+    h.get_by_label("Fortibyte Studio 99.0.0 is available.");
+    h.state_mut().as_mut().unwrap().settings.check_updates = false;
+    h.run_steps(4);
+    assert!(h.query_by_label("Fortibyte Studio 99.0.0 is available.").is_none(), "announced with checks off");
+    assert!(h.query_by_role_and_label(Role::Button, "Download").is_none());
+}
+
+#[test]
+fn an_app_coming_soon_offers_install_once_the_catalog_lists_it() {
+    // Every app of the suite, none installed; the catalog lists only Slidebyte.
+    let mut events: Vec<Event> = artcraft_launcher_core::SUITE.iter().map(|app| Event::Detected { app: app.id.into(), installed: None }).collect();
+    for app in &artcraft_launcher_core::SUITE {
+        let latest = if app.id == "deckcraft" { LatestRelease::Found(catalog_release("Slidebyte", "0.7.0")) } else { LatestRelease::None };
+        events.push(Event::Latest { app: app.id.into(), latest, from: Origin::ArtCraftApi });
+    }
+    events.push(Event::CheckFinished { at: NOW - 60, source: Source::Feed, rate_limited_until: None });
+    let (mut h, sent, queue) = harness(events);
+    h.run_steps(8);
+    assert_eq!(h.query_all_by_label("Install").count(), 1, "only Slidebyte is offered");
+    let coming_soon = h.query_all_by_label("Coming soon").count();
+    assert!(coming_soon >= 1);
+    // The catalog now lists Animabyte 0.3.0 with an archive for this system.
+    queue.borrow_mut().push(Event::Latest { app: "anicraft".into(), latest: LatestRelease::Found(catalog_release("Animabyte", "0.3.0")), from: Origin::ArtCraftApi });
+    h.run_steps(6);
+    snapshot(&mut h, "fortibyte-coming-soon-listed");
+    assert_eq!(h.query_all_by_label("Install").count(), 2, "Animabyte isn't offered");
+    assert!(h.query_all_by_label("Coming soon").count() < coming_soon, "Animabyte is still coming soon");
+    for install in h.get_all_by_label("Install").collect::<Vec<_>>() {
+        install.click();
+    }
+    h.run_steps(3);
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { app } if app == "anicraft")), "{:?}", sent.borrow());
 }
