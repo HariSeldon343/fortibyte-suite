@@ -41,7 +41,7 @@ fn no_marker_uses_the_platform_dir() {
     } else if cfg!(windows) {
         assert_eq!(dir, root.join("appdata").join("Photocraft"));
     } else {
-        assert_eq!(dir, root.join("home/.config/photocraft"));
+        assert_eq!(dir, root.join("home/.config/fotobyte"));
     }
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -141,14 +141,14 @@ fn autosaves_stay_out_of_the_roaming_profile() {
 #[test]
 fn autosaves_go_to_the_xdg_state_folder() {
     let root = temp("recovery-xdg");
-    let settings = root.join("home").join(".config").join("photocraft");
+    let settings = root.join("home").join(".config").join("fotobyte");
     let home = root.join("home");
     let state = root.join("state");
     let platform = DataDir { dir: Some(settings.clone()), mode: Mode::Platform, warning: None };
     let xdg = !cfg!(windows) && !cfg!(target_os = "macos");
     let expect = |xdg_path: PathBuf| Some(if xdg { xdg_path } else { settings.join("Recovery") });
-    assert_eq!(resolve_recovery(&platform, env_of(&[("XDG_STATE_HOME", &state), ("HOME", &home)])), expect(state.join("photocraft").join("Recovery")));
-    let default = home.join(".local").join("state").join("photocraft").join("Recovery");
+    assert_eq!(resolve_recovery(&platform, env_of(&[("XDG_STATE_HOME", &state), ("HOME", &home)])), expect(state.join("fotobyte").join("Recovery")));
+    let default = home.join(".local").join("state").join("fotobyte").join("Recovery");
     assert_eq!(resolve_recovery(&platform, env_of(&[("HOME", &home)])), expect(default.clone()));
     let relative = PathBuf::from("relative/state");
     assert_eq!(resolve_recovery(&platform, env_of(&[("XDG_STATE_HOME", &relative), ("HOME", &home)])), expect(default.clone()));

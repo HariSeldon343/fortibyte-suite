@@ -358,7 +358,9 @@ mod tests {
     fn native_binding_and_packaging_identity_match() {
         // Captured via Apple's API on a synthetic PDF on macOS 27.0.1. Contains only the
         // public installed bundle path, identifier and schema version; no document data.
-        let hex = "62706c6973743030d30102030405065776657273696f6e54706174685f101062756e646c656964656e74696669657210005f101a2f4170706c69636174696f6e732f50646643726166742e6170705f101761692e73746f727974656c6c65722e7064666372616674080f171c2f314e0000000000000101000000000000000700000000000000000000000000000068";
+        // Fortibyte fork: the same binding with Pdfbyte's path and identifier, re-encoded with Python's plistlib,
+        // which rebuilds the captured PdfCraft bytes exactly.
+        let hex = "62706c6973743030d30102030405065776657273696f6e54706174685f101062756e646c656964656e74696669657210005f10192f4170706c69636174696f6e732f506466627974652e6170705f101469742e666f727469627974652e70646662797465080f171c2f314d0000000000000101000000000000000700000000000000000000000000000064";
         let captured: Vec<u8> =
             hex.as_bytes().as_chunks::<2>().0.iter().map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()).collect();
         assert!(points_to_this_app(&captured, Path::new("/Applications/Pdfbyte.app")));

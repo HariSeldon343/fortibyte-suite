@@ -408,7 +408,7 @@ mod tests {
     #[test]
     fn recovery_aliases_cannot_redirect_to_stable_missing_or_profile_root_data() {
         let fixture = Fixture::new();
-        let stable = fixture.home().join(".local/state/photocraft/Recovery");
+        let stable = fixture.home().join(".local/state/fotobyte/Recovery");
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("stable-autosave"), b"stable recovery bytes").unwrap();
         for (index, target) in [stable.clone(), fixture.root.join("missing recovery target")].into_iter().enumerate() {
@@ -690,7 +690,7 @@ mod tests {
     #[test]
     fn any_profile_entry_alias_must_stay_inside_the_profile() {
         let fixture = Fixture::new();
-        let stable = fixture.home().join(".config/photocraft/Presets");
+        let stable = fixture.home().join(".config/fotobyte/Presets");
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("stable-preset"), b"stable preset bytes").unwrap();
         for name in ["Presets", "logs", "settings.json"] {
@@ -761,7 +761,7 @@ mod tests {
         );
         assert!(result.unwrap_err().contains("not writable"));
         assert_eq!(calls.get(), 1);
-        assert!(!fixture.home().join(".config/photocraft").exists());
+        assert!(!fixture.home().join(".config/fotobyte").exists());
     }
 
     #[cfg(unix)]
@@ -769,7 +769,7 @@ mod tests {
     fn symlink_and_dangling_aliases_cannot_create_or_modify_stable_data() {
         use std::os::unix::fs::symlink;
         let fixture = Fixture::new();
-        let stable = fixture.home().join(".config/photocraft");
+        let stable = fixture.home().join(".config/fotobyte");
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("sentinel"), b"untouched").unwrap();
         let alias = fixture.home().join("alias");

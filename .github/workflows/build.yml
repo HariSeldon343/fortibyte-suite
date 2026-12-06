@@ -23,6 +23,10 @@ on:
         description: "Runner images, as a JSON list"
         type: string
         default: '["ubuntu-22.04", "macos-15"]'
+      variants:
+        description: "Test variants, as a JSON list: fork, original"
+        type: string
+        default: '["fork", "original"]'
 
 permissions:
   contents: read
@@ -70,7 +74,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.systems) }}
-        variant: [fork, original]
+        variant: ${{ fromJSON(inputs.variants) }}
         app: ${{ fromJSON(inputs.apps) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 240

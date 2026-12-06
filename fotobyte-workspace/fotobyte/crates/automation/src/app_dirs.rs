@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn relative_xdg_config_home_is_ignored() {
         for xdg in ["relative/config", ".", "~/config"] {
-            for (home, expected) in [(Some("/home/test"), Some("/home/test/.config/photocraft")), (None, None), (Some(""), None)] {
+            for (home, expected) in [(Some("/home/test"), Some("/home/test/.config/fotobyte")), (None, None), (Some(""), None)] {
                 let env = |key: &str| {
                     match key {
                         "HOME" => home,
@@ -139,10 +139,10 @@ mod tests {
     #[test]
     fn absolute_and_default_xdg_config_home_still_work() {
         for (xdg, home, expected) in [
-            (Some("/config"), Some("/home/test"), Some("/config/photocraft")),
-            (Some("/config"), None, Some("/config/photocraft")),
-            (None, Some("/home/test"), Some("/home/test/.config/photocraft")),
-            (Some(""), Some("/home/test"), Some("/home/test/.config/photocraft")),
+            (Some("/config"), Some("/home/test"), Some("/config/fotobyte")),
+            (Some("/config"), None, Some("/config/fotobyte")),
+            (None, Some("/home/test"), Some("/home/test/.config/fotobyte")),
+            (Some(""), Some("/home/test"), Some("/home/test/.config/fotobyte")),
             (None, None, None),
             (Some(""), None, None),
         ] {

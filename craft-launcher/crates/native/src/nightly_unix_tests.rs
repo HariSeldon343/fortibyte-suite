@@ -420,7 +420,7 @@ fn archive_rejects_traversal_links_special_files_aliases_duplicates_and_size_bom
     }
     let mut inventory = Inventory::new();
     inventory.add("photocraft".into(), 1, false).unwrap();
-    assert!(inventory.add("Fotobyte".into(), 1, false).is_err());
+    assert!(inventory.add("PhotoCraft".into(), 1, false).is_err()); // "PhotoCraft" stays: the same name as "photocraft" in another case.
     assert!(Inventory::new().add("bomb".into(), MAX_BYTES + 1, false).is_err());
     assert!(
         layout(
