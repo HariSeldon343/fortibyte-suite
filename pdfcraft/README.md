@@ -1,6 +1,6 @@
 # Pdfbyte
 
-Pdfbyte is the PDF reader and editor of the [Fortibyte suite](../README.md). It is a rebranded fork of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team, at version 0.22.0.
+Pdfbyte is the PDF reader and editor of the [Fortibyte suite](../README.md). It is a rebranded fork of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team. Pdfbyte 0.22.1 applies OCR fixes to Pdfbyte 0.22.0. Both versions are based on PdfCraft 0.22.0.
 
 The code is free software under the MIT license or the Apache License 2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE)). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
@@ -14,8 +14,19 @@ The code is free software under the MIT license or the Apache License 2.0, at yo
 - The Discord link is removed.
 - The ArtCraft logos in `assets/brand/neutral/` are replaced by plain grey placeholders, which are not marks.
 - In `ATTRIBUTION.toml`, icons and logos carry the licence `LicenseRef-Fortibyte-Trademark`.
+- OCR processes scans stored at one point per pixel without resolution metadata when cleanup or deskew is enabled. From PR storytold/pdfcraft#7682, still unmerged.
+- The app, batch OCR and command line report unreadable pages by number and reason. Pdfbyte 0.22.0 counted unreadable pages as pages that already contained text. The job fails if no page can be read. From PR storytold/pdfcraft#9270, still unmerged, with the interface changes ported by hand.
+- The open document's OCR progress notice has a "Cancel" button. OCR stops after the current page and keeps the text already recognized.
+- With the Edit tool active, a manual OCR request stops automatic OCR of the visible scanned page and starts the requested job.
+- When Tesseract is selected as the OCR engine, the dialog lets users choose from the languages installed with it. From PR storytold/pdfcraft#7510, still unmerged, with the interface changes ported by hand.
+- An OCR job that cannot start ends and reports why. See issue storytold/pdfcraft#1819.
+- Batch OCR asks for the output folder again after an output filename conflict. From PR storytold/pdfcraft#8784, still unmerged.
 
 Features and file formats are the work of the PdfCraft contributors. The original README, unchanged, is in [README.upstream.md](README.upstream.md). The other documents in this folder come from the original project: in places they still describe its release process, links and services, which the fork does not use.
+
+## Text recognition
+
+Tesseract is not included in the suite and requires a separate installation. Pdfbyte finds it on `PATH` or at the path set in the `PDFCRAFT_TESSERACT` environment variable. For Italian, install Tesseract with the Italian language data, then select Tesseract as the engine and Italian in the OCR dialog. The built-in OCR engine reads English only and cannot recognize accented letters. Sideways or upside-down scans produce garbled text with the default settings.
 
 ## Build
 

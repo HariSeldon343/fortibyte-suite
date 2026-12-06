@@ -6,7 +6,7 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 |---|---|---|---|---|
 | Fortibyte Studio | lists the apps and opens them | 0.20.4 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
 | Fotobyte | layered photo editor | 0.23.1 | [PhotoCraft](https://github.com/storytold/photocraft) | [fotobyte-workspace/fotobyte](fotobyte-workspace/fotobyte) |
-| Pdfbyte | PDF reader and editor | 0.22.0 | [PdfCraft](https://github.com/storytold/pdfcraft) | [pdfcraft](pdfcraft) |
+| Pdfbyte | PDF reader and editor | 0.22.1 | [PdfCraft](https://github.com/storytold/pdfcraft) | [pdfcraft](pdfcraft) |
 | Testobyte | word processor | 0.7.0 | [WordCraft](https://github.com/storytold/wordcraft) | [wordcraft](wordcraft) |
 | Cellabyte | spreadsheet | 0.7.0 | [GridCraft](https://github.com/storytold/gridcraft) | [gridcraft](gridcraft) |
 | Slidebyte | presentations | 0.7.0 | [DeckCraft](https://github.com/storytold/deckcraft) | [deckcraft](deckcraft) |
@@ -17,9 +17,9 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 
 For each platform, the [releases page](https://github.com/HariSeldon343/fortibyte-suite/releases/latest) has one archive for the whole suite, one for Fortibyte Studio alone and one for each of the seven apps.
 
-- Windows 64-bit. Extract `fortibyte-suite-2026.12.05-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
-- Linux x86_64. Extract `fortibyte-suite-2026.12.05-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
-- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.05-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later.
+- Windows 64-bit. Extract `fortibyte-suite-2026.12.06-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
+- Linux x86_64. Extract `fortibyte-suite-2026.12.06-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.06-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later.
 
 The app subfolders are beside the launcher. To add a separately downloaded app, extract its folder beside the launcher.
 
