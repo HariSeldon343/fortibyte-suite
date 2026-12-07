@@ -110,7 +110,7 @@ jobs:
           sudo mkswap /swap-tests && sudo swapon /swap-tests && free -h
       - name: Linux packages
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES xvfb mesa-vulkan-drivers libvulkan1 qpdf poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES xvfb mesa-vulkan-drivers libvulkan1 qpdf poppler-utils ffmpeg
       - name: Rust
         run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
       - name: Source
@@ -130,6 +130,10 @@ jobs:
               "deckcraft": "d78e657e4cb1e490ceb5445785c052d9cf5ad963",
               "soundcraft": "3a28a657692c1b98b28c276d8f61df9471074f0f",
               "cadcraft": "fc4e98315a8d771b5ab832f0ade0b5e7b106df7f",
+              "anicraft": "e2e8a68d6791d088553fb295d6820f2eb72015b7",
+              "texturecraft": "34a196190fe2daa2f43017a0f32b254cca4836f2",
+              "materialcraft": "65f7bfd3e5f40d695d03162285879f0f8079ff6c",
+              "craft-anything": "48a9c5a60ff83ff620f98661339be6281a7debc6",
           }[app]
           print(f"dir={fork if variant == 'fork' else 'original'}")
           print(f"commit={original}")

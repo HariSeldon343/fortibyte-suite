@@ -33,6 +33,10 @@ APPS = {
     "deckcraft": ("deckcraft", "deckcraft", "Slidebyte", "0.7.1"),
     "soundcraft": ("soundcraft", "soundcraft", "Suonobyte", "0.7.1"),
     "cadcraft": ("cadcraft", "cadcraft", "Disegnobyte", "0.7.1"),
+    "anicraft": ("anicraft", "anicraft", "Animabyte", "0.3.0"),
+    "texturecraft": ("texturecraft", "texturecraft", "Texturebyte", "0.6.1"),
+    "materialcraft": ("materialcraft", "materialcraft", "Materiabyte", "0.4.1"),
+    "craft-anything": ("craft-anything", "craft-anything", "Radiobyte", "0.6.1"),
 }
 LEGAL = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md", "assets/brand/LICENSE-brand.txt"]
 MACOS = sys.platform == "darwin"
