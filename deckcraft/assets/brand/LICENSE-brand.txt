@@ -15,8 +15,8 @@ these terms wherever they appear.
 - assets/app-icons-fortibyte/ (Fortibyte Studio only), with the suite app icons shown in the
   launcher
 
-Fortibyte Studio, Fotobyte, Pdfbyte, Testobyte, Cellabyte, Slidebyte, Suonobyte and Disegnobyte are
-Fortibyte Marks when used as product names. The marks are reserved and fall outside the MIT OR
+Fortibyte Studio, Fotobyte, Pdfbyte, Testobyte, Cellabyte, Slidebyte, Suonobyte, Disegnobyte,
+Animabyte, Texturebyte, Materiabyte and Radiobyte are Fortibyte Marks when used as product names. The marks are reserved and fall outside the MIT OR
 Apache-2.0 license for the code.
 
 Allowed use

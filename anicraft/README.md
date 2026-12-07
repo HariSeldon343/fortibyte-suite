@@ -1,18 +1,20 @@
 # Animabyte
 
-Animabyte is the 2D animation app of the [Fortibyte suite](../README.md). It is a rebranded fork of [AniCraft](https://github.com/storytold/anicraft) by the ArtCraft Team, at version 0.3.0.
+Animabyte 0.3.0 is the 2D animation app of the [Fortibyte suite](../README.md). It is a rebranded fork of [AniCraft](https://github.com/storytold/anicraft) 0.3.0 by the ArtCraft Team.
 
 The code is free software under the MIT license or the Apache License 2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE)). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## What the fork changes
 
 - Name, icons and brand: Animabyte and Fortibyte instead of AniCraft and ArtCraft. The About dialog and `NOTICE` credit the original app.
-- Automatic updates are off: the app does not check or download new versions.
+- Animabyte checks for new versions at startup, at most once every 24 hours, and shows a notice when one is available. "Download" opens the GitHub release page. The app does not download updates.
+- Use "Help" > "Check for Updates…" to check immediately. The command reports the result even if the app is up to date or the check fails. Clear "Check for updates when Animabyte starts" right below the command in the "Help" menu. This setting takes effect the next time the app starts.
+- The "Check for updates" setting of Fortibyte Studio, `FORTIBYTE_NO_UPDATE_CHECK` and `{"enabled": false}` in `Fortibyte/update-check.json` in the user configuration folder turn off all checks of Animabyte.
 - Links to storytold's website and community are removed.
 - Internal crate, module and identifier names stay as upstream.
 - The tests were aligned to the new names with the same renaming as the code.
-- The user guide built into the app (`docs/guide/`) uses the fork's names; its links to storytold's GitHub pages are plain text.
-- Built with `CRAFT_I18N_DIR`, the embedded translations use the fork's names, listed in `fortibyte-names.tsv`.
+- The built-in guide in `docs/guide/` uses the fork's names. Links to storytold's GitHub pages appear as plain text.
+- The suite build uses an English interface. To include translations, build with `CRAFT_I18N_DIR`. The translations use the fork's names listed in `fortibyte-names.tsv`.
 
 Features and file formats are the work of the AniCraft contributors. The original README, unchanged, is in [README.upstream.md](README.upstream.md). The other documents in this folder come from the original project: in places they still describe its release process, links and services, which the fork does not use.
 

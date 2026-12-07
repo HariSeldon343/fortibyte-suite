@@ -1,6 +1,6 @@
 # Fortibyte Studio
 
-Fortibyte Studio 0.21.0 is the launcher for the [Fortibyte suite](../README.md). It lists the suite's apps, opens the seven released ones and can install, update and uninstall them on request. It is a rebranded fork of [ArtCraft Launcher](https://github.com/storytold/craft-launcher) 0.20.4 by the ArtCraft Team.
+Fortibyte Studio 0.21.0 is the launcher for the [Fortibyte suite](../README.md). It lists the suite's apps, opens the eleven released ones and can install, update and uninstall them on request. It is a rebranded fork of [ArtCraft Launcher](https://github.com/storytold/craft-launcher) 0.20.4 by the ArtCraft Team.
 
 The code is free software under the MIT license or the Apache License 2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE)). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
