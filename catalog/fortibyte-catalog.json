@@ -1,26 +1,26 @@
 {
   "schema": "fortibyte-catalog-1",
-  "generated_at": "2026-12-06T17:29:39Z",
+  "generated_at": "2026-12-07T00:46:27Z",
   "launcher": {
     "id": "craft-launcher",
     "name": "Fortibyte Studio",
-    "version": "0.20.4",
-    "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+    "version": "0.21.0",
+    "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
     "archives": {
       "linux-x64": {
-        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fortibyte-studio-0.20.4-linux-x64.tar.gz",
-        "size": 27439256,
-        "sha256": "3b420a9ccbb790996bc51d740d360f00ffb31fab80fe7508c07a3ffeb70d8dc1"
+        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fortibyte-studio-0.21.0-linux-x64.tar.gz",
+        "size": 27517234,
+        "sha256": "968865055faa5bec5ab194301d0d8431727c33a4588c29bf7de30707d543aba0"
       },
       "macos-arm64": {
-        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fortibyte-studio-0.20.4-macos-arm64.zip",
-        "size": 22496679,
-        "sha256": "a4d2f71b8c3ed5b102d96d64b6bc5e5616c102e137f29368a1c8f676c90cbac3"
+        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fortibyte-studio-0.21.0-macos-arm64.zip",
+        "size": 22595241,
+        "sha256": "00b630757eaefdc56f47886fb6abe757c59cdfd0f952bfdf1132dd70431dcbad"
       },
       "windows-x64": {
-        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fortibyte-studio-0.20.4-windows-x64.zip",
-        "size": 23380958,
-        "sha256": "6997b9f1b74e47ea8bc6927d5c1c426668936d3c7363f5322082881131b91026"
+        "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fortibyte-studio-0.21.0-windows-x64.zip",
+        "size": 23676496,
+        "sha256": "5ee4fd84893a4455e9bdddc8f5c7b71db9d7f998d566fe1c3e6d64ce456067ca"
       }
     }
   },
@@ -28,161 +28,161 @@
     {
       "id": "cadcraft",
       "name": "Disegnobyte",
-      "version": "0.7.0",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.7.1",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/disegnobyte-0.7.0-linux-x64.tar.gz",
-          "size": 21929560,
-          "sha256": "83eebb00da90557151537ac278157cf9468b24607f8791d5da674915ba8aed5c"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/disegnobyte-0.7.1-linux-x64.tar.gz",
+          "size": 23057066,
+          "sha256": "93e6d6b65e0275558713be5e150a6c5970a28482c77ddb2adcf3f3fac5cdc44f"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/disegnobyte-0.7.0-macos-arm64.zip",
-          "size": 17297009,
-          "sha256": "5548b5f806c80e8a7a2b4fc67dfba40b58619959af64caa50398d28d8f74e855"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/disegnobyte-0.7.1-macos-arm64.zip",
+          "size": 18345488,
+          "sha256": "7cf8479674bc659cf7f35ae2dfe49d92a63e0bcd581db3a03ad580cdf6ce01ed"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/disegnobyte-0.7.0-windows-x64.zip",
-          "size": 18152971,
-          "sha256": "33927feeac95b235cee48675e099d564692938936ad1df66531775e961956101"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/disegnobyte-0.7.1-windows-x64.zip",
+          "size": 19291986,
+          "sha256": "9f67b6353ff88bd410d6c85848f3cde8b36818e3fc90e6a0e9eef7daea0cdc60"
         }
       }
     },
     {
       "id": "deckcraft",
       "name": "Slidebyte",
-      "version": "0.7.0",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.7.1",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/slidebyte-0.7.0-linux-x64.tar.gz",
-          "size": 20335256,
-          "sha256": "a943e893cf950a75c66f6a00b539c20c3c1bf2c54b095faeed5db92f9b798a74"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/slidebyte-0.7.1-linux-x64.tar.gz",
+          "size": 21517402,
+          "sha256": "f4d2847c48e2be7a0873210ba1b54b698c6b8a88fab091354c4e97684d00a72f"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/slidebyte-0.7.0-macos-arm64.zip",
-          "size": 15786775,
-          "sha256": "067a4d349680f32908c799a1bd8d1331ad45425744475465294f385704d24079"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/slidebyte-0.7.1-macos-arm64.zip",
+          "size": 16847946,
+          "sha256": "20789e7f123f96c8d2ae73e2b53a3ad1027651e134504270a6afec6428a10410"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/slidebyte-0.7.0-windows-x64.zip",
-          "size": 16571266,
-          "sha256": "1df60b45b72da7ab78ce5ae3e48b4ce502ae7dea3d5da03dd8e202736e75703c"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/slidebyte-0.7.1-windows-x64.zip",
+          "size": 17682859,
+          "sha256": "19a6b8ef13d74e89d5ef7831dec7418e0f6bff9d143ab158b7aeb25532507e48"
         }
       }
     },
     {
       "id": "gridcraft",
       "name": "Cellabyte",
-      "version": "0.7.0",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.7.1",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/cellabyte-0.7.0-linux-x64.tar.gz",
-          "size": 15889468,
-          "sha256": "949d172caa891b1b16c8c8da66b42ed426d5e9aed5d35b923521dae217f667a1"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/cellabyte-0.7.1-linux-x64.tar.gz",
+          "size": 17067795,
+          "sha256": "5ab3656a72bf03ad4ac4822db1a0d135f8dfcd6093037be240111adfc13a9d63"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/cellabyte-0.7.0-macos-arm64.zip",
-          "size": 11776074,
-          "sha256": "7d82e469319581fa4edc60c89aec63a7df0f759fb9137c00d9edc152e15fd9af"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/cellabyte-0.7.1-macos-arm64.zip",
+          "size": 12798973,
+          "sha256": "83d9b0b188012ba6f57557ad3bd203e1625cc5ca9b58e2559bd5a3a59b25291a"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/cellabyte-0.7.0-windows-x64.zip",
-          "size": 12343693,
-          "sha256": "d8035121586b7d320c621d1d59196f1835aee72a71e8face0c82ec0139d4ebdb"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/cellabyte-0.7.1-windows-x64.zip",
+          "size": 13434719,
+          "sha256": "81607480e0d81ebcdbada837f0f758607cdd91182045f3cc81415cb39c63755f"
         }
       }
     },
     {
       "id": "pdfcraft",
       "name": "Pdfbyte",
-      "version": "0.22.1",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.22.2",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/pdfbyte-0.22.1-linux-x64.tar.gz",
-          "size": 52784049,
-          "sha256": "1c364feab4dbf17869659bc6d13d550def4679ac41dab2b1ea4f7874827410c9"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/pdfbyte-0.22.2-linux-x64.tar.gz",
+          "size": 52342267,
+          "sha256": "43a3b92283aeac6ca546d2280873179c8421930858ba4f88293b3528b0d9b6a1"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/pdfbyte-0.22.1-macos-arm64.zip",
-          "size": 46260181,
-          "sha256": "c7bdb0b0d6cf2ba5ed2651f3669ffc9d7532c5b7f17e7c75ca997e9927c3b29a"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/pdfbyte-0.22.2-macos-arm64.zip",
+          "size": 45787971,
+          "sha256": "778cebea8a0c4246f242d660c32741d3b26069ef947f8424ef97ee0de267781e"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/pdfbyte-0.22.1-windows-x64.zip",
-          "size": 49701132,
-          "sha256": "80fa8a80283545d3a4c0f76d7336bb7c467aaefab480eaf22a78cabb366a304d"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/pdfbyte-0.22.2-windows-x64.zip",
+          "size": 49768511,
+          "sha256": "e29db74360be37280bca4fbd9bdd57ddef5da289d13bf94fd76852a038e05158"
         }
       }
     },
     {
       "id": "photocraft",
       "name": "Fotobyte",
-      "version": "0.23.1",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.23.2",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fotobyte-0.23.1-linux-x64.tar.gz",
-          "size": 103091496,
-          "sha256": "154be5b0c80d49087b616bf8dd00d245c5478a2cabb04ef48b1ad5ed5647875d"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fotobyte-0.23.2-linux-x64.tar.gz",
+          "size": 102237709,
+          "sha256": "b11cef12dbef2f40fd2a10586ab72c974137dd2a91cd07e6c88a655d367e516b"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fotobyte-0.23.1-macos-arm64.zip",
-          "size": 90451269,
-          "sha256": "90ec092cbde070676f6d3c1fd061aa9525316f50c1743d3298cc56f8f3535882"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fotobyte-0.23.2-macos-arm64.zip",
+          "size": 89626294,
+          "sha256": "2733fff222b7c41d49ebfbed758fe708f328bb8d829d1dc86a8145816ed4789d"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/fotobyte-0.23.1-windows-x64.zip",
-          "size": 96925510,
-          "sha256": "08f45128e8a87319beddbbc443d05df6aa0786af5efb826dc6378551820757c6"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/fotobyte-0.23.2-windows-x64.zip",
+          "size": 97560677,
+          "sha256": "d3fce9998fe168b21fdcd483d445e2d74c8cbefaf5e32b76aa6b354d499b0068"
         }
       }
     },
     {
       "id": "soundcraft",
       "name": "Suonobyte",
-      "version": "0.7.0",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.7.1",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/suonobyte-0.7.0-linux-x64.tar.gz",
-          "size": 14278037,
-          "sha256": "d3e1590f88ba8b6133e8809a68f944295b48638a77fcc8f80beb103cc65052af"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/suonobyte-0.7.1-linux-x64.tar.gz",
+          "size": 15432196,
+          "sha256": "eb1b7cf33c6c65151ec5b0fd0fef0ff89ad3c26b95580ac94abc6b0e7e60f392"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/suonobyte-0.7.0-macos-arm64.zip",
-          "size": 10553304,
-          "sha256": "8fbe03c23a479b98f0da467542d3920d893d082316c4042ad2efc5313b824c51"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/suonobyte-0.7.1-macos-arm64.zip",
+          "size": 11552791,
+          "sha256": "dbe8fc86916aaf3e140787b81dcefc66fc251163689b98502393645b1f4549fa"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/suonobyte-0.7.0-windows-x64.zip",
-          "size": 11052176,
-          "sha256": "7ec978e03d27062f737cff9e6c0dffdd0f61424235f9cc394a0a850e6db6c4bc"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/suonobyte-0.7.1-windows-x64.zip",
+          "size": 12101241,
+          "sha256": "fe88277e5472495aec810ec4a84975c5f9a01ca7809922cdbca3c60fb004759e"
         }
       }
     },
     {
       "id": "wordcraft",
       "name": "Testobyte",
-      "version": "0.7.0",
-      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.06",
+      "version": "0.7.1",
+      "release_url": "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/v2026.12.07",
       "archives": {
         "linux-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/testobyte-0.7.0-linux-x64.tar.gz",
-          "size": 28182700,
-          "sha256": "20c66367622edfcc4425a3caba86743f8a4b2fd63146e51436b8ddeafc225591"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/testobyte-0.7.1-linux-x64.tar.gz",
+          "size": 29329578,
+          "sha256": "c6711c708b6854dcfb1308a6649c19a0ada97fba750c08e2bb5ec6d54a952ff2"
         },
         "macos-arm64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/testobyte-0.7.0-macos-arm64.zip",
-          "size": 22760544,
-          "sha256": "2c5d2d57b2157d6b65a1bc35c329b8f4ee64c2625a3dd9931b3203d77ae896a5"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/testobyte-0.7.1-macos-arm64.zip",
+          "size": 23817967,
+          "sha256": "a1add7c3579147ae9c0568c4c5c2b9f4d652e7c51541ad6b297da3d7320e3285"
         },
         "windows-x64": {
-          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.06/testobyte-0.7.0-windows-x64.zip",
-          "size": 23491562,
-          "sha256": "f796344905d95be47987b226982fe37d03e50e75a18ab502a47509ca7acee5bf"
+          "url": "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2026.12.07/testobyte-0.7.1-windows-x64.zip",
+          "size": 24621625,
+          "sha256": "dd3f6e63d1e019c2248d5083693b2929f954d195cbb0304a4f8a54f0eb102a38"
         }
       }
     }
