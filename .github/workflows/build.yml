@@ -166,8 +166,20 @@ jobs:
           # in the fork and in the original.
           if [ "${{ matrix.app }}" = vectorcraft ] && [ "$RUNNER_OS" != macOS ]; then threads=2; fi
           if [ "$RUNNER_OS" = Linux ]; then run="xvfb-run -a -s '-screen 0 1920x1080x24'"; else run=""; fi
-          eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$threads > "$GITHUB_WORKSPACE/test.log" 2>&1
-          echo "exit $?" >> "$GITHUB_WORKSPACE/test.log"
+          if [ "${{ matrix.app }}" = vectorcraft ] && [ "$RUNNER_OS" = Linux ]; then
+            # Twice on December 8, 2026 the Linux runner shut down after about two hours of Vettorbyte's tests,
+            # with test.log. The job log keeps the memory each minute and every finished test instead.
+            threads=1
+            (while sleep 60; do echo "memory $(date -u +%H:%M:%S) $(free -m | awk 'NR>1 {printf "%s %s/%s MB  ", $1, $3, $2}')"; done) &
+            watch=$!
+            eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$threads 2>&1 | tee "$GITHUB_WORKSPACE/test.log" | grep --line-buffered -E "^     Running |^test |^test result"
+            code=${PIPESTATUS[0]}
+            kill $watch
+          else
+            eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$threads > "$GITHUB_WORKSPACE/test.log" 2>&1
+            code=$?
+          fi
+          echo "exit $code" >> "$GITHUB_WORKSPACE/test.log"
           grep -E "^test result|^exit" "$GITHUB_WORKSPACE/test.log" | tail -5
           df -h . | tail -1
           exit 0
