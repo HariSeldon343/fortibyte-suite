@@ -1,4 +1,4 @@
-pub const SUITE: [CraftApp; 19] = [
+pub const SUITE: [CraftApp; 18] = [
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.fotobyte"), ..app("photocraft", "Fotobyte", "layered photo editor", [[64,86,112],[32,50,68],[221,233,248]], "") },
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.lucebyte"), ..app("lightcraft", "Lucebyte", "non-destructive photo development", [[64,86,112],[32,50,68],[221,233,248]], "") },
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.pdfbyte"), ..app("pdfcraft", "Pdfbyte", "PDF reader and editor", [[64,86,112],[32,50,68],[221,233,248]], "") },
@@ -17,5 +17,4 @@ pub const SUITE: [CraftApp; 19] = [
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.texturebyte"), ..app("texturecraft", "Texturebyte", "3D texture painting", [[64,86,112],[32,50,68],[221,233,248]], "") },
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.materiabyte"), ..app("materialcraft", "Materiabyte", "node-based 3D materials", [[64,86,112],[32,50,68],[221,233,248]], "") },
     CraftApp { mac_team: None, bundle: Some("it.fortibyte.taglibyte"), ..app("stencilcraft", "Taglibyte", "laser cutting preparation", [[64,86,112],[32,50,68],[221,233,248]], "") },
-    CraftApp { mac_team: None, bundle: Some("it.fortibyte.generabyte"), ..app("artcraft", "Generabyte", "images and video with artificial intelligence", [[64,86,112],[32,50,68],[221,233,248]], "") },
 ];

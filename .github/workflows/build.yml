@@ -48,7 +48,8 @@ jobs:
         os: ${{ fromJSON(inputs.systems) }}
         app: ${{ fromJSON(inputs.apps) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+    # Vettorbyte takes the longest: on a Windows PC with 24 threads its release build took about an hour.
+    timeout-minutes: 360
     defaults:
       run:
         shell: bash
@@ -85,7 +86,7 @@ jobs:
         variant: ${{ fromJSON(inputs.variants) }}
         app: ${{ fromJSON(inputs.apps) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 240
+    timeout-minutes: 360
     defaults:
       run:
         shell: bash
@@ -104,7 +105,8 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: More swap
         # On December 6, 2026 the Linux runner lost communication with GitHub during Fotobyte's tests.
-        if: runner.os == 'Linux' && matrix.app == 'photocraft'
+        # Effettobyte's interface tests also grow to many GB of memory in one process.
+        if: runner.os == 'Linux' && contains(fromJSON('["photocraft", "effectcraft"]'), matrix.app)
         run: |
           sudo fallocate -l 12G /swap-tests && sudo chmod 600 /swap-tests
           sudo mkswap /swap-tests && sudo swapon /swap-tests && free -h
@@ -134,6 +136,13 @@ jobs:
               "texturecraft": "34a196190fe2daa2f43017a0f32b254cca4836f2",
               "materialcraft": "65f7bfd3e5f40d695d03162285879f0f8079ff6c",
               "craft-anything": "48a9c5a60ff83ff620f98661339be6281a7debc6",
+              "designcraft": "d1cedf0989c950dabd1204e6e343b40510f42feb",
+              "lightcraft": "84fad67b66816941bd8b35adf86f60ec5155413c",
+              "figcraft": "7caa0f2a188a0ce83e7d50562dfff50d81705d20",
+              "effectcraft": "c9339144c4ed1c5fc58292273b1c2c81c6116b58",
+              "filmcraft": "1d72183dba1a424c16404741982472f98e294253",
+              "vectorcraft": "b8e28a9f71e78638233896dab6fd709b423c83e5",
+              "stencilcraft": "60c916c15863a2993ab9f0644a16970161cd0a4f",
           }[app]
           print(f"dir={fork if variant == 'fork' else 'original'}")
           print(f"commit={original}")

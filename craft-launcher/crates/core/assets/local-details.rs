@@ -1,6 +1,6 @@
 // Generato da schede.py a partire da testi-schede.json; testi in inglese da italiano_launcher.py,
 // italiano in i18n/it.tsv.
-pub const DETAILS: [AppDetails; 19] = [
+pub const DETAILS: [AppDetails; 18] = [
     AppDetails {
         id: "photocraft",
         headline: "Photo editing with layers and masks",
@@ -216,17 +216,5 @@ pub const DETAILS: [AppDetails; 19] = [
         ],
         shots: &[],
         platforms: "Windows, da sorgente, macOS, da sorgente, Linux, da sorgente",
-    },
-    AppDetails {
-        id: "artcraft",
-        headline: "Creating images and video with artificial intelligence",
-        about: "Images can be generated from text prompts. A starting image can be animated to produce a video.",
-        features: &[
-            Feature { title: "2D compositing", text: "The canvas combines image layers and drawing tools. Subjects can be separated from the background to place them in the composition." },
-            Feature { title: "3D scene composition", text: "You can position backgrounds, objects and characters in the scene and set up the framing before generation." },
-            Feature { title: "Editing selected areas", text: "Drawing and masks mark the areas of the image where the generative edit is applied." },
-        ],
-        shots: &[],
-        platforms: "Windows, macOS, Linux",
     },
 ];

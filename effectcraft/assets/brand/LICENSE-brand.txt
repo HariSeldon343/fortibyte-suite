@@ -1,0 +1,48 @@
+Trademark license
+
+Covered marks
+
+Antonio Silvestro Amodeo ("the owner"), trading as Fortibyte (https://fortibyte.it), owns the
+Fortibyte Marks. The term "Fortibyte Marks" covers the Fortibyte name, the wordmark, the shield, the
+shield-based app icons and the app names listed below when used as product names. The artwork is
+supplied at the following paths, relative to the repository root. The Fortibyte Marks are covered by
+these terms wherever they appear.
+
+- assets/brand/fortibyte-logo.svg
+- assets/brand/fortibyte-wordmark.svg
+- assets/brand/fortibyte-wordmark-white.svg
+- assets/app-icon/
+- assets/app-icons-fortibyte/ (Fortibyte Studio only), with the suite app icons shown in the
+  launcher
+
+Fortibyte Studio, Fotobyte, Pdfbyte, Testobyte, Cellabyte, Slidebyte, Suonobyte, Disegnobyte,
+Animabyte, Texturebyte, Materiabyte and Radiobyte are Fortibyte Marks when used as product names. The marks are reserved and fall outside the MIT OR
+Apache-2.0 license for the code.
+
+Allowed use
+
+The owner permits use of the Fortibyte Marks in unmodified copies of the apps, including official
+builds, and in unmodified copies of the source code as published by Fortibyte. These copies may be
+redistributed with the Fortibyte Marks intact. The rules for forks and modified versions apply to
+all other copies.
+
+Limits on use
+
+The Fortibyte Marks must remain in their original form and stay part of the unmodified copy. The
+same limits apply to the icons of the other suite apps that Fortibyte Studio displays.
+
+Branding after a fork or modification
+
+Every copy outside the permission above, including each fork that changes the code or the assets and
+each other modified version, must omit the Fortibyte Marks, except for the plain-text attribution
+allowed below. Any replacement marks must be distinct from the Fortibyte Marks. The work must not be
+offered or described as a Fortibyte product, and its name and presentation must avoid confusion with
+Fortibyte products.
+
+Plain-text attribution may identify the Fortibyte app from which the work derives. It may also name
+the original app by the ArtCraft Team (storytold) as the upstream source.
+
+Other uses
+
+Any other use of the Fortibyte Marks requires the owner's prior written approval. Requests must be
+made through https://fortibyte.it.

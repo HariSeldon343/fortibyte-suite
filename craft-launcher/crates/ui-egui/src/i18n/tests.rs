@@ -443,7 +443,7 @@ fn italian_locales_and_plurals_work() {
             }
         }
     }
-    assert!(paragraphs >= 19, "{paragraphs}");
+    assert!(paragraphs >= artcraft_launcher_core::SUITE.len(), "{paragraphs}");
 }
 
 #[test]

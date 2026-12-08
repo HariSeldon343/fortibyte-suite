@@ -25,7 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APPS = {
     # id: folder in this repository, cargo package and binary, Fortibyte name, version
-    "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.21.0"),
+    "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.21.1"),
     "photocraft": ("fotobyte-workspace/fotobyte", "photocraft", "Fotobyte", "0.23.2"),
     "pdfcraft": ("pdfcraft", "pdfcraft", "Pdfbyte", "0.22.2"),
     "wordcraft": ("wordcraft", "wordcraft", "Testobyte", "0.7.1"),
@@ -37,8 +37,17 @@ APPS = {
     "texturecraft": ("texturecraft", "texturecraft", "Texturebyte", "0.6.1"),
     "materialcraft": ("materialcraft", "materialcraft", "Materiabyte", "0.4.1"),
     "craft-anything": ("craft-anything", "craft-anything", "Radiobyte", "0.6.1"),
+    "designcraft": ("designcraft", "designcraft", "Paginabyte", "0.22.0"),
+    "lightcraft": ("lightcraft", "lightcraft", "Lucebyte", "0.22.0"),
+    "figcraft": ("figcraft", "figcraft", "Prototipobyte", "0.20.0"),
+    "effectcraft": ("effectcraft", "effectcraft", "Effettobyte", "0.26.0"),
+    "filmcraft": ("filmcraft", "filmcraft", "Videobyte", "0.21.0"),
+    "vectorcraft": ("vectorcraft", "vectorcraft", "Vettorbyte", "0.25.2"),
+    "stencilcraft": ("stencilcraft", "stencilcraft", "Taglibyte", "0.1.0"),
 }
 LEGAL = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md", "assets/brand/LICENSE-brand.txt"]
+# Apps whose asset attributions are in another file, as in the original app.
+ATTRIBUTION = {"designcraft": "ASSETS.md", "lightcraft": "assets/ATTRIBUTION.md", "stencilcraft": "ASSETS.md"}
 MACOS = sys.platform == "darwin"
 WINDOWS = sys.platform == "win32"
 EXE = ".exe" if WINDOWS else ""
@@ -49,9 +58,11 @@ def run(cmd, cwd):
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
-def copy_legal(src, dst):
+def copy_legal(src, dst, app=None):
     dst.mkdir(parents=True, exist_ok=True)
     for f in LEGAL:
+        if f == "ATTRIBUTION.md":
+            f = ATTRIBUTION.get(app, f)
         shutil.copy2(src / f, dst / pathlib.Path(f).name)
 
 
@@ -110,7 +121,7 @@ def main():
         "dimensione_exe": (dest / (a.app + EXE)).stat().st_size,
     }
     (dest / "fortibyte-app.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    copy_legal(src, dest)
+    copy_legal(src, dest, a.app)
     if a.app == "pdfcraft":
         # Pdfbyte looks for the OCR models in models/ beside its executable; xtask checks their SHA-256.
         run(["cargo", "xtask", "models", str(dest / "models")], cwd=src)

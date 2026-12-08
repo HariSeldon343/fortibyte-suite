@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Effettobyte
+GenericName=Motion Graphics Editor
+Comment=Motion graphics and visual effects compositor
+Exec=effectcraft %F
+TryExec=effectcraft
+Icon=it.fortibyte.effettobyte
+Terminal=false
+StartupNotify=true
+StartupWMClass=it.fortibyte.effettobyte
+Categories=AudioVideo;Video;Graphics;2DGraphics;
+Keywords=motion;graphics;animation;compositor;effects;keyframe;vfx;

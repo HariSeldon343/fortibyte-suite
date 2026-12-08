@@ -1,0 +1,62 @@
+{
+  "id": "designcraft",
+  "name": "Paginabyte",
+  "upgradeCode": "2AE989B9-AC84-5253-978D-74E9A1DBB329",
+  "sources": [
+    "designcraft.wxs",
+    "installer-ui.wxs"
+  ],
+  "icon": "assets/app-icon/designcraft.ico",
+  "localization": [],
+  "extensions": [],
+  "payloads": [
+    "NOTICE",
+    "designcraft-cli.exe",
+    "designcraft.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Classes\\Designcraft.Idml\\shell\\open\\command",
+      "",
+      "\"[#DesigncraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.idml\\OpenWithProgids",
+      "Designcraft.Idml",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\designcraft.exe",
+      "FriendlyAppName",
+      "Paginabyte"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\designcraft.exe\\shell\\open\\command",
+      "",
+      "\"[#DesigncraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\designcraft.exe\\SupportedTypes",
+      ".designcraft",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\designcraft.exe\\SupportedTypes",
+      ".idml",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\designcraft.exe",
+      "",
+      "[#DesigncraftExe]"
+    ]
+  ],
+  "mode": "dualScope"
+}

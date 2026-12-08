@@ -16,4 +16,3 @@ anicraft
 texturecraft
 materialcraft
 stencilcraft
-artcraft
