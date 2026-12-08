@@ -2,7 +2,7 @@
 
 Pdfbyte is the PDF reader and editor of the [Fortibyte suite](../README.md). It is a rebranded fork of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team. Pdfbyte 0.22.2 adds a notice for newer versions and retains the OCR fixes introduced in Pdfbyte 0.22.1. Pdfbyte 0.22.0, 0.22.1 and 0.22.2 are all based on PdfCraft 0.22.0.
 
-The code is free software under the MIT license or the Apache License 2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE)). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
+The code is free software under the MIT license or the Apache License 2.0, at your option. See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## What the fork changes
 

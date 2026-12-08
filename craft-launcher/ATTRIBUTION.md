@@ -137,7 +137,6 @@ in the entries above, those entries still apply to any upstream material that re
 | `assets/brand/neutral/mark-black.svg` | Fortibyte | Fortibyte artwork made for this fork | Any Fortibyte Marks in this file are subject to the terms in assets/brand/LICENSE-brand.txt. |
 | `assets/brand/neutral/mark.png` | Fortibyte | Fortibyte artwork made for this fork | Any Fortibyte Marks in this file are subject to the terms in assets/brand/LICENSE-brand.txt. |
 | `assets/brand/neutral/mark.svg` | Fortibyte | Fortibyte artwork made for this fork | Any Fortibyte Marks in this file are subject to the terms in assets/brand/LICENSE-brand.txt. |
-| `docs/screenshots/fortibyte-studio-it.png` | Fortibyte fork | screenshot of Fortibyte Studio in Italian, used in the README | MIT OR Apache-2.0 |
 | `assets/nightly-icons/anicraft.png` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
 | `assets/nightly-icons/artcraft-launcher.png` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
 | `assets/nightly-icons/cadcraft.png` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
@@ -158,3 +157,4 @@ in the entries above, those entries still apply to any upstream material that re
 | `assets/nightly-icons/wordcraft.png` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
 | `packaging/macos/dmg/background.svg` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
 | `packaging/macos/dmg/background.tiff` | Fortibyte fork | generated plain grey placeholder, not a mark | MIT OR Apache-2.0 |
+| `docs/screenshots/fortibyte-studio-it.png` | Fortibyte fork | screenshot of Fortibyte Studio in Italian, used in the README | MIT OR Apache-2.0 |

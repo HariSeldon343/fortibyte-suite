@@ -4,9 +4,9 @@ Lucebyte is the Fortibyte fork of LightCraft. Read this file first, then the ups
 
 ## Fork rules
 
-- Text the user sees says Lucebyte and Fortibyte, never LightCraft, ArtCraft or storytold, except where it credits the original app: the About dialog, `NOTICE` and `ATTRIBUTION.md`.
+- Text the user sees says Lucebyte and Fortibyte, never LightCraft, ArtCraft or storytold, except where it credits the original app: the About dialog, `NOTICE` and `assets/ATTRIBUTION.md`.
 - Internal crate, module and identifier names stay as upstream.
 - Brand files are in `assets/brand/`, with their terms in `assets/brand/LICENSE-brand.txt`, and app icons are in `assets/app-icon/`. The fork has no `docs/brand/` folder.
-- Automatic updates stay off. Do not add network calls to storytold's services.
-- Every file the fork adds or replaces has a row in the "Fortibyte fork" section of `ATTRIBUTION.md`.
+- Update checks use the `fortibyte-update` crate, in `fortibyte-update/` at the repository root and in `fotobyte-workspace/fortibyte-update/` for Fotobyte. Fetch the production catalog only from `https://raw.githubusercontent.com/HariSeldon343/fortibyte-suite/main/catalog/fortibyte-catalog.json` over HTTPS without redirects. Check at startup at most once every 24 hours per app, honor the app's startup setting and keep the notice texts in English. Skip both the startup check and the check on request when `Fortibyte/update-check.json` in the user configuration folder contains `{"enabled": false}` or `FORTIBYTE_NO_UPDATE_CHECK` is set. "Download" opens only pages under `https://github.com/HariSeldon343/fortibyte-suite/releases/` in the browser. The app does not download, install or run updates. For tests and development, `FORTIBYTE_CATALOG_URL` accepts only an `http://127.0.0.1:<port>/...` address or a local file. Do not add network calls to storytold's services.
+- Every file the fork adds or replaces has a row in the "Fortibyte fork" section of `assets/ATTRIBUTION.md`.
 - Build with `cargo build --release -p lightcraft` and test with `cargo test --workspace`.

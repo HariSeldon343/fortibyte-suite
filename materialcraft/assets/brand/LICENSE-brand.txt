@@ -16,7 +16,8 @@ these terms wherever they appear.
   launcher
 
 Fortibyte Studio, Fotobyte, Pdfbyte, Testobyte, Cellabyte, Slidebyte, Suonobyte, Disegnobyte,
-Animabyte, Texturebyte, Materiabyte and Radiobyte are Fortibyte Marks when used as product names. The marks are reserved and fall outside the MIT OR
+Animabyte, Texturebyte, Materiabyte, Radiobyte, Paginabyte, Lucebyte, Prototipobyte, Effettobyte,
+Videobyte, Vettorbyte and Taglibyte are Fortibyte Marks when used as product names. The marks are reserved and fall outside the MIT OR
 Apache-2.0 license for the code.
 
 Allowed use

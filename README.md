@@ -1,10 +1,10 @@
 # Fortibyte suite
 
-The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and eleven desktop apps for 64-bit Windows, Linux x86_64 and macOS on Apple silicon. Each one is a rebranded fork of an open-source app by [storytold](https://github.com/storytold), the ArtCraft Team, released under the MIT license or the Apache License 2.0. Fortibyte is not affiliated with storytold or the ArtCraft Team.
+The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and eighteen desktop apps for 64-bit Windows, Linux x86_64 and macOS on Apple silicon. Each one is a rebranded fork of an open-source app by [storytold](https://github.com/storytold), the ArtCraft Team, released under the MIT license or the Apache License 2.0. Fortibyte is not affiliated with storytold or the ArtCraft Team.
 
 | App | What it does | Version | Based on | Folder |
 |---|---|---|---|---|
-| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.21.0 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
+| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.21.1 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
 | Fotobyte | layered photo editor | 0.23.2 | [PhotoCraft](https://github.com/storytold/photocraft) | [fotobyte-workspace/fotobyte](fotobyte-workspace/fotobyte) |
 | Pdfbyte | PDF reader and editor | 0.22.2 | [PdfCraft](https://github.com/storytold/pdfcraft) | [pdfcraft](pdfcraft) |
 | Testobyte | word processor | 0.7.1 | [WordCraft](https://github.com/storytold/wordcraft) | [wordcraft](wordcraft) |
@@ -16,14 +16,21 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 | Texturebyte | 3D texture painting | 0.6.1 | [TextureCraft](https://github.com/storytold/texturecraft) | [texturecraft](texturecraft) |
 | Materiabyte | node-based 3D materials | 0.4.1 | [MaterialCraft](https://github.com/storytold/materialcraft) | [materialcraft](materialcraft) |
 | Radiobyte | software inspection and rebuilding | 0.6.1 | [Craft Anything](https://github.com/storytold/craft-anything) | [craft-anything](craft-anything) |
+| Paginabyte | page layout and publishing | 0.22.0 | [DesignCraft](https://github.com/storytold/designcraft) | [designcraft](designcraft) |
+| Lucebyte | photo cataloging and non-destructive development | 0.22.0 | [LightCraft](https://github.com/storytold/lightcraft) | [lightcraft](lightcraft) |
+| Prototipobyte | interface design and prototyping | 0.20.0 | [FigCraft](https://github.com/storytold/figcraft) | [figcraft](figcraft) |
+| Effettobyte | motion graphics and visual effects | 0.26.0 | [EffectCraft](https://github.com/storytold/effectcraft) | [effectcraft](effectcraft) |
+| Videobyte | video editing | 0.21.0 | [FilmCraft](https://github.com/storytold/filmcraft) | [filmcraft](filmcraft) |
+| Vettorbyte | vector graphics | 0.25.2 | [VectorCraft](https://github.com/storytold/vectorcraft) | [vectorcraft](vectorcraft) |
+| Taglibyte | drawing preparation for laser cutting | 0.1.0 | [StencilCraft](https://github.com/storytold/stencilcraft) | [stencilcraft](stencilcraft) |
 
 ## Download
 
-For each platform, the [releases page](https://github.com/HariSeldon343/fortibyte-suite/releases/latest) has one archive for the whole suite, one for Fortibyte Studio alone and one for each of the eleven apps.
+For each platform, the [releases page](https://github.com/HariSeldon343/fortibyte-suite/releases/latest) has one archive for the whole suite, one for Fortibyte Studio alone and one for each of the eighteen apps.
 
-- Windows 64-bit. Extract `fortibyte-suite-2026.12.07.2-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
-- Linux x86_64. Extract `fortibyte-suite-2026.12.07.2-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
-- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.07.2-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later.
+- Windows 64-bit. Extract `fortibyte-suite-2026.12.08-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
+- Linux x86_64. Extract `fortibyte-suite-2026.12.08-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.08-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later.
 
 The app subfolders are beside the launcher. Use Fortibyte Studio to install missing apps. To add a separately downloaded app, extract its folder beside the launcher.
 
@@ -39,11 +46,11 @@ Italian page: [www.fortibyte.it/suite](https://www.fortibyte.it/suite).
 
 From `v2026.12.07`, the apps and Fortibyte Studio show a notice for their own new versions. Users of `v2026.12.06` or an earlier release must download `v2026.12.07` or a later release manually once. Each app checks at startup at most once every 24 hours, and its update command checks immediately. In an app, "Download" opens the release page. The apps do not download, install or run updates. Use the update button in Fortibyte Studio to install app updates. For a separately downloaded app, download the new app archive from the release page. To update Fortibyte Studio, close it, download its standalone archive and extract it into the suite folder to replace the old copy.
 
-Turn off "Check for updates" in Fortibyte Studio settings to disable checks across the suite. To turn off the checks of all apps without Fortibyte Studio, set `FORTIBYTE_NO_UPDATE_CHECK` or write `{"enabled": false}` to `Fortibyte/update-check.json` under `%APPDATA%` on Windows, `~/.config` on Linux or `~/Library/Application Support` on macOS. To disable startup checks for one app, use preferences in Pdfbyte or Fotobyte. In the other nine apps, clear the checkbox beside the update command. Every check goes to `raw.githubusercontent.com`. GitHub sees only the computer's IP address and the requesting program's name and version. The catalog is unsigned. Fortibyte Studio checks archive size and SHA-256 before installation and rejects downgrades.
+Turn off "Check for updates" in Fortibyte Studio settings to disable checks across the suite. To turn off the checks of all apps without Fortibyte Studio, set `FORTIBYTE_NO_UPDATE_CHECK` or write `{"enabled": false}` to `Fortibyte/update-check.json` under `%APPDATA%` on Windows, `~/.config` on Linux or `~/Library/Application Support` on macOS. To disable startup checks for one app, use preferences in Pdfbyte or Fotobyte. In the other sixteen apps, clear the checkbox beside the update command. Every check goes to `raw.githubusercontent.com`. GitHub sees only the computer's IP address and the requesting program's name and version. The catalog is unsigned. Fortibyte Studio checks archive size and SHA-256 before installation and rejects downgrades.
 
 ## Source layout
 
-- One folder per app, named after the original app: `craft-launcher`, `pdfcraft`, `wordcraft`, `gridcraft`, `deckcraft`, `soundcraft`, `cadcraft`, `anicraft`, `texturecraft`, `materialcraft`, `craft-anything`. Each has its own README with what the fork changes and how to build it.
+- One folder per app, named after the original app: `craft-launcher`, `pdfcraft`, `wordcraft`, `gridcraft`, `deckcraft`, `soundcraft`, `cadcraft`, `anicraft`, `texturecraft`, `materialcraft`, `craft-anything`, `designcraft`, `lightcraft`, `figcraft`, `effectcraft`, `filmcraft`, `vectorcraft`, `stencilcraft`. Each has its own README with what the fork changes and how to build it.
 - `craft-libs@<revision>/` and `craft-ai-integrations@<revision>/`: rebranded copies of storytold's shared libraries at the revisions the apps use, referenced by relative paths.
 - `fotobyte-workspace/`: Fotobyte with its own copies of the shared libraries.
 - `fortibyte-update/`: the crate the apps use to read the Fortibyte catalog. Fotobyte uses the copy in `fotobyte-workspace/fortibyte-update/`.
@@ -54,9 +61,9 @@ Fortibyte builds and tests the suite on Windows with Rust 1.100.0. GitHub Action
 
 ## Licenses and trademarks
 
-The code keeps the license of the original apps: MIT or Apache-2.0, at your option. Each folder has its `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE` and `ATTRIBUTION.md`. The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: the terms are in `assets/brand/LICENSE-brand.txt` of each app. A fork of this suite must remove them.
+The code keeps the license of the original apps: MIT or Apache-2.0, at your option. Each app folder has its `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`, and the app's README links to the list of third-party files. The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: the terms are in `assets/brand/LICENSE-brand.txt` of each app. A fork of this suite must remove them.
 
-The apps are early versions of early-stage originals and may contain the same defects. The suite is offered free of charge as a showcase, without guaranteed support.
+The Fortibyte apps may contain the same defects as the original apps. In the READMEs of some original apps, storytold states that development is still at an early stage. The suite is offered free of charge as a showcase, without guaranteed support.
 
 ## Issues
 
