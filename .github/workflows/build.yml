@@ -105,8 +105,9 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: More swap
         # On December 6, 2026 the Linux runner lost communication with GitHub during Fotobyte's tests.
-        # Effettobyte's interface tests also grow to many GB of memory in one process.
-        if: runner.os == 'Linux' && contains(fromJSON('["photocraft", "effectcraft"]'), matrix.app)
+        # Effettobyte's interface tests also grow to many GB of memory in one process. On December 8, 2026
+        # the Linux runner lost communication with GitHub during Vettorbyte's tests, in the fork and in the original.
+        if: runner.os == 'Linux' && contains(fromJSON('["photocraft", "effectcraft", "vectorcraft"]'), matrix.app)
         run: |
           sudo fallocate -l 12G /swap-tests && sudo chmod 600 /swap-tests
           sudo mkswap /swap-tests && sudo swapon /swap-tests && free -h
@@ -160,8 +161,12 @@ jobs:
           set +e
           jobs=$( [ "$RUNNER_OS" = macOS ] && echo 3 || echo 4 )
           if [ "${{ matrix.app }}" = photocraft ]; then jobs=2; fi
+          threads=$jobs
+          # On December 8, 2026 Vettorbyte's interface tests ran out of memory on Windows with 4 threads,
+          # in the fork and in the original.
+          if [ "${{ matrix.app }}" = vectorcraft ] && [ "$RUNNER_OS" != macOS ]; then threads=2; fi
           if [ "$RUNNER_OS" = Linux ]; then run="xvfb-run -a -s '-screen 0 1920x1080x24'"; else run=""; fi
-          eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$jobs > "$GITHUB_WORKSPACE/test.log" 2>&1
+          eval $run cargo test --workspace --no-fail-fast -j $jobs -- --test-threads=$threads > "$GITHUB_WORKSPACE/test.log" 2>&1
           echo "exit $?" >> "$GITHUB_WORKSPACE/test.log"
           grep -E "^test result|^exit" "$GITHUB_WORKSPACE/test.log" | tail -5
           df -h . | tail -1

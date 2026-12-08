@@ -63,7 +63,7 @@ pub(crate) fn sync(app: &mut VectorcraftApp, ctx: &egui::Context) {
 /// the one the menus show for it ([`crate::menus::item_shortcut`]), else its command's chord in the keymap, the user's
 /// set included, as the in-window bar's rows show it. It is also the item's key equivalent. The model's own shortcuts
 /// (Window rows, Settings' first page) are read again here: the model built before the window's first keymap has none.
-fn stated(app: &VectorcraftApp) -> MenuBar {
+pub(crate) fn stated(app: &VectorcraftApp) -> MenuBar {
     fn walk(app: &VectorcraftApp, lang: crate::i18n::Lang, chord: &dyn Fn(&CommandRef) -> Option<Chord>, nodes: &mut [Node]) {
         for node in nodes {
             match node {

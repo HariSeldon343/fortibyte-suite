@@ -362,14 +362,40 @@ mod tests {
                 .collect()
         }
 
-        /// Opens Help in the window's menu bar and clicks its item `name`.
+        /// Opens Help in the window's menu bar and clicks its item `name`. On macOS the menus are in
+        /// the system's menu bar, which the fixture has no part of: the item of the Mac bar runs as a
+        /// click in the native menu runs it ([`crate::menus::native::run`]).
         fn help(&mut self, name: &str) {
+            if cfg!(target_os = "macos") {
+                self.frame();
+                let command = {
+                    let app = self.app();
+                    let bar = craft::menu::mac_layout(&crate::menus::native::stated(&app), &crate::menus::native::options()).bar;
+                    let help = bar.menus.iter().find(|m| m.title == "Help").expect("a Help menu in the Mac menu bar");
+                    let item = help.children.iter().find_map(|n| match n {
+                        craft::menu::Node::Item(it) if it.label == name => Some(it),
+                        _ => None,
+                    });
+                    let item = item.unwrap_or_else(|| panic!("the Mac Help menu has no {name:?}"));
+                    assert!(item.enabled, "{name:?} is off in the Mac Help menu");
+                    item.command.clone()
+                };
+                let ctx = self.fixture.ctx().clone();
+                let time = ctx.input(|i| i.time);
+                let fired = craft::ui::runtime::commands::Fired::new(
+                    command,
+                    craft::ui::runtime::commands::FireSource::Menu,
+                    craft::ui::runtime::commands::FirePhase::Press,
+                    time,
+                );
+                crate::shortcuts::run_fired(&mut self.app(), &ctx, &fired);
+                self.frames(2);
+                return;
+            }
             self.click("Help");
             let entries = self.menu_entries();
             let item = entries.iter().find(|(_, n)| n == name).map(|(t, _)| *t);
-            let item = item.unwrap_or_else(|| {
-                panic!("Help has no {name:?}: {:?}", entries.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>())
-            });
+            let item = item.unwrap_or_else(|| panic!("Help has no {name:?}: {:?}", entries.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>()));
             self.fixture.click(&item);
             self.frames(2);
         }
