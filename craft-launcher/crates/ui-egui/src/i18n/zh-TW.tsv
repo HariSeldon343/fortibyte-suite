@@ -104,6 +104,13 @@
 	Uninstall	解除安裝
 	Cancel	取消
 	Save	儲存
+	Make {name} your default app?	將 {name} 設為預設應用程式？
+	A double click on these files will open {name}: {types}	按兩下以下檔案將以 {name} 開啟：{types}
+	Windows will open its Settings, where you confirm it.	Windows 會開啟「設定」，請在其中確認。
+	Make default	設為預設
+	Just open it	僅開啟
+	Make default app…	設為預設應用程式…
+@msg	{name} is now your default app	{name} 現在是預設應用程式
 	Launch options…	啟動選項…
 	{name} launch options	{name} 啟動選項
 	Flags added each time the app is opened	每次開啟應用程式時附加的參數

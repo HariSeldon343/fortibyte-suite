@@ -78,6 +78,13 @@
 	Reinstall	Újratelepítés
 	Add desktop shortcut	Asztali parancsikon hozzáadása
 	Uninstall…	Eltávolítás…
+	Make {name} your default app?	Legyen a(z) {name} az alapértelmezett alkalmazás?
+	A double click on these files will open {name}: {types}	Dupla kattintásra ezeket a fájlokat a(z) {name} nyitja meg: {types}
+	Windows will open its Settings, where you confirm it.	A Windows megnyitja a Gépházat, ahol megerősítheted.
+	Make default	Legyen alapértelmezett
+	Just open it	Csak megnyitás
+	Make default app…	Beállítás alapértelmezett alkalmazásként…
+@msg	{name} is now your default app	Mostantól a(z) {name} az alapértelmezett alkalmazás
 	Launch options…	Indítási beállítások…
 	{name} launch options	{name} indítási beállításai
 	Flags added each time the app is opened	Kapcsolók, amelyeket az alkalmazás minden megnyitásakor átad

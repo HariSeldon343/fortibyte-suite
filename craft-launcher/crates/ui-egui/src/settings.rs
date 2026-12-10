@@ -142,6 +142,8 @@ pub struct Settings {
     pub tray_hint_shown: bool,
     /// How many times each app was opened from the launcher (catalog id → count), for "Frequently used".
     pub launches: BTreeMap<String, u32>,
+    /// Catalog ids of the apps whose "make it your default app?" was answered: asked once each.
+    pub default_asked: std::collections::BTreeSet<String>,
     /// Catalog ids pinned to the top of the grid/table, in the order the user chose.
     pub pinned: Vec<String>,
     /// Extra command-line flags each app is opened with (catalog id → the text as typed, split
@@ -335,6 +337,7 @@ impl Default for Settings {
             hidden: std::collections::BTreeSet::new(),
             tray_hint_shown: false,
             launches: BTreeMap::new(),
+            default_asked: std::collections::BTreeSet::new(),
             pinned: Vec::new(),
             launch_flags: BTreeMap::new(),
             fonts: FontSettings::default(),

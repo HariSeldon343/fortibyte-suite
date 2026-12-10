@@ -60,6 +60,13 @@
 	Reinstall	重新安装
 	Add desktop shortcut	添加桌面快捷方式
 	Uninstall…	卸载…
+	Make {name} your default app?	将 {name} 设为默认应用？
+	A double click on these files will open {name}: {types}	双击以下文件将用 {name} 打开：{types}
+	Windows will open its Settings, where you confirm it.	Windows 将打开“设置”，请在其中确认。
+	Make default	设为默认
+	Just open it	仅打开
+	Make default app…	设为默认应用…
+@msg	{name} is now your default app	{name} 现在是默认应用
 	Launch options…	启动选项…
 	{name} launch options	{name} 启动选项
 	Flags added each time the app is opened	每次打开应用时附加的参数

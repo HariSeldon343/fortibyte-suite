@@ -124,6 +124,13 @@
 	Uninstall	დეინსტალაცია
 	Cancel	გაუქმება
 	Save	შენახვა
+	Make {name} your default app?	გახდეს {name} ნაგულისხმევი აპი?
+	A double click on these files will open {name}: {types}	ორმაგი დაწკაპუნებით ეს ფაილები გაიხსნება აპში {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows გახსნის პარამეტრებს, სადაც არჩევანს დაადასტურებთ.
+	Make default	ნაგულისხმევად დაყენება
+	Just open it	მხოლოდ გახსნა
+	Make default app…	ნაგულისხმევ აპად დაყენება…
+@msg	{name} is now your default app	{name} ახლა ნაგულისხმევი აპია
 	Launch options…	გაშვების პარამეტრები…
 	{name} launch options	{name}-ის გაშვების პარამეტრები
 	Flags added each time the app is opened	ფლაგები, რომლებიც აპლიკაციის ყოველ გახსნისას ემატება

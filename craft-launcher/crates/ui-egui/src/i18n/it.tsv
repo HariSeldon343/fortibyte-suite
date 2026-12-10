@@ -73,6 +73,13 @@
 	Reinstall	Reinstalla
 	Add desktop shortcut	Aggiungi collegamento sul desktop
 	Uninstall…	Disinstalla…
+	Make {name} your default app?	Rendere {name} l'app predefinita?
+	A double click on these files will open {name}: {types}	Con il doppio clic questi file si apriranno con {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows aprirà le Impostazioni, dove confermi la scelta.
+	Make default	Rendi predefinita
+	Just open it	Apri soltanto
+	Make default app…	Rendi app predefinita…
+@msg	{name} is now your default app	{name} ora è l'app predefinita
 	Launch options…	Opzioni di avvio…
 	{name} launch options	Opzioni di avvio di {name}
 	Flags added each time the app is opened	Parametri aggiunti a ogni apertura dell'app

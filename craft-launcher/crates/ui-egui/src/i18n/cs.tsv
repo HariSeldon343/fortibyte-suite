@@ -65,6 +65,13 @@
 	Reinstall	Znovu nainstalovat
 	Add desktop shortcut	Přidat zástupce na plochu
 	Uninstall…	Odinstalovat…
+	Make {name} your default app?	Nastavit {name} jako výchozí aplikaci?
+	A double click on these files will open {name}: {types}	Dvojité kliknutí na tyto soubory otevře {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows otevře Nastavení, kde volbu potvrdíte.
+	Make default	Nastavit jako výchozí
+	Just open it	Jen otevřít
+	Make default app…	Nastavit jako výchozí aplikaci…
+@msg	{name} is now your default app	{name} je nyní výchozí aplikace
 	Launch options…	Možnosti spuštění…
 	{name} launch options	Možnosti spuštění aplikace {name}
 	Flags added each time the app is opened	Přepínače přidané při každém otevření aplikace

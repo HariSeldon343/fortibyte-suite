@@ -77,6 +77,13 @@
 	Reinstall	Перевстановити
 	Add desktop shortcut	Додати ярлик на робочий стіл
 	Uninstall…	Видалити…
+	Make {name} your default app?	Зробити {name} програмою за замовчуванням?
+	A double click on these files will open {name}: {types}	Подвійне клацання відкриватиме ці файли в {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows відкриє «Параметри», де ви підтвердите вибір.
+	Make default	Зробити основною
+	Just open it	Просто відкрити
+	Make default app…	Зробити програмою за замовчуванням…
+@msg	{name} is now your default app	{name} тепер програма за замовчуванням
 	Launch options…	Параметри запуску…
 	{name} launch options	Параметри запуску {name}
 	Flags added each time the app is opened	Прапорці, які додаються щоразу під час відкриття застосунку

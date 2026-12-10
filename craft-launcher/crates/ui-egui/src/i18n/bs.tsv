@@ -406,6 +406,13 @@ materialcraft	Preview materials in 2D and on 3D models.	Pregledajte materijale u
 	Download size: {size}	Veličina preuzimanja: {size}
 	Downloads running together share your connection, so each one is slower.	Istovremena preuzimanja dijele vašu vezu, pa je svako od njih sporije.
 	Flags added each time the app is opened	Opcije koje se dodaju pri svakom otvaranju aplikacije
+	Make {name} your default app?	Postaviti {name} kao zadanu aplikaciju?
+	A double click on these files will open {name}: {types}	Dvostruki klik na ove datoteke otvorit će {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows će otvoriti Postavke, gdje ćete potvrditi izbor.
+	Make default	Postavi kao zadanu
+	Just open it	Samo otvori
+	Make default app…	Postavi kao zadanu aplikaciju…
+@msg	{name} is now your default app	{name} je sada zadana aplikacija
 	Launch options…	Opcije pokretanja…
 	Let AI agents use Craft apps	Dozvoli AI agentima da koriste Craft aplikacije
 	No limit	Bez ograničenja

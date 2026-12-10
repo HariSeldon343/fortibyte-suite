@@ -75,6 +75,19 @@ jobs:
           name: build-${{ runner.os }}-${{ matrix.app }}
           path: app.tar
           retention-days: 14
+      - name: macOS installer, built, installed and opened
+        if: runner.os == 'macOS' && matrix.app == 'craft-launcher'
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "dist/Fortibyte Studio.app/Contents/Info.plist")
+          mkdir pkg
+          bash craft-launcher/packaging/macos/suite-pkg.sh dist "$version" pkg
+          bash craft-launcher/packaging/macos/suite-pkg-test.sh pkg/*.pkg "$version"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS' && matrix.app == 'craft-launcher'
+        with:
+          name: installer-macOS
+          path: pkg/*.pkg
+          retention-days: 14
 
   test:
     name: test ${{ matrix.variant }} ${{ matrix.app }} (${{ matrix.os }})

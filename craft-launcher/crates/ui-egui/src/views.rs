@@ -1489,6 +1489,10 @@ impl LauncherUi {
             self.act_command(Command::Reveal { app: id.to_string() });
             ui.close();
         }
+        if self.can_be_default(id) && ui.button(tl!("Make default app…")).clicked() {
+            self.dialog = Some(Dialog::MakeDefault(id.to_string()));
+            ui.close();
+        }
         if self.caps.desktop_shortcuts && ui.button(tl!("Add desktop shortcut")).clicked() {
             self.act_command(Command::CreateDesktopShortcut { app: id.to_string() });
             ui.close();

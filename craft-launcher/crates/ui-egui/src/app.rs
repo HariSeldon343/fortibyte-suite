@@ -124,6 +124,8 @@ pub(crate) enum UiAction {
 pub(crate) enum Dialog {
     Notes(String),
     ConfirmUninstall(String),
+    /// "Make it your default app?", before the app opens from Fortibyte Studio the first time.
+    MakeDefault(String),
     UnlockVersion {
         app: String,
         tag: String,
@@ -160,6 +162,7 @@ impl Dialog {
         match self {
             Dialog::Notes(id) => ("notes", id),
             Dialog::ConfirmUninstall(id) => ("uninstall", id),
+            Dialog::MakeDefault(id) => ("make-default", id),
             Dialog::UnlockVersion { app, .. } => ("unlock-version", app),
             Dialog::Install { app, .. } => ("install", app),
             Dialog::Replace { app, .. } => ("replace", app),
@@ -1259,9 +1262,19 @@ impl LauncherUi {
         list.into_iter().map(|(_, e)| e.app.id).collect()
     }
 
-    /// Opens an app with its launch flags, and counts it for "Frequently used".
+    /// Opens an app with its launch flags, and counts it for "Frequently used". The first time, an
+    /// app that opens files asks whether it should be the default for them, then opens.
     pub(crate) fn launch_app(&mut self, id: &str) {
+        if !self.settings.default_asked.contains(id) && self.can_be_default(id) {
+            self.dialog = Some(Dialog::MakeDefault(id.to_string()));
+            return;
+        }
         self.act(UiAction::Launch(id.to_string()));
+    }
+
+    /// Whether the app can become the system's default for some file types.
+    pub(crate) fn can_be_default(&self, id: &str) -> bool {
+        self.backend.can_make_default() && !artcraft_launcher_core::file_types::of(id).is_empty() && self.is_installed(id)
     }
 
     /// Whether the app on screen under `id` is installed on this computer.

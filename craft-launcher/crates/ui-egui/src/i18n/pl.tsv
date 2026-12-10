@@ -79,6 +79,13 @@
 	Reinstall	Przeinstaluj
 	Add desktop shortcut	Dodaj skrót na pulpicie
 	Uninstall…	Odinstaluj…
+	Make {name} your default app?	Ustawić {name} jako aplikację domyślną?
+	A double click on these files will open {name}: {types}	Dwukrotne kliknięcie tych plików otworzy {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows otworzy Ustawienia, w których potwierdzisz wybór.
+	Make default	Ustaw jako domyślną
+	Just open it	Tylko otwórz
+	Make default app…	Ustaw jako aplikację domyślną…
+@msg	{name} is now your default app	{name} jest teraz aplikacją domyślną
 	Launch options…	Opcje uruchamiania…
 	{name} launch options	Opcje uruchamiania aplikacji {name}
 	Flags added each time the app is opened	Flagi dodawane przy każdym otwarciu aplikacji

@@ -46,6 +46,9 @@ impl Backend for SuiteBackend {
     fn suite_folder(&self) -> Option<String> {
         Some(SUITE_FOLDER.into())
     }
+    fn can_make_default(&self) -> bool {
+        true
+    }
 }
 
 struct NoHost;
@@ -316,4 +319,90 @@ fn an_app_coming_soon_offers_install_once_the_catalog_lists_it() {
     }
     h.run_steps(3);
     assert!(sent.borrow().iter().any(|c| matches!(c, Command::Install { app } if app == "anicraft")), "{:?}", sent.borrow());
+}
+
+const CELLABYTE: &str = "Open 0.7.0 without updating. 0.7.1 stays available.";
+const TESTOBYTE: &str = "Open";
+
+fn launches(sent: &RefCell<Vec<Command>>) -> Vec<String> {
+    sent.borrow().iter().filter_map(|c| matches!(c, Command::Launch { .. }).then(|| format!("{c:?}"))).collect()
+}
+
+fn defaults(sent: &RefCell<Vec<Command>>) -> Vec<String> {
+    sent.borrow()
+        .iter()
+        .filter_map(|c| match c {
+            Command::MakeDefault { app } => Some(app.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Clicks the Open of a card, by its accessible name.
+fn open_app(h: &mut Harness<'_, Option<LauncherUi>>, label: &str) {
+    h.get_by_label(label).click();
+    h.run_steps(4);
+}
+
+/// The name of the app the question on screen is about.
+fn asked(h: &Harness<'_, Option<LauncherUi>>) -> Option<&'static str> {
+    ["Cellabyte", "Testobyte"].into_iter().find(|n| h.query_by_role_and_label(Role::Label, &format!("Make {n} your default app?")).is_some())
+}
+
+fn id_of(name: &str) -> &'static str {
+    if name == "Cellabyte" { "gridcraft" } else { "wordcraft" }
+}
+
+#[test]
+fn the_first_time_an_app_opens_it_asks_to_be_the_default() {
+    let (mut h, sent, _) = harness(catalog_events());
+    h.run_steps(8);
+    open_app(&mut h, CELLABYTE);
+    let first = asked(&h).expect("the question isn't on screen");
+    snapshot(&mut h, "fortibyte-make-default");
+    assert!(launches(&sent).is_empty(), "opened before the answer");
+    // Closed without an answer: nothing opens, and it asks again.
+    h.key_press(egui::Key::Escape);
+    h.run_steps(4);
+    assert_eq!(asked(&h), None);
+    assert!(launches(&sent).is_empty() && defaults(&sent).is_empty(), "{:?}", sent.borrow());
+    open_app(&mut h, CELLABYTE);
+    assert_eq!(asked(&h), Some(first));
+    h.get_by_label("Make default").click();
+    h.run_steps(4);
+    assert_eq!(asked(&h), None);
+    assert_eq!(defaults(&sent), [id_of(first)]);
+    assert_eq!(launches(&sent).len(), 1, "{:?}", sent.borrow());
+    // Answered: from now on it just opens.
+    open_app(&mut h, CELLABYTE);
+    assert_eq!(asked(&h), None, "asked twice");
+    assert_eq!((launches(&sent).len(), defaults(&sent).len()), (2, 1));
+    // The other app has its own question, and "Just open it" changes nothing in the system.
+    open_app(&mut h, TESTOBYTE);
+    let second = asked(&h).expect("the other app doesn't ask");
+    assert_ne!(first, second);
+    h.get_by_label("Just open it").click();
+    h.run_steps(4);
+    assert_eq!((launches(&sent).len(), defaults(&sent).len()), (3, 1));
+    open_app(&mut h, TESTOBYTE);
+    assert_eq!(asked(&h), None, "asked again after Just open it");
+    // The menu asks whenever it is chosen.
+    h.get_by_role_and_label(Role::Button, &format!("More actions for {second}")).click();
+    h.run_steps(3);
+    h.get_by_label("Make default app…").click();
+    h.run_steps(4);
+    assert_eq!(asked(&h), Some(second));
+}
+
+#[test]
+fn an_app_without_file_types_never_asks() {
+    let mut events = catalog_events();
+    events.push(Event::Detected { app: "wordcraft".into(), installed: None });
+    events.push(Event::Detected { app: "gridcraft".into(), installed: None });
+    events.push(Event::Detected { app: "effectcraft".into(), installed: Some(in_suite("effectcraft", "0.3.0")) });
+    let (mut h, sent, _) = harness(events);
+    h.run_steps(8);
+    open_app(&mut h, "Open 0.3.0");
+    assert!(h.query_by_label("Make default").is_none());
+    assert_eq!(launches(&sent).len(), 1, "{:?}", sent.borrow());
 }

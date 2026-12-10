@@ -78,6 +78,13 @@
 	Reinstall	Neu installieren
 	Add desktop shortcut	Desktop-Verknüpfung hinzufügen
 	Uninstall…	Deinstallieren…
+	Make {name} your default app?	{name} als Standard-App festlegen?
+	A double click on these files will open {name}: {types}	Ein Doppelklick auf diese Dateien öffnet dann {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows öffnet die Einstellungen, in denen du das bestätigst.
+	Make default	Als Standard festlegen
+	Just open it	Nur öffnen
+	Make default app…	Als Standard-App festlegen…
+@msg	{name} is now your default app	{name} ist jetzt deine Standard-App
 	Launch options…	Startoptionen…
 	{name} launch options	Startoptionen für {name}
 	Flags added each time the app is opened	Flags, die bei jedem Öffnen der App angehängt werden

@@ -66,6 +66,13 @@
 	Reinstall	Reinstalar
 	Add desktop shortcut	Adicionar atalho na área de trabalho
 	Uninstall…	Desinstalar…
+	Make {name} your default app?	Tornar {name} seu aplicativo padrão?
+	A double click on these files will open {name}: {types}	Um clique duplo nestes arquivos abrirá {name}: {types}
+	Windows will open its Settings, where you confirm it.	O Windows abrirá as Configurações, onde você confirma a escolha.
+	Make default	Tornar padrão
+	Just open it	Só abrir
+	Make default app…	Tornar aplicativo padrão…
+@msg	{name} is now your default app	{name} agora é seu aplicativo padrão
 	Launch options…	Opções de inicialização…
 	{name} launch options	Opções de inicialização do {name}
 	Flags added each time the app is opened	Parâmetros adicionados sempre que o aplicativo é aberto

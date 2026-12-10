@@ -78,6 +78,13 @@
 	Reinstall	Reinstalar
 	Add desktop shortcut	Añadir acceso directo al escritorio
 	Uninstall…	Desinstalar…
+	Make {name} your default app?	¿Convertir {name} en tu aplicación predeterminada?
+	A double click on these files will open {name}: {types}	Al hacer doble clic en estos archivos se abrirá {name}: {types}
+	Windows will open its Settings, where you confirm it.	Windows abrirá su Configuración, donde podrás confirmarlo.
+	Make default	Predeterminar
+	Just open it	Solo abrir
+	Make default app…	Convertir en aplicación predeterminada…
+@msg	{name} is now your default app	{name} es ahora tu aplicación predeterminada
 	Launch options…	Opciones de inicio…
 	{name} launch options	Opciones de inicio de {name}
 	Flags added each time the app is opened	Parámetros que se añaden cada vez que se abre la aplicación

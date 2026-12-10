@@ -420,6 +420,17 @@ pub fn open(target: &std::ffi::OsStr) -> Result<(), String> {
     spawn_detached(opener(target)?)
 }
 
+/// Windows: opens a page of Settings (`ms-settings:…`). Explorer takes the `=` of a bare address for
+/// the end of it and opens the Documents folder instead, so the address goes in quotes, which
+/// [`Command::arg`] adds only around spaces.
+#[cfg(windows)]
+pub fn open_settings_page(address: &str) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    let mut cmd = command(windows_system_program("explorer.exe")?);
+    cmd.raw_arg(format!("\"{address}\""));
+    spawn_detached(cmd)
+}
+
 /// macOS: opens an `.app` bundle with `open`, handing `args` to the app (`open … --args`).
 pub fn open_app(bundle: &Path, args: &[String]) -> Result<(), String> {
     let mut cmd = opener(bundle.as_os_str())?;

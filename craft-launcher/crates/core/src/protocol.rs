@@ -65,6 +65,11 @@ pub enum Command {
     Reveal {
         app: String,
     },
+    /// Make an installed app the system's default for its file types, or open the settings where
+    /// the person does it ([`Backend::can_make_default`]).
+    MakeDefault {
+        app: String,
+    },
     /// Create a desktop shortcut for an installed app (Windows).
     CreateDesktopShortcut {
         app: String,
@@ -463,6 +468,10 @@ pub trait Backend {
     /// (test doubles) can install whatever they are asked to.
     fn nightly_available(&self) -> bool {
         true
+    }
+    /// Whether [`Command::MakeDefault`] works on this system.
+    fn can_make_default(&self) -> bool {
+        false
     }
     fn send(&mut self, command: Command);
     /// Events since the last call, oldest first.

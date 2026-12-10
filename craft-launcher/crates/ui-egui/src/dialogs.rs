@@ -40,6 +40,7 @@ impl LauncherUi {
         let response = match &mut dialog {
             Dialog::Notes(id) => modal.show(ctx, |ui| close = self.notes_dialog(ui, id)),
             Dialog::ConfirmUninstall(id) => modal.show(ctx, |ui| close = self.uninstall_dialog(ui, id)),
+            Dialog::MakeDefault(id) => modal.show(ctx, |ui| close = self.make_default_dialog(ui, id)),
             Dialog::UnlockVersion { app, tag } => modal.show(ctx, |ui| close = self.unlock_version_dialog(ui, app, tag)),
             Dialog::Install { app, folder } => modal.show(ctx, |ui| close = self.install_dialog(ui, app, folder, host)),
             Dialog::Replace { app, path } => modal.show(ctx, |ui| close = self.replace_dialog(ui, app, path)),
@@ -164,6 +165,45 @@ impl LauncherUi {
         close
     }
 
+    /// Asks whether the app should be the default for its file types. Either button remembers the
+    /// answer and opens the app; closing the dialog does neither.
+    fn make_default_dialog(&mut self, ui: &mut egui::Ui, id: &str) -> bool {
+        let Some(entry) = self.entry(id).cloned() else { return true };
+        let t = Tokens::get(ui.ctx());
+        ui.set_width(460.0f32.min(ui.ctx().content_rect().width() - 80.0));
+        let name = entry.app.name;
+        Self::title(ui, crate::icons::app(id), &fmt(tl!("Make {name} your default app?"), &[("name", name)]), "");
+        let all = artcraft_launcher_core::file_types::of(id);
+        let mut types = all.iter().take(4).map(|(ext, _)| format!(".{ext}")).collect::<Vec<_>>().join(", ");
+        if all.len() > 4 {
+            types.push('…');
+        }
+        ui.label(RichText::new(fmt(tl!("A double click on these files will open {name}: {types}"), &[("name", name), ("types", &types)])).color(t.muted));
+        if cfg!(windows) {
+            ui.add_space(8.0);
+            ui.label(RichText::new(tl!("Windows will open its Settings, where you confirm it.")).color(t.muted));
+        }
+        ui.add_space(20.0);
+        let mut answer = None;
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if widgets::button(ui, tl!("Make default"), Kind::Primary, 0.0).clicked() {
+                    answer = Some(true);
+                }
+                if widgets::button(ui, tl!("Just open it"), Kind::Secondary, 0.0).clicked() {
+                    answer = Some(false);
+                }
+            });
+        });
+        let Some(default) = answer else { return false };
+        self.settings.default_asked.insert(id.to_string());
+        self.act(crate::app::UiAction::Launch(id.to_string()));
+        if default {
+            self.act_command(Command::MakeDefault { app: id.to_string() });
+        }
+        true
+    }
+
     /// Offers a new launcher version and returns whether the dialog should close. With self-update
     /// it queues `UpdateLauncher` and closes; otherwise it opens the platform download (or the
     /// release page) and closes. "Later" closes without doing either.
@@ -227,6 +267,8 @@ impl LauncherUi {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if widgets::button(ui, tl!("Uninstall"), Kind::Danger, 110.0).clicked() {
                     self.act_command(Command::Uninstall { app: id.to_string() });
+                    // Installed again one day, it asks again.
+                    self.settings.default_asked.remove(id);
                     close = true;
                 }
                 if widgets::button(ui, tl!("Cancel"), Kind::Secondary, 90.0).clicked() {

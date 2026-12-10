@@ -3031,7 +3031,11 @@ impl NativeBackend {
                 (None, _, _) => Err("The suite folder couldn't be found.".to_string()),
                 (Some(suite), _, _) if uninstall => {
                     progress(JobPhase::Removing);
-                    crate::fortibyte_suite::uninstall(app, &suite, &running)
+                    let removed = crate::fortibyte_suite::uninstall(app, &suite, &running);
+                    if removed.is_ok() {
+                        crate::default_app::forget(app);
+                    }
+                    removed
                 }
                 _ if shared.fortibyte.is_off() => Err(artcraft_launcher_core::fortibyte::CHECKS_OFF.to_string()),
                 (Some(suite), Some(release), Some(platform)) => match shared.fortibyte.http() {
@@ -3141,7 +3145,7 @@ impl Backend for NativeBackend {
             // A running download pauses or stops; a paused one is thrown away.
             Command::Pause { .. } | Command::Cancel { .. } if stable => {}
             Command::Detect | Command::Launch { .. } | Command::Reveal { .. }
-            | Command::CreateDesktopShortcut { .. } | Command::McpState | Command::McpSetAgents { .. }
+            | Command::CreateDesktopShortcut { .. } | Command::MakeDefault { .. } | Command::McpState | Command::McpSetAgents { .. }
             | Command::McpSetClient { .. } | Command::McpRestartClient { .. } => {}
             _ => return,
         }
@@ -3150,6 +3154,7 @@ impl Backend for NativeBackend {
             match &command {
                 Command::UpdateLauncher
                 | Command::CreateDesktopShortcut { .. }
+                | Command::MakeDefault { .. }
                 | Command::McpState
                 | Command::McpSetAgents { .. }
                 | Command::McpSetClient { .. }
@@ -3260,6 +3265,19 @@ impl Backend for NativeBackend {
                     }
                 }
             }
+            Command::MakeDefault { app } => {
+                let (Some(def), Some(inst)) = (CraftApp::by_id(&app), self.installed(&app)) else {
+                    return;
+                };
+                let shared = self.shared.clone();
+                // Linux runs a program for it; don't freeze the UI thread.
+                std::thread::spawn(move || match crate::default_app::make(def, std::path::Path::new(&inst.location)) {
+                    // The settings are on screen: nothing to add.
+                    Ok(false) => {}
+                    Ok(true) => shared.emit(Event::Notice { app, result: Ok(format!("{} is now your default app", def.name)) }),
+                    Err(e) => shared.emit(Event::Notice { app, result: Err(e) }),
+                });
+            }
             Command::CreateDesktopShortcut { app } => {
                 let Some(def) = CraftApp::by_id(&app) else {
                     return;
@@ -3354,6 +3372,10 @@ impl Backend for NativeBackend {
 
     fn poll(&mut self) -> Vec<Event> {
         std::mem::take(&mut *self.shared.events.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn can_make_default(&self) -> bool {
+        self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable && crate::default_app::available()
     }
 
     fn launcher_kind(&self) -> Option<PackageKind> {

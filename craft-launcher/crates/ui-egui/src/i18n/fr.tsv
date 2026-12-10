@@ -76,6 +76,13 @@
 	Reinstall	Réinstaller
 	Add desktop shortcut	Ajouter un raccourci bureau
 	Uninstall…	Désinstaller…
+	Make {name} your default app?	Faire de {name} l’application par défaut ?
+	A double click on these files will open {name}: {types}	Un double-clic sur ces fichiers ouvrira {name} : {types}
+	Windows will open its Settings, where you confirm it.	Windows ouvrira ses Paramètres, où vous confirmerez ce choix.
+	Make default	Définir par défaut
+	Just open it	Ouvrir seulement
+	Make default app…	Définir comme application par défaut…
+@msg	{name} is now your default app	{name} est maintenant votre application par défaut
 	Launch options…	Options de lancement…
 	{name} launch options	Options de lancement de {name}
 	Flags added each time the app is opened	Options ajoutées à chaque ouverture de l'application
