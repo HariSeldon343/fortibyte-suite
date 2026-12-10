@@ -4,7 +4,7 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 
 | App | What it does | Version | Based on | Folder |
 |---|---|---|---|---|
-| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.23.0 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
+| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.23.1 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
 | Fotobyte | layered photo editor | 0.23.3 | [PhotoCraft](https://github.com/storytold/photocraft) | [fotobyte-workspace/fotobyte](fotobyte-workspace/fotobyte) |
 | Pdfbyte | PDF reader and editor | 0.22.3 | [PdfCraft](https://github.com/storytold/pdfcraft) | [pdfcraft](pdfcraft) |
 | Testobyte | word processor | 0.7.2 | [WordCraft](https://github.com/storytold/wordcraft) | [wordcraft](wordcraft) |
@@ -32,17 +32,17 @@ For each platform, the [releases page](https://github.com/HariSeldon343/fortibyt
 
 The installer contains Fortibyte Studio and installs it for the current user, without administrator rights. The apps are then chosen and downloaded in Fortibyte Studio. Fortibyte Studio and the apps then update from their own notices, as described in [Updates](#updates).
 
-- Windows 64-bit. Run `fortibyte-studio-0.23.0-windows-x64-setup.exe`. The installer lacks a digital signature: Windows may show a security warning and an antivirus may block it.
-- Linux x86_64. Run `sh fortibyte-studio-0.23.0-linux-x64-setup.run`, without `sudo`. Linux requires glibc 2.35 or later.
-- macOS on Apple silicon. Open `fortibyte-studio-0.23.0-macos-arm64-setup.pkg`. It installs to `~/Applications/Fortibyte Suite` and requires macOS 11 or later. macOS may block it the first time: see the security steps below.
+- Windows 64-bit. Run `fortibyte-studio-0.23.1-windows-x64-setup.exe`. The installer lacks a digital signature: Windows may show a security warning and an antivirus may block it.
+- Linux x86_64. Run `sh fortibyte-studio-0.23.1-linux-x64-setup.run`, without `sudo`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Open `fortibyte-studio-0.23.1-macos-arm64-setup.pkg`. It installs to `~/Applications/Fortibyte Suite` and requires macOS 11 or later. macOS may block it the first time: see the security steps below.
 
 The first time an app that handles files is opened from Fortibyte Studio, on Windows and Linux, Fortibyte Studio asks whether to make it the default app for those files. Radiobyte, Effettobyte and Taglibyte do not ask. On Windows, if you accept, Fortibyte Studio opens Settings, where you set the default.
 
 ### Archives
 
-- Windows 64-bit. Extract `fortibyte-suite-2026.12.10.2-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
-- Linux x86_64. Extract `fortibyte-suite-2026.12.10.2-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
-- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.10.2-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later. The installer is recommended on a Mac: macOS may run an app extracted from an archive from another location, where it cannot find or install the other apps.
+- Windows 64-bit. Extract `fortibyte-suite-2026.12.10.3-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
+- Linux x86_64. Extract `fortibyte-suite-2026.12.10.3-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.10.3-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later. The installer is recommended on a Mac: macOS may run an app extracted from an archive from another location, where it cannot find or install the other apps.
 
 The app subfolders are beside the launcher. Use Fortibyte Studio to install missing apps. To add a separately downloaded app, extract its folder beside the launcher.
 
