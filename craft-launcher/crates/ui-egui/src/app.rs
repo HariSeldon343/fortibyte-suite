@@ -197,6 +197,8 @@ pub struct LauncherUi {
     pub(crate) fortibyte_launcher: Option<artcraft_launcher_core::fortibyte::LauncherRelease>,
     /// The announced version closed with Dismiss: not shown again until the launcher restarts.
     pub(crate) fortibyte_launcher_dismissed: Option<artcraft_launcher_core::version::Version>,
+    /// Fortibyte: the app whose notice asked for its update, until it is started or refused.
+    pub(crate) update_asked: Option<crate::fortibyte::UpdateAsked>,
     pub(crate) version_lists: std::collections::HashMap<String, Result<Vec<Release>, String>>,
     pub(crate) version_requests: std::collections::HashSet<String>,
     /// While the Choose version dialog is open: its app and the choice it had before, put back
@@ -343,6 +345,7 @@ impl LauncherUi {
             launcher_update: None,
             fortibyte_launcher: None,
             fortibyte_launcher_dismissed: None,
+            update_asked: None,
             version_lists: std::collections::HashMap::new(),
             version_requests: std::collections::HashSet::new(),
             version_before: None,
@@ -693,8 +696,9 @@ impl LauncherUi {
                 self.trigger_auto_updates();
             }
         }
+        self.settle_update_request(ctx);
         if self.restart_requested {
-            // The helper is waiting for this process to exit before it starts the new launcher.
+            // The new launcher is starting, and waits for this one to quit.
             self.restart_requested = false;
             host.quit();
         }
@@ -796,7 +800,7 @@ impl LauncherUi {
             Event::LauncherUpdate(r) => self.on_launcher_update(r),
             Event::FortibyteLauncher(offer) => {
                 self.fortibyte_launcher = offer;
-                false
+                true
             }
             Event::CheckStarted => {
                 self.checking = true;
@@ -804,6 +808,9 @@ impl LauncherUi {
             }
             Event::CheckFinished { at, source, rate_limited_until } => {
                 self.checking = false;
+                if let Some(asked) = &mut self.update_asked {
+                    asked.give_up_at = Some(self.backend.now() + 3);
+                }
                 self.settings.last_check = Some(at);
                 self.last_source = Some(source);
                 self.rate_limited_until = rate_limited_until;
@@ -914,6 +921,13 @@ impl LauncherUi {
             let Some(v) = e.latest_label() else { continue };
             if self.settings.notified.get(e.app.id) != Some(&v) {
                 fresh.push((e.app.id, e.app.name, v));
+            }
+        }
+        // Fortibyte Studio itself.
+        if let Some(offer) = self.fortibyte_launcher_offer() {
+            let (id, v) = (artcraft_launcher_core::catalog::LAUNCHER_ID, offer.version.to_string());
+            if self.settings.notified.get(id) != Some(&v) {
+                fresh.push((id, "Fortibyte Studio", v));
             }
         }
         if fresh.is_empty() {

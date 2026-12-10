@@ -6257,7 +6257,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "stencilcraft"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-atomic",
  "craft-behavior",
@@ -6305,7 +6305,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-formats",
  "craft-jsonrpc",
@@ -6332,7 +6332,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-doc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-atomic",
  "craft-file-formats",
@@ -6345,7 +6345,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-dxf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-dxf",
  "kurbo",
@@ -6356,7 +6356,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-engine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-raster-codecs",
  "craft-svg",
@@ -6380,7 +6380,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-gcode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-gcode",
  "kurbo",
@@ -6391,7 +6391,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-generate"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo",
  "serde",
@@ -6403,7 +6403,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-geom"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo",
  "thiserror 2.0.21",
@@ -6411,7 +6411,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-import"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-import",
  "craft-raster-codecs",
@@ -6428,7 +6428,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-kerf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo",
  "serde",
@@ -6441,7 +6441,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-layout"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-import",
  "craft-raster-codecs",
@@ -6458,7 +6458,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-machine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bluer",
  "btleplug",
@@ -6478,7 +6478,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-formats",
  "craft-jsonrpc",
@@ -6504,7 +6504,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-pdf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-import",
  "craft-pdf 0.1.0+fb.351401b8",
@@ -6516,7 +6516,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-raster"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-raster-codecs",
  "kurbo",
@@ -6528,7 +6528,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-studio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-file-formats",
  "craft-silhouette-studio",
@@ -6539,7 +6539,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-svg"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-svg",
  "kurbo",
@@ -6551,7 +6551,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo",
  "stencilcraft-doc",
@@ -6560,7 +6560,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-tiling"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo",
  "stencilcraft-doc",
@@ -6570,7 +6570,7 @@ dependencies = [
 
 [[package]]
 name = "stencilcraft-ui-egui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "craft-behavior",
  "craft-draw",

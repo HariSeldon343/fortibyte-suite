@@ -25,7 +25,7 @@ use std::time::Duration;
 
 use artcraft_launcher_core::protocol::Backend;
 use artcraft_launcher_native::single_instance::{self, Instance};
-use artcraft_launcher_native::{NativeBackend, login};
+use artcraft_launcher_native::{NativeBackend, fortibyte_self, login};
 use artcraft_launcher_ui_egui::i18n;
 use artcraft_launcher_ui_egui::theme::Tokens;
 use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings, TitleBar};
@@ -74,6 +74,13 @@ fn main() -> ExitCode {
             Ok(()) => ExitCode::SUCCESS,
             Err(_) => ExitCode::FAILURE,
         };
+    }
+    // An app's notice asked for its update: the request waits in a file for the launcher that runs.
+    if let Some(app) = fortibyte_self::update_asked(&args)
+        && let Err(e) = artcraft_launcher_native::paths::Paths::new()
+            .and_then(|paths| fortibyte_self::leave_request(&paths, app).map_err(|e| e.to_string()))
+    {
+        log::warn!("couldn't leave the update request of {}: {e}", app.id);
     }
     let mut hidden = args.iter().any(|a| a == login::HIDDEN_FLAG);
     let settings_path = settings_file::path(APP_ID);
@@ -124,6 +131,7 @@ fn main() -> ExitCode {
     }
     // A moved or reinstalled launcher would otherwise leave the login entry pointing at the old path.
     login::refresh();
+    fortibyte_self::tidy();
     if let Some(error) =
         artcraft_launcher_native::paths::Paths::new().ok().and_then(|paths| artcraft_launcher_native::self_update::take_failure(&paths))
     {
@@ -142,6 +150,8 @@ fn main() -> ExitCode {
 
     let backend_waker = waker.clone();
     let mut launcher = Launcher::new(Box::new(NativeBackend::new(move || backend_waker.wake())), starts, settings_path.clone());
+    launcher.requests = artcraft_launcher_native::paths::Paths::new().ok();
+    launcher.look_for_request = true;
     #[cfg(target_os = "linux")]
     {
         let theme_waker = waker.clone();
@@ -765,6 +775,10 @@ struct Launcher {
     host: DesktopHost,
     /// Requests from later starts of the launcher.
     starts: Receiver<single_instance::Request>,
+    /// Where an app leaves the request for its update ([`fortibyte_self`]); tests have none.
+    requests: Option<artcraft_launcher_native::paths::Paths>,
+    /// Look there: the launcher has just started.
+    look_for_request: bool,
     /// Stands in for a window's context while only the tray exists. A window can't reuse it: a
     /// new window's renderer has none of the textures a used context has already handed out.
     windowless: egui::Context,
@@ -793,6 +807,8 @@ impl Launcher {
             tray: None,
             host: DesktopHost { tray: false, quit: false, default_folders: Vec::new() },
             starts,
+            requests: None,
+            look_for_request: false,
             windowless,
             run_again,
             started: false,
@@ -864,6 +880,13 @@ impl Launcher {
             // A newer launcher is starting and takes over once this one has quit.
             requests.push(Request::Quit);
         } else if !starts.is_empty() {
+            requests.push(Request::Show);
+        }
+        // An app's notice started the launcher to update the app: this start, or a later one.
+        if (std::mem::take(&mut self.look_for_request) || !starts.is_empty())
+            && let Some(app) = self.requests.as_ref().and_then(fortibyte_self::take_request)
+        {
+            self.ui.update_app(app.id);
             requests.push(Request::Show);
         }
         let actions = self.tray.as_ref().map(tray::Tray::actions).unwrap_or_default();

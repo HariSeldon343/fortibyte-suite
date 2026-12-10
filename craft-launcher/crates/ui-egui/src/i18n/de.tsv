@@ -181,6 +181,7 @@
 	Retry update to {version}	Update auf {version} wiederholen
 	The download is still here. It's checked again, then installed.	Der Download ist noch da. Er wird erneut geprüft und dann installiert.
 	Waiting for another app…	Warten auf eine andere App…
+	Close {app} to finish	Zum Abschließen {app} schließen
 	Waiting for another download…	Warten auf einen anderen Download…
 	Simultaneous downloads	Gleichzeitige Downloads
 	No limit	Unbegrenzt

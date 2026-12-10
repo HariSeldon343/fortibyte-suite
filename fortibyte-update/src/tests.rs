@@ -596,3 +596,64 @@ fn without_a_configuration_folder_the_preference_lasts_until_the_app_closes() {
     notice.enable(settings, true);
     assert!(notice.start_preference(), "nothing kept it");
 }
+
+/// A suite folder as Fortibyte Studio leaves it, with Pdfbyte installed; the folder, the program
+/// of Pdfbyte and Fortibyte Studio.
+fn installed() -> (TempConfig, PathBuf, PathBuf) {
+    let suite = TempConfig::new("suite");
+    let program = suite.path().join("pdfcraft").join("bin").join("pdfcraft");
+    std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+    std::fs::write(&program, "x").unwrap();
+    std::fs::write(suite.path().join("pdfcraft").join(MARKER_FILE), "Pdfbyte
+").unwrap();
+    let studio = suite.path().join(STUDIO);
+    if cfg!(target_os = "macos") { std::fs::create_dir_all(&studio).unwrap() } else { std::fs::write(&studio, "x").unwrap() }
+    (suite, program, studio)
+}
+
+#[test]
+fn fortibyte_studio_is_found_only_beside_an_app_it_installed() {
+    let (suite, program, studio) = installed();
+    assert_eq!(studio_of(&program, &APP), Some(studio.clone()));
+    assert_eq!(studio_of(&program, &App { id: "wordcraft", name: "Testobyte", ..APP }), None, "another app's folder");
+    // A program put there by hand.
+    let other = suite.path().join("wordcraft").join("wordcraft");
+    std::fs::create_dir_all(other.parent().unwrap()).unwrap();
+    std::fs::write(&other, "x").unwrap();
+    assert_eq!(studio_of(&other, &App { id: "wordcraft", name: "Testobyte", ..APP }), None);
+    // No Fortibyte Studio there.
+    if studio.is_dir() { std::fs::remove_dir_all(&studio).unwrap() } else { std::fs::remove_file(&studio).unwrap() }
+    assert_eq!(studio_of(&program, &APP), None);
+}
+
+#[test]
+fn download_hands_the_update_over_to_fortibyte_studio_or_opens_the_page() {
+    let (_suite, program, studio) = installed();
+    let page = "https://github.com/HariSeldon343/fortibyte-suite/releases/tag/x";
+    let offered = || {
+        let mut notice = Notice::new(APP);
+        notice.shown = Some(Shown::Available(Update { name: "Pdfbyte".into(), version: "0.22.2".into(), release_url: page.into() }));
+        notice
+    };
+    let mut notice = offered();
+    let started = std::cell::RefCell::new(Vec::new());
+    let page_to_open = notice.download_with(Some(&program), |studio, id| {
+        started.borrow_mut().push((studio.to_path_buf(), id.to_string()));
+        Ok(())
+    });
+    assert_eq!(page_to_open, None);
+    assert_eq!(started.into_inner(), [(studio, "pdfcraft".to_string())]);
+    assert_eq!(notice.shown(), Some(&Shown::Message("Fortibyte Studio updates Pdfbyte. Save your work and close Pdfbyte to finish.".into())));
+    notice.dismiss();
+    assert_eq!(notice.shown(), None);
+    // Fortibyte Studio doesn't start.
+    let mut notice = offered();
+    assert_eq!(notice.download_with(Some(&program), |_, _| Err(std::io::ErrorKind::PermissionDenied.into())), Some(page.to_string()));
+    assert_eq!(notice.shown(), None);
+    // The app isn't in a suite folder, or its place isn't known.
+    for exe in [Some(Path::new("/somewhere/pdfcraft")), None] {
+        let mut notice = offered();
+        assert_eq!(notice.download_with(exe, |_, _| panic!("started")), Some(page.to_string()));
+        assert_eq!(notice.shown(), None);
+    }
+}

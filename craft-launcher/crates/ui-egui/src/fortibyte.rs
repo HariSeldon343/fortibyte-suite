@@ -1,13 +1,16 @@
 //! Fortibyte: the settings of a backend that installs the version catalog's apps in the suite
 //! folder ([`Backend::suite_folder`](artcraft_launcher_core::protocol::Backend::suite_folder)): the
-//! Check for updates switch and the install folder. And the announcement of a newer Fortibyte
-//! Studio, which only opens its release page: the launcher doesn't download or install itself.
+//! Check for updates switch and the install folder. The announcement of a newer Fortibyte Studio,
+//! which updates itself where it can and otherwise opens its release page. And the update an app
+//! of the suite asks for from its own notice.
 //!
 //! These strings are in English, like the rest of the launcher, and in the fork's Italian catalog
 //! (`i18n/it.tsv`); the other languages show them in English. The switch keeps the plain
 //! "Check for updates" of every catalog, with its own Italian name ("settings" context).
 
 use artcraft_launcher_core::fortibyte::{LauncherRelease, release_page};
+use artcraft_launcher_core::protocol::Command;
+use artcraft_launcher_core::status::AppStatus;
 use egui::{Color32, RichText, Stroke, Ui};
 
 use crate::app::LauncherUi;
@@ -55,8 +58,9 @@ impl LauncherUi {
         })
     }
 
-    /// A banner over the toolbar, "Fortibyte Studio X is available.", with Download, which opens the
-    /// release page in the browser, and Dismiss. Returns whether it is shown.
+    /// A banner over the toolbar, "Fortibyte Studio X is available.", with Dismiss and Update and
+    /// restart, which downloads it and puts it in place, or, where this copy can't be replaced,
+    /// Download, which opens the release page in the browser. Returns whether it is shown.
     pub(crate) fn fortibyte_launcher_banner(&mut self, ui: &mut Ui, tokens: &Tokens) -> bool {
         let Some(offer) = self.fortibyte_launcher_offer().cloned() else { return false };
         egui::Frame::new()
@@ -73,10 +77,20 @@ impl LauncherUi {
                             .color(tokens.ink_strong),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if self.launcher_progress(ui, tokens) {
+                            return;
+                        }
                         if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Dismiss")).clicked() {
                             self.fortibyte_launcher_dismissed = Some(offer.version.clone());
                         }
-                        if widgets::button(ui, tl!("Download"), Kind::Primary, 0.0)
+                        if offer.installs_here() {
+                            if widgets::button(ui, tl!("Update and restart"), Kind::Primary, 0.0)
+                                .on_hover_text(tl!("Downloads the new version, replaces this one and opens it again"))
+                                .clicked()
+                            {
+                                self.act_command(Command::UpdateLauncher);
+                            }
+                        } else if widgets::button(ui, tl!("Download"), Kind::Primary, 0.0)
                             .on_hover_text(tl!("Opens the release page in your browser."))
                             .clicked()
                         {
@@ -88,6 +102,46 @@ impl LauncherUi {
             });
         true
     }
+
+    /// An app of the suite asked for its own update (its notice starts Fortibyte Studio with
+    /// `--update <id>`): looks for updates now, then [`Self::settle_update_request`].
+    pub fn update_app(&mut self, id: &str) {
+        self.update_asked = Some(UpdateAsked { app: id.to_string(), give_up_at: None });
+        self.send(Command::CheckForUpdates { force: true });
+    }
+
+    /// Once the check that followed the request is done: updates the app and opens it again, or
+    /// says why not. The backend may say a moment later that the app can be updated.
+    pub(crate) fn settle_update_request(&mut self, ctx: &egui::Context) {
+        let Some(UpdateAsked { app, give_up_at: Some(give_up_at) }) = self.update_asked.clone() else { return };
+        let Some((status, busy, name)) = self.entry(&app).map(|e| (e.status(self.platform, self.caps.manage_apps), e.job.is_some(), e.app.name)) else {
+            self.update_asked = None;
+            return;
+        };
+        if status == AppStatus::UpdateAvailable {
+            self.update_asked = None;
+            if !busy {
+                self.toast(fmt(tl!("Updating {app}. Save your work and close it: it opens again when it's ready."), &[("app", name)]), false);
+                self.send(Command::UpdateAndOpen { app });
+            }
+        } else if self.backend.now() >= give_up_at {
+            self.update_asked = None;
+            match self.entry(&app).and_then(|e| e.failure().map(str::to_string)) {
+                Some(why) => self.toast(why, true),
+                None => self.toast(fmt(tl!("There is no update of {app} to install."), &[("app", name)]), false),
+            }
+        } else {
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
+    }
+}
+
+/// An app that asked for its own update.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct UpdateAsked {
+    pub app: String,
+    /// Set when the check is done (Unix seconds): until then the update may still turn up.
+    pub give_up_at: Option<i64>,
 }
 
 /// Opens `url` in the browser when it is a release page of the public repository
@@ -186,6 +240,8 @@ mod tests {
             "C:\\Suite\\pdfcraft isn't a folder of Pdfbyte, so it wasn't removed.",
             "Couldn't remove Pdfbyte (access denied). Quit it if it is open, then try again.",
             "The suite folder couldn't be found.",
+            "The new Fortibyte Studio doesn't start here (couldn't start Fortibyte Studio), so this one stays.",
+            "this copy of Fortibyte Studio can't update itself; download the new version instead",
             "Pdfbyte installed: 0.22.1",
             "Pdfbyte updated to 0.22.1",
             "Pdfbyte was removed",

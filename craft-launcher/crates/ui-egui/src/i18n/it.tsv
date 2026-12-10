@@ -722,6 +722,12 @@ settings	Check for updates	Controlla gli aggiornamenti
 @msg	{path} isn't a folder of {name}, so it wasn't removed.	{path} non è una cartella di {name}, quindi non è stata rimossa.
 @msg	Couldn't remove {name} ({reason}). Quit it if it is open, then try again.	Impossibile rimuovere {name} ({reason}). Chiudila se è aperta e riprova.
 @msg	The suite folder couldn't be found.	Impossibile trovare la cartella della suite.
-# Fortibyte Studio: the announcement of a newer Fortibyte Studio from the version list, which only opens its release page (06/12/2026).
+# Fortibyte Studio: the announcement of a newer Fortibyte Studio from the version list, with its release page where this copy can't replace itself (06/12/2026).
 	New version	Nuova versione
 	Opens the release page in your browser.	Apre la pagina della versione nel browser.
+# Fortibyte: the updates started from a notice, of Fortibyte Studio and of an app (10/12/2026).
+	Close {app} to finish	Chiudi {app} per continuare
+	Updating {app}. Save your work and close it: it opens again when it's ready.	{app} si sta aggiornando. Salva il lavoro e chiudila: si riapre da sola a fine aggiornamento.
+	There is no update of {app} to install.	Non c'è un aggiornamento di {app} da installare.
+@msg	The new Fortibyte Studio doesn't start here ({reason}), so this one stays.	La nuova versione di Fortibyte Studio non si avvia su questo computer ({reason}), quindi resta quella attuale.
+@msg	this copy of Fortibyte Studio can't update itself; download the new version instead	questa copia di Fortibyte Studio non può aggiornarsi da sola: scarica la nuova versione

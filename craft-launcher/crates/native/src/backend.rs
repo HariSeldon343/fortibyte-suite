@@ -2998,7 +2998,8 @@ impl NativeBackend {
 
     /// Installs or updates `app_id` from its catalog release, or removes it, in the suite folder,
     /// on a worker, reporting progress and the result like the original jobs.
-    fn start_fortibyte_job(&self, app_id: &str, uninstall: bool) {
+    fn start_fortibyte_job(&self, app_id: &str, what: SuiteJob) {
+        let uninstall = what == SuiteJob::Uninstall;
         let Some(app) = CraftApp::by_id(app_id) else { return };
         if self.platform.is_some_and(|p| !app.runs_on(p.os)) {
             return;
@@ -3042,7 +3043,16 @@ impl NativeBackend {
                     None => Err(format!("Couldn't download {}: there is no network connection here", app.name)),
                     Some(http) => {
                         let downloads = paths.downloads();
-                        let job = crate::fortibyte_suite::Job { app, release: &release, platform, suite: &suite, downloads: &downloads };
+                        // While the app is open: a look at it every two seconds, until the
+                        // person closes it or calls the update off.
+                        let wait = || {
+                            for _ in 0..20 {
+                                stop.check()?;
+                                std::thread::sleep(Duration::from_millis(100));
+                            }
+                            Ok(())
+                        };
+                        let job = crate::fortibyte_suite::Job { app, release: &release, platform, suite: &suite, downloads: &downloads, wait: Some(&wait) };
                         let fetch = |asset: &Asset, dest: &std::path::Path| {
                             http.download(&asset.url, dest, asset.size, asset.sha256.as_deref().unwrap_or_default(), &stop, &mut |transfer| {
                                 progress(match transfer {
@@ -3065,19 +3075,83 @@ impl NativeBackend {
             let manifest = shared.manifest.lock().unwrap_or_else(PoisonError::into_inner).clone();
             let found = shared.host.detect(app, &manifest, &shared.host.snapshot());
             shared.invalidate_download_size(app.id);
-            publish_detected(app, found, &shared, platform);
+            publish_detected(app, found.clone(), &shared, platform);
             report_partial(app, &shared, &paths, platform);
             drop(job);
+            let result = match (&found, result) {
+                (Some(installed), Ok(message)) if what == SuiteJob::UpdateAndOpen => install::launch(app, installed, &paths, &[]).map(|()| message),
+                (_, result) => result,
+            };
             shared.emit(Event::JobFinished { app: app.id.to_string(), result });
         }));
     }
+
+    /// Downloads the Fortibyte Studio the catalog announces, puts it in place of this one and asks
+    /// the UI to quit, on a worker.
+    fn update_fortibyte_launcher(&self) {
+        let offer = crate::fortibyte_self::replaceable(self.platform).zip(crate::fortibyte_suite::suite_dir()).and_then(|(key, suite)| {
+            let release = self.shared.fortibyte.known().launcher_update(env!("CARGO_PKG_VERSION"))?;
+            let archive = release.archives.get(key)?.clone();
+            Some((key, suite, release.version, archive))
+        });
+        let Some((key, suite, version, archive)) = offer else {
+            let result = Err("this copy of Fortibyte Studio can't update itself; download the new version instead".into());
+            self.shared.emit(Event::JobFinished { app: LAUNCHER_ID.to_string(), result });
+            return;
+        };
+        let stop = Arc::new(Stop::default());
+        if self.shared.reserve_job(LAUNCHER_ID, stop.clone()) != Admission::Reserved {
+            return;
+        }
+        let shared = self.shared.clone();
+        let job = JobGuard { shared: shared.clone(), app_id: LAUNCHER_ID.to_string() };
+        let paths = self.paths.clone();
+        (self.spawn)(Box::new(move || {
+            let job = job;
+            let progress = |phase| shared.emit(Event::Progress { app: LAUNCHER_ID.to_string(), phase });
+            let last = || claim_backend_restart(&shared, &stop, RESTART_WAIT, &mut || progress(JobPhase::Waiting));
+            let result = match shared.fortibyte.http() {
+                None => Err("Couldn't download Fortibyte Studio: there is no network connection here".to_string()),
+                Some(http) => {
+                    let downloads = paths.downloads();
+                    let update = crate::fortibyte_self::Update { version: &version, archive: &archive, key, suite: &suite, downloads: &downloads };
+                    let fetch = |asset: &Asset, dest: &std::path::Path| {
+                        http.download(&asset.url, dest, asset.size, asset.sha256.as_deref().unwrap_or_default(), &stop, &mut |transfer| {
+                            progress(match transfer {
+                                http::Transfer::Bytes { done, total } => JobPhase::Downloading { done, total },
+                                http::Transfer::Reconnecting { done, total } => JobPhase::Reconnecting { done, total },
+                            })
+                        })
+                    };
+                    crate::fortibyte_self::replace(&update, &fetch, &progress, &last, &crate::fortibyte_self::says, &crate::fortibyte_self::start)
+                }
+            };
+            let result = match result {
+                Err(e) if is_paused(&e) && stop.check().is_ok() => Err(PAUSED_BY_CONNECTION.into()),
+                other => other,
+            };
+            finish_launcher_update(&shared, job, result);
+        }));
+    }
+}
+
+/// What to do with an app of the suite folder.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SuiteJob {
+    /// Install or update it.
+    Install,
+    /// Update it, and open it again ([`Command::UpdateAndOpen`]).
+    UpdateAndOpen,
+    Uninstall,
 }
 
 /// Tells the UI what the catalog `answer` offers each app on `platform`. An app without a catalog
 /// release keeps nothing that could be installed.
 fn publish_fortibyte(shared: &Shared, paths: &Paths, answer: &crate::fortibyte_suite::Answer, platform: Option<Platform>) {
-    // Fortibyte Studio itself is only announced, with its release page: it never updates itself.
-    shared.emit(Event::FortibyteLauncher(answer.launcher_update(env!("CARGO_PKG_VERSION"))));
+    // Fortibyte Studio itself: with its archive where this copy can be replaced, otherwise with
+    // only its release page.
+    let key = crate::fortibyte_self::replaceable(platform);
+    shared.emit(Event::FortibyteLauncher(answer.launcher_update(env!("CARGO_PKG_VERSION")).map(|release| release.offer(key))));
     for app in artcraft_launcher_core::hosted_catalog::apps().iter().filter(|a| platform.is_none_or(|p| a.runs_on(p.os))) {
         let latest = answer.latest(app, platform);
         if !matches!(latest, LatestRelease::Found(_)) {
@@ -3129,17 +3203,25 @@ impl Backend for NativeBackend {
                 return;
             }
             Command::Install { app } if stable => {
-                self.start_fortibyte_job(app, false);
+                self.start_fortibyte_job(app, SuiteJob::Install);
+                return;
+            }
+            Command::UpdateAndOpen { app } if stable => {
+                self.start_fortibyte_job(app, SuiteJob::UpdateAndOpen);
+                return;
+            }
+            Command::UpdateLauncher if stable => {
+                self.update_fortibyte_launcher();
                 return;
             }
             Command::InstallAll { apps } if stable => {
                 for app in apps {
-                    self.start_fortibyte_job(app, false);
+                    self.start_fortibyte_job(app, SuiteJob::Install);
                 }
                 return;
             }
             Command::Uninstall { app } if stable => {
-                self.start_fortibyte_job(app, true);
+                self.start_fortibyte_job(app, SuiteJob::Uninstall);
                 return;
             }
             // A running download pauses or stops; a paused one is thrown away.
@@ -3301,6 +3383,8 @@ impl Backend for NativeBackend {
                 });
             }
             Command::UpdateLauncher => self.update_launcher(),
+            // Only the suite folder's (above).
+            Command::UpdateAndOpen { .. } => {}
             Command::FetchScreenshots { app } => self.fetch_screenshots(&app),
             Command::DownloadOrder(order) => {
                 if self.shared.channel == artcraft_launcher_core::nightly::InstallChannel::Stable {

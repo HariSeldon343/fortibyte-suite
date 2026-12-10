@@ -2,8 +2,11 @@
 //!
 //! The crate reads `fortibyte-catalog.json` (schema `fortibyte-catalog-1`, see
 //! `strumenti/catalogo/formato-catalogo.md`), compares the app's version with the catalog's and
-//! returns the version and its release page. It never downloads or runs anything: the app shows a
-//! notice whose Download button opens the release page in the browser.
+//! returns the version and its release page. The app shows a notice with a Download button. In the
+//! folder Fortibyte Studio installed the app in, the button asks Fortibyte Studio, which is beside
+//! that folder, to update the app (`fortibyte-studio --update <id>`): it downloads the new version,
+//! checks it, puts it in place once the app is closed and opens it again. Anywhere else the button
+//! opens the release page in the browser. This crate itself downloads nothing but the catalog.
 //!
 //! - The catalog comes only from [`CATALOG_URL`], over HTTPS, without redirects, at most
 //!   [`MAX_CATALOG_BYTES`] and within [`TIMEOUT`].
@@ -653,16 +656,71 @@ impl Notice {
         self.shown = None;
     }
 
-    /// Download: the page to open, and the notice closes.
+    /// Download: asks Fortibyte Studio to update the app, and says so in the notice. Where the app
+    /// was not installed by Fortibyte Studio, or it does not start, the notice closes and this
+    /// returns the page to open.
     pub fn download(&mut self) -> Option<String> {
+        self.download_with(std::env::current_exe().ok().as_deref(), start_studio)
+    }
+
+    fn download_with(&mut self, exe: Option<&Path>, start: impl FnOnce(&Path, &str) -> std::io::Result<()>) -> Option<String> {
         match self.shown.take() {
-            Some(Shown::Available(update)) => Some(update.release_url),
+            Some(Shown::Available(update)) => {
+                let studio = exe.and_then(|exe| studio_of(exe, &self.app));
+                if studio.is_some_and(|studio| start(&studio, self.app.id).is_ok()) {
+                    let name = self.app.name;
+                    self.shown = Some(Shown::Message(format!("Fortibyte Studio updates {name}. Save your work and close {name} to finish.")));
+                    return None;
+                }
+                Some(update.release_url)
+            }
             other => {
                 self.shown = other;
                 None
             }
         }
     }
+}
+
+/// The file Fortibyte Studio leaves in the folder of each app it installs, with the app's name.
+const MARKER_FILE: &str = ".fortibyte-app";
+/// Fortibyte Studio in the suite folder, beside the folders of the apps.
+const STUDIO: &str = if cfg!(windows) {
+    "fortibyte-studio.exe"
+} else if cfg!(target_os = "macos") {
+    "Fortibyte Studio.app"
+} else {
+    "fortibyte-studio"
+};
+
+/// The Fortibyte Studio that installed `app`, whose program is `exe`.
+fn studio_of(exe: &Path, app: &App) -> Option<PathBuf> {
+    let folder = exe.ancestors().skip(1).find(|folder| {
+        folder.file_name() == Some(OsStr::new(app.id)) && read_small(&folder.join(MARKER_FILE), 256).is_ok_and(|name| name.trim() == app.name)
+    })?;
+    let studio = folder.parent()?.join(STUDIO);
+    let there = if cfg!(target_os = "macos") { studio.is_dir() } else { studio.is_file() };
+    there.then_some(studio)
+}
+
+/// Starts Fortibyte Studio with the request to update the app `id`. If it is already open, that
+/// one takes the request.
+fn start_studio(studio: &Path, id: &str) -> std::io::Result<()> {
+    use std::process::{Command, Stdio};
+    let mut command = if cfg!(target_os = "macos") {
+        let mut open = Command::new("/usr/bin/open");
+        open.arg("-n").arg(studio).arg("--args");
+        open
+    } else {
+        Command::new(studio)
+    };
+    if let Some(suite) = studio.parent() {
+        command.current_dir(suite);
+    }
+    let mut child = command.args(["--update", id]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()?;
+    // Unix keeps a process that ended until somebody asks about it.
+    std::thread::spawn(move || child.wait());
+    Ok(())
 }
 
 #[cfg(test)]

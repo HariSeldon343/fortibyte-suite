@@ -82,8 +82,13 @@ pub enum Command {
     Cancel {
         app: String,
     },
-    /// Download the newer ArtCraft Launcher, put it in place and restart into it.
+    /// Download the newer Fortibyte Studio, put it in place and restart into it.
     UpdateLauncher,
+    /// Fortibyte: update an app that asked for it from its own notice, waiting until the person
+    /// has closed it, and open it again.
+    UpdateAndOpen {
+        app: String,
+    },
     /// Fetch the pictures of an app's details page (`core::details`), one [`Event::Screenshot`]
     /// each, the lead picture first. Pictures already saved on this machine arrive without
     /// touching the network. Asking again while they are on their way does nothing.
@@ -197,6 +202,8 @@ pub enum JobPhase {
     Queued,
     /// The system's installer is busy with another app; this one goes next.
     Waiting,
+    /// Fortibyte: the update is downloaded, and the app is open: it goes on once it is closed.
+    AppOpen,
     /// Waiting on the OS installer (MSI) or copying files.
     Installing,
     Removing,
@@ -296,8 +303,9 @@ pub enum Event {
     /// The new launcher is in place (or will be, once this one exits): quit now so it can start.
     LauncherRestarting,
     /// Fortibyte: the newer Fortibyte Studio the version catalog announces, or `None` (no newer
-    /// one, no catalog, or Check for updates is off). The UI only offers its release page: the
-    /// launcher doesn't download or install itself.
+    /// one, no catalog, or Check for updates is off). With an archive
+    /// ([`LauncherRelease::installs_here`](crate::fortibyte::LauncherRelease::installs_here)) the
+    /// UI offers [`Command::UpdateLauncher`], otherwise the release page.
     FortibyteLauncher(Option<crate::fortibyte::LauncherRelease>),
     /// News and alerts from ArtCraft's release feed (replaces any earlier set).
     Notices {

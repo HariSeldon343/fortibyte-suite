@@ -820,6 +820,11 @@ pub fn is_running(path: &Path) -> bool {
         cmd.args(["/FI", &filter, "/NH", "/FO", "CSV"]);
         run_command(cmd, "tasklist", Duration::from_secs(5)).ok().is_some_and(|out| out.to_ascii_lowercase().contains(&name.to_ascii_lowercase()))
     } else {
+        // Fortibyte: a program started by a relative path, which its command line doesn't hold whole.
+        #[cfg(target_os = "linux")]
+        if runs_in_proc(path) {
+            return true;
+        }
         let Some(p) = path.to_str() else { return false };
         let pattern = pgrep_pattern(p);
         // pgrep exits 0 when something matches; it never matches itself.
@@ -829,6 +834,14 @@ pub fn is_running(path: &Path) -> bool {
             capture("pgrep", &["-f", "--", &pattern], Duration::from_secs(5)).is_some()
         }
     }
+}
+
+/// Whether a process of this account runs the program at `path`, as `/proc` says.
+#[cfg(target_os = "linux")]
+fn runs_in_proc(path: &Path) -> bool {
+    let Ok(program) = std::fs::canonicalize(path) else { return false };
+    let Ok(processes) = std::fs::read_dir("/proc") else { return false };
+    processes.flatten().any(|process| std::fs::read_link(process.path().join("exe")).is_ok_and(|exe| exe == program))
 }
 
 fn windows_system_program(relative: &str) -> Result<PathBuf, String> {
@@ -877,6 +890,25 @@ mod tests {
 
     /// A program found through a relative `PATH` entry comes back as an absolute path, so it is
     /// still a launchable location once stored.
+    /// Fortibyte: an app started by a relative path is running too.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_program_started_by_a_relative_path_is_running() {
+        let dir = tempfile::tempdir().unwrap();
+        let program = dir.path().join("sleeper");
+        std::fs::copy("/bin/sleep", &program).unwrap();
+        assert!(!is_running(&program));
+        let mut child = std::process::Command::new("./sleeper").arg("30").current_dir(dir.path()).spawn().unwrap();
+        let running = (0..40).any(|_| {
+            std::thread::sleep(Duration::from_millis(50));
+            runs_in_proc(&program)
+        });
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(running);
+        assert!(!runs_in_proc(&program));
+    }
+
     #[test]
     fn which_makes_a_relative_path_entry_absolute() {
         let dir = tempfile::tempdir().unwrap();

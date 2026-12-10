@@ -272,27 +272,7 @@ impl LauncherUi {
     /// update (or download) buttons plus the release link.
     fn banner_actions(&mut self, ui: &mut Ui, t: &Tokens, r: &artcraft_launcher_core::Release) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if let Some(phase) = self.launcher_job {
-                let (fraction, caption) = match phase {
-                    JobPhase::Downloading { done, total } if total > 0 => (
-                        Some(done as f32 / total as f32),
-                        fmt(tl!("Downloading {done} of {total}"), &[("done", &widgets::human_bytes(done)), ("total", &widgets::human_bytes(total))]),
-                    ),
-                    JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. } => (None, tl!("Downloading…").to_string()),
-                    JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
-                    JobPhase::Queued => (None, tl!("Waiting for another download…").to_string()),
-                    JobPhase::Waiting => (None, tl!("Waiting for other installs…").to_string()),
-                    JobPhase::Installing | JobPhase::Removing => (None, tl!("Installing, then restarting…").to_string()),
-                };
-                // Another app's install can hang on a password prompt: the wait can be called off.
-                if phase == JobPhase::Waiting
-                    && widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Cancel update"))
-                        .on_hover_text(tl!("Stop waiting; the update can be started again later"))
-                        .clicked()
-                {
-                    self.act_command(Command::Cancel { app: artcraft_launcher_core::catalog::LAUNCHER_ID.to_string() });
-                }
-                widgets::progress(ui, fraction, &caption, t.accent, 220.0);
+            if self.launcher_progress(ui, t) {
                 return;
             }
             if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Dismiss")).clicked() {
@@ -308,6 +288,33 @@ impl LauncherUi {
             }
             ui.add_space(8.0);
         });
+    }
+
+    /// While the launcher downloads and replaces itself: how far it is, and cancel where it only
+    /// waits. Returns whether it does.
+    pub(crate) fn launcher_progress(&mut self, ui: &mut Ui, t: &Tokens) -> bool {
+        let Some(phase) = self.launcher_job else { return false };
+        let (fraction, caption) = match phase {
+            JobPhase::Downloading { done, total } if total > 0 => (
+                Some(done as f32 / total as f32),
+                fmt(tl!("Downloading {done} of {total}"), &[("done", &widgets::human_bytes(done)), ("total", &widgets::human_bytes(total))]),
+            ),
+            JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. } => (None, tl!("Downloading…").to_string()),
+            JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
+            JobPhase::Queued => (None, tl!("Waiting for another download…").to_string()),
+            JobPhase::Waiting | JobPhase::AppOpen => (None, tl!("Waiting for other installs…").to_string()),
+            JobPhase::Installing | JobPhase::Removing => (None, tl!("Installing, then restarting…").to_string()),
+        };
+        // Another app's install can hang on a password prompt: the wait can be called off.
+        if phase == JobPhase::Waiting
+            && widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Cancel update"))
+                .on_hover_text(tl!("Stop waiting; the update can be started again later"))
+                .clicked()
+        {
+            self.act_command(Command::Cancel { app: artcraft_launcher_core::catalog::LAUNCHER_ID.to_string() });
+        }
+        widgets::progress(ui, fraction, &caption, t.accent, 220.0);
+        true
     }
 
     /// The toolbar's main row: the refresh button, the hidden-apps toggle, the view switch, the
@@ -1198,13 +1205,14 @@ impl LauncherUi {
             JobPhase::Verifying => (None, tl!("Verifying checksum…").into(), rgb(entry.app.color)),
             JobPhase::Queued => (None, tl!("Waiting for another download…").into(), rgb(entry.app.color)),
             JobPhase::Waiting => (None, tl!("Waiting for another app…").into(), rgb(entry.app.color)),
+            JobPhase::AppOpen => (None, fmt(tl!("Close {app} to finish"), &[("app", entry.app.name)]), t.warn),
             JobPhase::Installing => (None, tl!("Installing…").into(), rgb(entry.app.color)),
             JobPhase::Removing => (None, tl!("Removing…").into(), rgb(entry.app.color)),
         };
         let downloading = matches!(phase, JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. });
         // A job waiting for its download or for the installer hasn't started it yet, so it can
         // still be called off.
-        let waiting = matches!(phase, JobPhase::Queued | JobPhase::Waiting);
+        let waiting = matches!(phase, JobPhase::Queued | JobPhase::Waiting | JobPhase::AppOpen);
         // Waiting has one square button beside the bar, like the menu otherwise.
         widgets::progress(ui, fraction, &caption, color, if downloading { bar_w } else { main_w });
         if downloading && widgets::glyph_button(ui, widgets::Glyph::Pause, tl!("Pause download")).clicked() {

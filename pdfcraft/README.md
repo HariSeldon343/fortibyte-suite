@@ -1,13 +1,13 @@
 # Pdfbyte
 
-Pdfbyte is the PDF reader and editor of the [Fortibyte suite](../README.md). It is a rebranded fork of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team. Pdfbyte 0.22.2 adds a notice for newer versions and retains the OCR fixes introduced in Pdfbyte 0.22.1. Pdfbyte 0.22.0, 0.22.1 and 0.22.2 are all based on PdfCraft 0.22.0.
+Pdfbyte is the PDF reader and editor of the [Fortibyte suite](../README.md). It is a rebranded fork of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team. Pdfbyte 0.22.3 installs newer versions from their notice through Fortibyte Studio and retains the OCR fixes introduced in Pdfbyte 0.22.1. Every Pdfbyte version from 0.22.0 to 0.22.3 is based on PdfCraft 0.22.0.
 
 The code is free software under the MIT license or the Apache License 2.0, at your option. See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE). The Fortibyte name, logo and icons are trademarks and are not covered by those licenses: see [assets/brand/LICENSE-brand.txt](assets/brand/LICENSE-brand.txt). Third-party files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## What the fork changes
 
 - Name, icons and brand: Pdfbyte and Fortibyte instead of PdfCraft and ArtCraft. The About dialog and `NOTICE` credit the original app.
-- Pdfbyte checks for new versions at startup, at most once every 24 hours, and shows a notice when one is available. "Download" opens the GitHub release page. The app does not download updates.
+- Pdfbyte checks for new versions at startup, at most once every 24 hours, and shows a notice when one is available. "Download" asks Fortibyte Studio to download the new version. Fortibyte Studio waits until Pdfbyte is closed, installs the update and opens the app again. If the app is not in a folder next to Fortibyte Studio, "Download" opens the GitHub release page.
 - Use "Help" > "Check for updates…" to check immediately. The command reports the result even if the app is up to date or the check fails. Turn off "Check for updates when Pdfbyte starts" in the preferences.
 - The "Check for updates" setting of Fortibyte Studio, `FORTIBYTE_NO_UPDATE_CHECK` and `{"enabled": false}` in `Fortibyte/update-check.json` in the user configuration folder turn off all checks of Pdfbyte.
 - Links to storytold's website and community are removed.

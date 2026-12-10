@@ -45,13 +45,31 @@ pub fn release_page(url: &str) -> bool {
         && url[RELEASE_PAGES.len()..].split(['/', '?', '#']).all(|segment| segment != "." && segment != "..")
 }
 
-/// The catalog's `launcher` entry, checked: the version of Fortibyte Studio that is out and its
-/// release page. The launcher only points to that page; it never downloads or installs itself.
+/// The catalog's `launcher` entry, checked: the version of Fortibyte Studio that is out, its
+/// release page and its archive for each system. Where this copy can be replaced, the desktop
+/// backend downloads the archive and restarts into it; elsewhere the UI offers the page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LauncherRelease {
     pub version: Version,
     /// A [`release_page`].
     pub release_url: String,
+    /// Catalog key (`windows-x64`) → archive, checked like an app's. In an offer to the UI
+    /// ([`Self::offer`]) only the archive this copy can be replaced with.
+    pub archives: BTreeMap<String, Archive>,
+}
+
+impl LauncherRelease {
+    /// What to offer a copy that can be replaced with the archive for the catalog key `key`
+    /// (`None`: a copy that can't be).
+    pub fn offer(mut self, key: Option<&str>) -> Self {
+        self.archives.retain(|k, _| Some(k.as_str()) == key);
+        self
+    }
+
+    /// Whether an [`Self::offer`] can be downloaded and put in place from the launcher.
+    pub fn installs_here(&self) -> bool {
+        !self.archives.is_empty()
+    }
 }
 
 /// The launcher release to announce to a launcher at `current`: the catalog's, when it is newer
@@ -61,11 +79,38 @@ pub fn launcher_update<'a>(catalog: &'a Catalog, current: &Version) -> Option<&'
 }
 
 /// The `launcher` entry, when its version is SemVer (without a leading `v`) and its release page is
-/// a [`release_page`]. Anything else in it is ignored, and so is an entry that isn't readable.
-fn launcher_entry(raw: &serde_json::Value) -> Option<LauncherRelease> {
+/// a [`release_page`], with the archives that check out. Anything else in it is ignored, and so is
+/// an entry that isn't readable.
+fn launcher_entry(raw: &serde_json::Value, downloads: Downloads) -> Option<LauncherRelease> {
     let version = Version::parse(raw.get("version")?.as_str()?).ok()?;
     let release_url = raw.get("release_url")?.as_str()?;
-    release_page(release_url).then(|| LauncherRelease { version, release_url: release_url.to_string() })
+    if !release_page(release_url) {
+        return None;
+    }
+    let raw_archives = raw.get("archives").and_then(|archives| BTreeMap::<String, RawArchive>::deserialize(archives).ok()).unwrap_or_default();
+    let archives = checked_archives(raw_archives, &version, downloads);
+    Some(LauncherRelease { version, release_url: release_url.to_string(), archives })
+}
+
+/// The archives with a valid link, size and SHA-256 whose file name names `version` and its system
+/// (`<name>-<version>-<key><ext>`); the others are left out.
+fn checked_archives(raw: BTreeMap<String, RawArchive>, version: &Version, downloads: Downloads) -> BTreeMap<String, Archive> {
+    let mut archives = BTreeMap::new();
+    for (key, archive) in raw {
+        if archive_extension(&key).is_none() {
+            continue;
+        }
+        let (Some(url), Some(size), Some(sha256)) = (archive.url, archive.size, archive.sha256) else { continue };
+        let Some(name) = file_name(&url).map(str::to_string) else { continue };
+        if download_allowed(&url, downloads)
+            && (1..=MAX_ARCHIVE_BYTES).contains(&size)
+            && is_sha256(&sha256)
+            && archive_name_fits(&name, version, &key)
+        {
+            archives.insert(key, Archive { url, name, size, sha256 });
+        }
+    }
+    archives
 }
 
 /// The systems the suite is built for: the catalog's key and the archive's extension.
@@ -290,7 +335,7 @@ impl Catalog {
         if raw.schema != SCHEMA {
             return Err(format!("the version list has format {:?}, not {SCHEMA:?}", raw.schema.chars().take(40).collect::<String>()));
         }
-        let launcher = raw.launcher.as_ref().and_then(launcher_entry);
+        let launcher = raw.launcher.as_ref().and_then(|launcher| launcher_entry(launcher, downloads));
         let mut apps: Vec<Entry> = Vec::new();
         for entry in raw.apps {
             if apps.iter().any(|known| known.id == entry.id) {
@@ -312,21 +357,7 @@ impl Catalog {
             return None;
         }
         let release_url = raw.release_url.filter(|url| url.starts_with(RELEASE_PAGES) && crate::release::safe_web_link(url));
-        let mut archives = BTreeMap::new();
-        for (key, archive) in raw.archives {
-            if archive_extension(&key).is_none() {
-                continue;
-            }
-            let (Some(url), Some(size), Some(sha256)) = (archive.url, archive.size, archive.sha256) else { continue };
-            let Some(name) = file_name(&url).map(str::to_string) else { continue };
-            if download_allowed(&url, downloads)
-                && (1..=MAX_ARCHIVE_BYTES).contains(&size)
-                && is_sha256(&sha256)
-                && archive_name_fits(&name, &version, &key)
-            {
-                archives.insert(key, Archive { url, name, size, sha256 });
-            }
-        }
+        let archives = checked_archives(raw.archives, &version, downloads);
         Some(Entry { id: raw.id, name: raw.name, version, release_url, archives })
     }
 }
@@ -479,6 +510,34 @@ mod tests {
         for version in ["0.21.0", "0.21.0+build.7", "0.20.4", "0.21.0-rc.1"] {
             assert_eq!(announced(&launcher(version, LAUNCHER_PAGE)), None, "{version}");
         }
+    }
+
+    #[test]
+    fn the_launchers_archives_are_checked_like_an_apps_and_offered_only_where_they_fit() {
+        let read = |url: &str, downloads: Downloads| {
+            let json = format!(
+                r#"{{"schema": "fortibyte-catalog-1", "apps": [], "launcher": {{"version": "99.0.0", "release_url": "{LAUNCHER_PAGE}", "archives": {{
+                    "windows-x64": {{"url": "{url}", "size": 10, "sha256": "{SHA}"}}, "linux-x64": {{}}}}}}}}"#
+            );
+            Catalog::parse(json.as_bytes(), downloads).unwrap().launcher.unwrap()
+        };
+        let good = "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v1/fortibyte-studio-99.0.0-windows-x64.zip";
+        let release = read(good, Downloads::Published);
+        assert_eq!(release.archives.keys().collect::<Vec<_>>(), ["windows-x64"]);
+        assert_eq!(release.archives["windows-x64"].name, "fortibyte-studio-99.0.0-windows-x64.zip");
+        assert!(release.clone().offer(Some("windows-x64")).installs_here());
+        // Not for another system, nor for a copy that can't be replaced.
+        assert!(!release.clone().offer(Some("linux-x64")).installs_here());
+        assert!(!release.offer(None).installs_here());
+        // Another host, another version, a development link: announced, with nothing to download.
+        for bad in [
+            "https://example.com/fortibyte-studio-99.0.0-windows-x64.zip",
+            "https://github.com/HariSeldon343/fortibyte-suite/releases/download/v1/fortibyte-studio-98.0.0-windows-x64.zip",
+            "http://127.0.0.1:8123/fortibyte-studio-99.0.0-windows-x64.zip",
+        ] {
+            assert!(read(bad, Downloads::Published).archives.is_empty(), "{bad}");
+        }
+        assert!(!read("http://127.0.0.1:8123/fortibyte-studio-99.0.0-windows-x64.zip", Downloads::Loopback).archives.is_empty());
     }
 
     #[test]

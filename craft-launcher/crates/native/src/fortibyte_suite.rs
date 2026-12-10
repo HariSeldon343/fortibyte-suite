@@ -16,7 +16,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use artcraft_launcher_core::fortibyte::{self, Catalog, Change, Downloads};
-use artcraft_launcher_core::protocol::{CANCELLED, JobPhase, LatestRelease, PAUSED};
+use artcraft_launcher_core::protocol::{CANCELLED, INSTALL_CANCELLED, JobPhase, LatestRelease, PAUSED};
 use artcraft_launcher_core::release::{Asset, Release};
 use artcraft_launcher_core::{CraftApp, Installed, Platform, version};
 
@@ -204,6 +204,16 @@ impl State {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// The last catalog read, unless checks are off.
+    pub fn known(&self) -> Answer {
+        let inner = self.lock();
+        match &inner.catalog {
+            _ if inner.off => Answer::Off,
+            Some(catalog) => Answer::Catalog(catalog.clone()),
+            None => Answer::Failed(inner.failure.clone().unwrap_or_else(|| "The version list couldn't be read: no answer yet".into())),
+        }
+    }
+
     pub fn is_off(&self) -> bool {
         self.lock().off
     }
@@ -321,7 +331,7 @@ fn is_app_folder(app: &CraftApp, dir: &Path) -> bool {
 }
 
 /// A small text file, when it is a regular file of at most `max` bytes.
-fn read_small(path: &Path, max: u64) -> Option<String> {
+pub(crate) fn read_small(path: &Path, max: u64) -> Option<String> {
     let meta = std::fs::symlink_metadata(path).ok()?;
     if !meta.is_file() || is_link(&meta) || meta.len() > max {
         return None;
@@ -329,7 +339,7 @@ fn read_small(path: &Path, max: u64) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-fn is_link(meta: &std::fs::Metadata) -> bool {
+pub(crate) fn is_link(meta: &std::fs::Metadata) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;
@@ -366,11 +376,11 @@ pub fn installed_version(app: &CraftApp, suite: &Path) -> Option<version::Versio
 }
 
 /// Whether this account can create files in `dir`.
-fn writable(dir: &Path) -> bool {
+pub(crate) fn writable(dir: &Path) -> bool {
     std::fs::symlink_metadata(dir).is_ok_and(|meta| meta.is_dir() && !is_link(&meta)) && crate::install::write_probe(dir).is_ok()
 }
 
-fn same_file(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
         (Ok(a), Ok(b)) => a == b,
         _ => false,
@@ -410,6 +420,16 @@ pub struct Job<'a> {
     pub suite: &'a Path,
     /// Where downloads are kept until they are installed.
     pub downloads: &'a Path,
+    /// For an update while the app is open: called between looks at whether it still is, and
+    /// returns an error once the update is called off. `None` refuses to update an open app.
+    pub wait: Option<&'a dyn Fn() -> Result<(), String>>,
+}
+
+/// What an archive may hold at its top: folders, with anything in them, and files.
+#[derive(Clone, Copy)]
+pub(crate) struct Layout<'a> {
+    pub folders: &'a [&'a str],
+    pub files: &'a [&'a str],
 }
 
 /// Why an archive wasn't unpacked.
@@ -425,19 +445,21 @@ pub enum ArchiveError {
 }
 
 impl ArchiveError {
-    fn message(&self, app: &CraftApp) -> String {
+    /// The message for the archive of `name`, whose folder is `folder`.
+    pub(crate) fn message(&self, name: &str, folder: &str) -> String {
         match self {
-            Self::Outside => format!("The archive of {} has something outside its {} folder, so it wasn't installed.", app.name, app.id),
-            Self::Unsafe => format!("The archive of {} has a link or an unsafe path, so it wasn't installed.", app.name),
-            Self::TooBig => format!("The archive of {} is too large or has too many files, so it wasn't installed.", app.name),
-            Self::Unreadable(why) => format!("The archive of {} couldn't be read ({why}), so it wasn't installed.", app.name),
+            Self::Outside => format!("The archive of {name} has something outside its {folder} folder, so it wasn't installed."),
+            Self::Unsafe => format!("The archive of {name} has a link or an unsafe path, so it wasn't installed."),
+            Self::TooBig => format!("The archive of {name} is too large or has too many files, so it wasn't installed."),
+            Self::Unreadable(why) => format!("The archive of {name} couldn't be read ({why}), so it wasn't installed."),
         }
     }
 }
 
 /// Installs or updates `job.app` in the suite folder. `fetch` downloads an asset to a path,
 /// checking it against its size and SHA-256; `running` says whether the program at a path is
-/// running; `phase` hears what the job is doing. Returns the message to show.
+/// running; `phase` hears what the job is doing. An update of an open app is downloaded, then waits
+/// until the app is closed ([`Job::wait`]). Returns the message to show.
 pub fn install(job: &Job<'_>, fetch: &dyn Fn(&Asset, &Path) -> Result<(), String>, running: &dyn Fn(&Path) -> bool, phase: &dyn Fn(JobPhase)) -> Result<String, String> {
     let app = job.app;
     let not_offered = || format!("{} isn't offered for this system in the version list.", app.name);
@@ -470,40 +492,77 @@ pub fn install(job: &Job<'_>, fetch: &dyn Fn(&Asset, &Path) -> Result<(), String
             let installed = installed.map(|v| v.to_string()).unwrap_or_default();
             return Err(format!("The version list offers {} {offered}, older than the installed {installed}: nothing was changed.", app.name));
         }
-        if running(&exe) {
+        if job.wait.is_none() && running(&exe) {
             return Err(format!("{} is running. Quit it, then try again.", app.name));
         }
     }
 
-    phase(JobPhase::Downloading { done: 0, total: asset.size });
-    let file = job.downloads.join(&asset.name);
-    fetch(asset, &file).map_err(|e| if e == PAUSED || e == CANCELLED || artcraft_launcher_core::protocol::is_paused(&e) { e } else { format!("Couldn't download {}: {e}", app.name) })?;
-    phase(JobPhase::Verifying);
-    let size = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0);
-    if size != asset.size || crate::http::sha256_file(&file).ok().as_deref() != Some(sha256) {
-        let _ = std::fs::remove_file(&file);
-        return Err(format!("The download of {} doesn't match the size or SHA-256 in the version list, so it wasn't installed.", app.name));
-    }
+    let file = download(app.name, asset, sha256, job.downloads, fetch, phase)?;
+    let closed = || -> Result<(), String> {
+        let mut told = false;
+        while update && running(&exe) {
+            let Some(wait) = job.wait else {
+                return Err(format!("{} is running. Quit it, then try again.", app.name));
+            };
+            if !told {
+                told = true;
+                phase(JobPhase::AppOpen);
+            }
+            wait().map_err(|e| if e == CANCELLED { INSTALL_CANCELLED.to_string() } else { e })?;
+        }
+        Ok(())
+    };
+    closed()?;
 
     phase(JobPhase::Installing);
     let staging = tempfile::Builder::new()
         .prefix(".fortibyte-install-")
         .tempdir_in(job.suite)
         .map_err(|e| format!("Couldn't prepare the installation of {}: {e}", app.name))?;
-    extract(key, &file, staging.path(), app.id).map_err(|e| e.message(app))?;
+    extract(key, &file, staging.path(), &Layout { folders: &[app.id], files: &[] }).map_err(|e| e.message(app.name, app.id))?;
     let staged = staging.path().join(app.id);
     check_unpacked(app, key, offered, staging.path()).map_err(|why| {
         log::warn!("{}: the archive doesn't hold the app: {why}", app.id);
         format!("The archive of {} doesn't hold version {offered} of the app, so it wasn't installed.", app.name)
     })?;
-    if update && running(&exe) {
-        return Err(format!("{} is running. Quit it, then try again.", app.name));
+    closed()?;
+    phase(JobPhase::Installing);
+    // Windows lets go of a program's folder a moment after the program has quit.
+    let mut tries = if cfg!(windows) && update && job.wait.is_some() { 10 } else { 1 };
+    loop {
+        tries -= 1;
+        match crate::install::swap_into_place(&staged, &target) {
+            Ok(()) => break,
+            Err(_) if tries > 0 && staged.is_dir() && target.is_dir() => std::thread::sleep(std::time::Duration::from_millis(300)),
+            Err(e) => return Err(format!("Couldn't put the new {} in place: {e}", app.name)),
+        }
     }
-    crate::install::swap_into_place(&staged, &target).map_err(|e| format!("Couldn't put the new {} in place: {e}", app.name))?;
     drop(staging);
     let _ = std::fs::remove_file(&file);
     log::info!("{} {offered} installed in {}", app.id, target.display());
     Ok(if update { format!("{} updated to {offered}", app.name) } else { format!("{} installed: {offered}", app.name) })
+}
+
+/// Downloads `asset`, the archive of `name`, to `downloads` and checks its size and `sha256` there.
+/// Returns the file.
+pub(crate) fn download(
+    name: &str,
+    asset: &Asset,
+    sha256: &str,
+    downloads: &Path,
+    fetch: &dyn Fn(&Asset, &Path) -> Result<(), String>,
+    phase: &dyn Fn(JobPhase),
+) -> Result<PathBuf, String> {
+    phase(JobPhase::Downloading { done: 0, total: asset.size });
+    let file = downloads.join(&asset.name);
+    fetch(asset, &file).map_err(|e| if e == PAUSED || e == CANCELLED || artcraft_launcher_core::protocol::is_paused(&e) { e } else { format!("Couldn't download {name}: {e}") })?;
+    phase(JobPhase::Verifying);
+    let size = std::fs::metadata(&file).map(|m| m.len()).unwrap_or(0);
+    if size != asset.size || crate::http::sha256_file(&file).ok().as_deref() != Some(sha256) {
+        let _ = std::fs::remove_file(&file);
+        return Err(format!("The download of {name} doesn't match the size or SHA-256 in the version list, so it wasn't installed."));
+    }
+    Ok(file)
 }
 
 /// Removes `<suite>/<id>` when it is the app's folder and the app isn't running.
@@ -560,7 +619,7 @@ fn check_unpacked(app: &CraftApp, key: &str, offered: &version::Version, staging
     Ok(())
 }
 
-fn no_links(dir: &Path, depth: usize) -> Result<(), String> {
+pub(crate) fn no_links(dir: &Path, depth: usize) -> Result<(), String> {
     if depth > 32 {
         return Err("folders nested too deep".into());
     }
@@ -579,38 +638,38 @@ fn no_links(dir: &Path, depth: usize) -> Result<(), String> {
     Ok(())
 }
 
-/// Unpacks the archive for the catalog key `key` into `into`, where every entry must be inside
-/// `<id>/`.
-pub fn extract(key: &str, file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
+/// Unpacks the archive for the catalog key `key` into `into`, where every entry must fit `layout`.
+pub(crate) fn extract(key: &str, file: &Path, into: &Path, layout: &Layout<'_>) -> Result<(), ArchiveError> {
     if key == "linux-x64" {
         #[cfg(any(unix, test))]
-        return untar(file, into, id);
+        return untar(file, into, layout);
         #[cfg(not(any(unix, test)))]
         return Err(ArchiveError::Unreadable(".tar.gz archives aren't read on this system".into()));
     }
     #[cfg(any(windows, target_os = "macos"))]
-    return unzip(file, into, id);
+    return unzip(file, into, layout);
     #[cfg(not(any(windows, target_os = "macos")))]
     Err(ArchiveError::Unreadable(".zip archives aren't read on this system".into()))
 }
 
-/// The relative path of an entry, checked: only plain names, the first being `id`. A file must be
-/// inside `<id>/`, not `<id>` itself. `seen` catches the same path twice (case aside, as Windows
+/// The relative path of an entry, checked: only plain names, the first being one of `layout`'s. A
+/// file must be inside one of its folders, or be one of its files. `seen` catches the same path twice (case aside, as Windows
 /// and macOS compare names).
-fn entry_path(path: &Path, id: &str, is_dir: bool, seen: &mut std::collections::BTreeSet<String>) -> Result<PathBuf, ArchiveError> {
-    let mut parts = 0;
+fn entry_path(path: &Path, layout: &Layout<'_>, is_dir: bool, seen: &mut std::collections::BTreeSet<String>) -> Result<PathBuf, ArchiveError> {
+    let (mut parts, mut top) = (0, "");
     for (i, component) in path.components().enumerate() {
         let Component::Normal(name) = component else { return Err(ArchiveError::Unsafe) };
         let name = name.to_str().ok_or(ArchiveError::Unsafe)?;
         if name.contains(['\\', ':']) || name.chars().any(char::is_control) {
             return Err(ArchiveError::Unsafe);
         }
-        if i == 0 && name != id {
-            return Err(ArchiveError::Outside);
+        if i == 0 {
+            top = name;
         }
         parts += 1;
     }
-    if parts == 0 || (!is_dir && parts < 2) {
+    let fits = if layout.folders.contains(&top) { is_dir || parts > 1 } else { !is_dir && parts == 1 && layout.files.contains(&top) };
+    if !fits {
         return Err(ArchiveError::Outside);
     }
     let key = path.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase();
@@ -654,7 +713,7 @@ fn write_entry(reader: &mut dyn std::io::Read, target: &Path, size: u64, executa
 }
 
 #[cfg(any(windows, target_os = "macos"))]
-fn unzip(file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
+fn unzip(file: &Path, into: &Path, layout: &Layout<'_>) -> Result<(), ArchiveError> {
     let file = std::fs::File::open(file).map_err(|e| ArchiveError::Unreadable(e.to_string()))?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| ArchiveError::Unreadable(e.to_string()))?;
     if archive.len() > MAX_ENTRIES {
@@ -676,7 +735,7 @@ fn unzip(file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
             return Err(ArchiveError::Unsafe);
         }
         let relative = entry.enclosed_name().ok_or(ArchiveError::Unsafe)?;
-        let relative = entry_path(&relative, id, is_dir, &mut seen)?;
+        let relative = entry_path(&relative, layout, is_dir, &mut seen)?;
         let target = into.join(&relative);
         if is_dir {
             std::fs::create_dir_all(&target).map_err(|e| ArchiveError::Unreadable(e.to_string()))?;
@@ -691,7 +750,7 @@ fn unzip(file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
 }
 
 #[cfg(any(unix, test))]
-fn untar(file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
+fn untar(file: &Path, into: &Path, layout: &Layout<'_>) -> Result<(), ArchiveError> {
     let gz = std::fs::File::open(file).map_err(|e| ArchiveError::Unreadable(e.to_string()))?;
     let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(gz));
     let mut seen = std::collections::BTreeSet::new();
@@ -713,7 +772,7 @@ fn untar(file: &Path, into: &Path, id: &str) -> Result<(), ArchiveError> {
             return Err(ArchiveError::Unsafe);
         }
         let path = entry.path().map_err(|_| ArchiveError::Unsafe)?.into_owned();
-        let relative = entry_path(&path, id, is_dir, &mut seen)?;
+        let relative = entry_path(&path, layout, is_dir, &mut seen)?;
         let target = into.join(&relative);
         if is_dir {
             std::fs::create_dir_all(&target).map_err(|e| ArchiveError::Unreadable(e.to_string()))?;
@@ -899,7 +958,7 @@ mod tests {
     fn run_install(suite: &Path, downloads: &Path, release: &Release, running: bool) -> Result<String, String> {
         let http = Http::new().unwrap();
         let stop = crate::http::Stop::default();
-        let job = Job { app: slidebyte(), release, platform: here(), suite, downloads };
+        let job = Job { app: slidebyte(), release, platform: here(), suite, downloads, wait: None };
         install(
             &job,
             &|asset, dest| http.download(&asset.url, dest, asset.size, asset.sha256.as_deref().unwrap_or_default(), &stop, &mut |_| {}),
@@ -1046,6 +1105,59 @@ mod tests {
         assert!(uninstall(app, suite.path(), &|_| false).unwrap_err().contains("nothing to remove"));
     }
 
+    /// With a wait, an update of an open app is downloaded and goes on once the app is closed; the
+    /// wait can be called off, and then nothing changes.
+    #[test]
+    fn an_update_waits_for_the_open_app_to_close() {
+        use std::cell::{Cell, RefCell};
+        let server = Server::start();
+        let app = slidebyte();
+        let platform = here();
+        let key = fortibyte::platform_key(platform).unwrap();
+        let ext = fortibyte::archive_extension(key).unwrap();
+        let suite = suite();
+        let downloads = tempfile::tempdir().unwrap();
+        for (name, bytes, _) in app_files(app, key, "0.7.0") {
+            let path = suite.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, bytes).unwrap();
+        }
+        let archive = archive_here(&app_files(app, key, "0.7.1"));
+        let url = server.put(&format!("/d/slidebyte-0.7.1-{key}{ext}"), archive.clone());
+        let catalog = Catalog::parse(&catalog_with(app, "0.7.1", key, &url, archive.len(), &sha(&archive)), Downloads::Loopback).unwrap();
+        let release = release_from(&catalog, app, platform);
+        let http = Http::new().unwrap();
+        let stop = crate::http::Stop::default();
+        let update = |open: &Cell<u32>, wait: &dyn Fn() -> Result<(), String>, phases: &RefCell<Vec<JobPhase>>| {
+            let job = Job { app, release: &release, platform, suite: suite.path(), downloads: downloads.path(), wait: Some(wait) };
+            install(
+                &job,
+                &|asset, dest| http.download(&asset.url, dest, asset.size, asset.sha256.as_deref().unwrap_or_default(), &stop, &mut |_| {}),
+                &|_| open.get() > 0,
+                &|phase| phases.borrow_mut().push(phase),
+            )
+        };
+        let version = || installed_version(app, suite.path()).unwrap().to_string();
+        // Called off: the app stays open and as it is.
+        let (open, phases) = (Cell::new(1), RefCell::new(Vec::new()));
+        let called_off = update(&open, &|| Err(CANCELLED.to_string()), &phases);
+        assert_eq!(called_off, Err(INSTALL_CANCELLED.to_string()));
+        assert_eq!(phases.borrow().iter().filter(|p| **p == JobPhase::AppOpen).count(), 1);
+        assert!(!phases.borrow().contains(&JobPhase::Installing));
+        assert_eq!(version(), "0.7.0");
+        // Closed at the third look.
+        let (open, phases) = (Cell::new(3), RefCell::new(Vec::new()));
+        let closing = || {
+            assert_eq!(version(), "0.7.0", "updated while open");
+            open.set(open.get() - 1);
+            Ok(())
+        };
+        assert_eq!(update(&open, &closing, &phases), Ok("Slidebyte updated to 0.7.1".to_string()));
+        assert_eq!(open.get(), 0);
+        assert_eq!(version(), "0.7.1");
+        assert_eq!(phases.borrow().last(), Some(&JobPhase::Installing));
+    }
+
     #[test]
     fn a_download_with_the_wrong_sha256_is_not_installed() {
         let server = Server::start();
@@ -1064,7 +1176,7 @@ mod tests {
         let error = run_install(suite.path(), downloads.path(), &release, false).unwrap_err();
         assert!(error.contains("checksum") || error.contains("SHA-256"), "{error}");
         // ... and so does the install, whatever the download step says.
-        let job = Job { app, release: &release, platform, suite: suite.path(), downloads: downloads.path() };
+        let job = Job { app, release: &release, platform, suite: suite.path(), downloads: downloads.path(), wait: None };
         let error = install(&job, &|_, dest| std::fs::write(dest, &archive).map_err(|e| e.to_string()), &|_| false, &|_| {}).unwrap_err();
         assert!(error.contains("doesn't match the size or SHA-256"), "{error}");
         assert!(!suite.path().join("deckcraft").exists());
@@ -1089,7 +1201,7 @@ mod tests {
             }],
             ..Release::default()
         };
-        let job = Job { app, release: &release, platform, suite: suite.path(), downloads: downloads.path() };
+        let job = Job { app, release: &release, platform, suite: suite.path(), downloads: downloads.path(), wait: None };
         let result = install(&job, &|_, dest| std::fs::write(dest, &archive).map_err(|e| e.to_string()), &|_| false, &|_| {});
         (suite, result)
     }
@@ -1153,7 +1265,7 @@ mod tests {
             ..Release::default()
         };
         let downloads = tempfile::tempdir().unwrap();
-        let job = Job { app, release: &release, platform: here(), suite: suite.path(), downloads: downloads.path() };
+        let job = Job { app, release: &release, platform: here(), suite: suite.path(), downloads: downloads.path(), wait: None };
         let error = install(&job, &|_, dest| std::fs::write(dest, &archive).map_err(|e| e.to_string()), &|_| false, &|_| {}).unwrap_err();
         assert!(error.contains("wasn't installed by Fortibyte Studio"), "{error}");
         assert_eq!(std::fs::read(theirs.join("notes.txt")).unwrap(), b"the user's");
@@ -1170,7 +1282,7 @@ mod tests {
             std::fs::write(&file, bytes).unwrap();
             let into = dir.path().join(name);
             std::fs::create_dir(&into).unwrap();
-            extract("linux-x64", &file, &into, app.id).map(|()| into)
+            extract("linux-x64", &file, &into, &Layout { folders: &[app.id], files: &[] }).map(|()| into)
         };
         let into = unpack("good", tar_gz_of(&files, None)).unwrap();
         check_unpacked(app, "linux-x64", &version::parse("0.7.0").unwrap(), &into).unwrap();
@@ -1200,7 +1312,7 @@ mod tests {
             std::fs::write(&file, bytes).unwrap();
             let into = dir.path().join("out");
             std::fs::create_dir(&into).unwrap();
-            extract("windows-x64", &file, &into, app.id)
+            extract("windows-x64", &file, &into, &Layout { folders: &[app.id], files: &[] })
         };
         let file = |name: &str| vec![(name.to_string(), b"x".to_vec(), false)];
         assert_eq!(unpack(zip_of(&file("deckcraft/../escape.txt"))).unwrap_err(), ArchiveError::Unsafe);

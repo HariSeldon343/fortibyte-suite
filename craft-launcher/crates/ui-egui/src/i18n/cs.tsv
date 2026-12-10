@@ -167,6 +167,7 @@
 	Retry update to {version}	Zkusit aktualizaci na {version} znovu
 	The download is still here. It's checked again, then installed.	Stažený soubor je stále k dispozici. Znovu se ověří a poté nainstaluje.
 	Waiting for another app…	Čekání na jinou aplikaci…
+	Close {app} to finish	Pro dokončení zavřete {app}
 	Waiting for another download…	Čekání na jiné stahování…
 	Simultaneous downloads	Souběžná stahování
 	No limit	Bez omezení

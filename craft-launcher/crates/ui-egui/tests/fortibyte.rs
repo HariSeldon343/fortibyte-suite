@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, LatestRelease, Origin, Source};
+use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, Origin, Source};
 use artcraft_launcher_core::release::{Asset, Release};
 use artcraft_launcher_core::{Arch, InstallSource, Installed, Os, Platform, version};
 use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings};
@@ -41,7 +41,7 @@ impl Backend for SuiteBackend {
         Some(Platform { os: Os::Windows, arch: Arch::X64 })
     }
     fn now(&self) -> i64 {
-        NOW
+        NOW + LATER.get()
     }
     fn suite_folder(&self) -> Option<String> {
         Some(SUITE_FOLDER.into())
@@ -49,6 +49,11 @@ impl Backend for SuiteBackend {
     fn can_make_default(&self) -> bool {
         true
     }
+}
+
+thread_local! {
+    /// How long after [`NOW`] the backend's clock is.
+    static LATER: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
 }
 
 struct NoHost;
@@ -229,7 +234,21 @@ fn launcher_offer(v: &str, page: &str) -> Event {
     Event::FortibyteLauncher(Some(artcraft_launcher_core::fortibyte::LauncherRelease {
         version: version::Version::parse(v).unwrap(),
         release_url: page.into(),
+        archives: Default::default(),
     }))
+}
+
+/// [`launcher_offer`] to a copy that can be replaced: with its archive.
+fn launcher_update(v: &str) -> Event {
+    let archive = artcraft_launcher_core::fortibyte::Archive {
+        url: format!("https://github.com/HariSeldon343/fortibyte-suite/releases/download/v2027.01.01/fortibyte-studio-{v}-windows-x64.zip"),
+        name: format!("fortibyte-studio-{v}-windows-x64.zip"),
+        size: 20_000_000,
+        sha256: "0".repeat(64),
+    };
+    let Event::FortibyteLauncher(Some(mut offer)) = launcher_offer(v, LAUNCHER_PAGE) else { unreachable!() };
+    offer.archives.insert("windows-x64".into(), archive);
+    Event::FortibyteLauncher(Some(offer))
 }
 
 /// Clicks `label` and returns the URLs the app asked to open in the frames after the click.
@@ -272,6 +291,91 @@ fn a_newer_launcher_is_announced_and_download_opens_its_release_page() {
     queue.borrow_mut().push(Event::FortibyteLauncher(None));
     h.run_steps(4);
     assert!(h.query_by_label("Fortibyte Studio 99.1.0 is available.").is_none());
+}
+
+#[test]
+fn a_launcher_that_can_be_replaced_updates_from_its_announcement() {
+    use artcraft_launcher_core::catalog::LAUNCHER_ID;
+    let mut events = catalog_events();
+    events.push(launcher_update("99.0.0"));
+    let (mut h, sent, queue) = harness(events);
+    h.run_steps(8);
+    h.get_by_label("Fortibyte Studio 99.0.0 is available.");
+    assert!(h.query_by_role_and_label(Role::Button, "Download").is_none(), "the page instead of the update");
+    // The desktop notification has told of it.
+    let notified = h.state().as_ref().unwrap().settings.notified.clone();
+    assert_eq!(notified.get(LAUNCHER_ID).map(String::as_str), Some("99.0.0"));
+    snapshot(&mut h, "fortibyte-launcher-update");
+    assert_eq!(click_opens(&mut h, Role::Button, "Update and restart"), Vec::<String>::new());
+    assert_eq!(sent.borrow().iter().filter(|c| matches!(c, Command::UpdateLauncher)).count(), 1);
+    // Its progress takes the buttons' place, and comes back to them when it fails.
+    queue.borrow_mut().push(Event::Progress { app: LAUNCHER_ID.into(), phase: JobPhase::Downloading { done: 5_000_000, total: 20_000_000 } });
+    h.run_steps(4);
+    assert!(h.query_by_role_and_label(Role::Button, "Update and restart").is_none());
+    snapshot(&mut h, "fortibyte-launcher-updating");
+    queue.borrow_mut().push(Event::JobFinished { app: LAUNCHER_ID.into(), result: Err("no".into()) });
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::Button, "Update and restart");
+}
+
+/// What the tests' app, Cellabyte at 0.7.0 with 0.7.1 in the catalog, or another one, gets when its
+/// notice asks for its update.
+fn asked_update(h: &mut Harness<'_, Option<LauncherUi>>, queue: &RefCell<Vec<Event>>, app: &str) {
+    h.state_mut().as_mut().unwrap().update_app(app);
+    h.run_steps(2);
+    queue.borrow_mut().push(Event::CheckFinished { at: NOW, source: Source::Feed, rate_limited_until: None });
+    h.run_steps(4);
+}
+
+fn updates_asked(sent: &RefCell<Vec<Command>>) -> Vec<String> {
+    sent.borrow().iter().filter_map(|c| if let Command::UpdateAndOpen { app } = c { Some(app.clone()) } else { None }).collect()
+}
+
+#[test]
+fn an_app_that_asks_for_its_update_gets_it_after_a_fresh_check() {
+    let (mut h, sent, queue) = harness(catalog_events());
+    h.run_steps(8);
+    sent.borrow_mut().clear();
+    h.state_mut().as_mut().unwrap().update_app("gridcraft");
+    h.run_steps(3);
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::CheckForUpdates { force: true })), "{:?}", sent.borrow());
+    assert!(updates_asked(&sent).is_empty(), "updated before the check was done");
+    queue.borrow_mut().push(Event::CheckFinished { at: NOW, source: Source::Feed, rate_limited_until: None });
+    h.run_steps(4);
+    assert_eq!(updates_asked(&sent), ["gridcraft"]);
+    // The app is open: its card asks to close it, and the wait can be called off.
+    queue.borrow_mut().push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::AppOpen });
+    h.run_steps(4);
+    assert!(h.query_all_by_label_contains("Close Cellabyte to finish").count() >= 1);
+    snapshot(&mut h, "fortibyte-app-open");
+    h.get_by_role_and_label(Role::Button, "Cancel").click();
+    h.run_steps(3);
+    assert!(sent.borrow().iter().any(|c| matches!(c, Command::Cancel { app } if app == "gridcraft")));
+}
+
+#[test]
+fn an_app_without_an_update_or_not_installed_is_left_as_it_is() {
+    let (mut h, sent, queue) = harness(catalog_events());
+    h.run_steps(8);
+    for app in ["wordcraft", "deckcraft", "no-such-app"] {
+        asked_update(&mut h, &queue, app);
+        assert!(updates_asked(&sent).is_empty(), "{app}");
+        assert!(h.query_by_label_contains("There is no update of").is_none(), "it may still turn up");
+        LATER.set(LATER.get() + 4);
+        h.run_steps(3);
+        assert!(updates_asked(&sent).is_empty(), "{app}");
+        assert_eq!(h.query_by_label_contains("There is no update of").is_some(), app != "no-such-app", "{app}");
+        // The toast goes before the next request.
+        h.run_steps(40);
+        LATER.set(LATER.get() + 4);
+    }
+    // With checks off, it says so.
+    queue.borrow_mut().push(Event::Latest { app: "gridcraft".into(), latest: LatestRelease::Failed(artcraft_launcher_core::fortibyte::CHECKS_OFF.into()), from: Origin::ArtCraftApi });
+    asked_update(&mut h, &queue, "gridcraft");
+    LATER.set(LATER.get() + 4);
+    h.run_steps(3);
+    assert!(h.query_by_label_contains("Update checks are off").is_some());
+    assert!(updates_asked(&sent).is_empty());
 }
 
 #[test]
