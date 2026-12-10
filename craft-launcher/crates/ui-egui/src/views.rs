@@ -19,12 +19,26 @@ use crate::widgets::{self, Kind};
 /// The byline that says who makes an app: "by ArtCraft" or "by <publisher>". Official apps take
 /// the accent colour, community apps the muted one.
 fn kind_badge(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, t: &Tokens) {
-    let text = fmt(tl!("by {name}"), &[("name", app.publisher)]);
+    let text = byline(app);
     let color = match app.kind {
         AppKind::Official => t.accent_ink,
         AppKind::Community => t.muted,
     };
     widgets::badge(ui, &text, color);
+}
+
+fn byline(app: &artcraft_launcher_core::CraftApp) -> String {
+    fmt(tl!("by {name}"), &[("name", app.publisher)])
+}
+
+/// The size of an app's name on its card.
+const CARD_NAME: f32 = 22.0;
+
+/// The room the widest app name and its byline take on a card. Where there is less, no card shows a
+/// byline: the card would cut the longer ones.
+fn bylines_width(ui: &Ui) -> f32 {
+    let widths = artcraft_launcher_core::SUITE.iter().map(|app| widgets::wordmark_width(ui, app, CARD_NAME) + widgets::badge_width(ui, &byline(app)));
+    widths.fold(0.0, f32::max)
 }
 
 /// Translate a relative timestamp ("just now", "5 min ago", …) into the current language.
@@ -534,6 +548,7 @@ impl LauncherUi {
         if ids.is_empty() {
             return;
         }
+        let bylines = bylines_width(ui);
         let width = ui.available_width();
         // Neighbouring cards share their 1 px hairline, like the site's `gap-px` grid.
         let cols = ((width / CARD_MIN_W).floor() as usize).max(1);
@@ -544,7 +559,7 @@ impl LauncherUi {
         for (i, id) in ids.iter().enumerate() {
             let (row, col) = (i / cols, i % cols);
             let min = area.min + vec2(col as f32 * (card_w - 1.0), row as f32 * (CARD_H - 1.0));
-            self.card(ui, id, Rect::from_min_size(min, vec2(card_w, CARD_H)));
+            self.card(ui, id, Rect::from_min_size(min, vec2(card_w, CARD_H)), bylines);
         }
     }
 
@@ -552,7 +567,7 @@ impl LauncherUi {
     /// a click target over the whole rect before its own links and buttons, so those sit on top and
     /// keep their clicks. An installed card is drawn in colour; a missing one greys out until the
     /// pointer is over it.
-    fn card(&mut self, ui: &mut Ui, id: &str, rect: Rect) {
+    fn card(&mut self, ui: &mut Ui, id: &str, rect: Rect, bylines: f32) {
         let Some(entry) = self.entry(id).cloned() else { return };
         self.pin_drop_target(ui, id, rect, ui.clip_rect(), PinDropAxis::Horizontal);
         let t = Tokens::get(ui.ctx());
@@ -621,7 +636,7 @@ impl LauncherUi {
         let ui = &mut child;
         ui.horizontal(|ui| {
             const ICON: f32 = 56.0;
-            let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
+            let [name, tagline] = [FontId::new(CARD_NAME, theme::display()), FontId::proportional(13.5)];
             const GAP: f32 = 4.0;
             // The slot is as tall as the text beside it when that is taller, so the two share a centre.
             let block = lines_height(ui, &[&name, &tagline], GAP);
@@ -641,8 +656,11 @@ impl LauncherUi {
                 // The name's row is as tall as its text, not as a button.
                 ui.spacing_mut().interact_size.y = 0.0;
                 ui.horizontal(|ui| {
-                    widgets::wordmark_in(ui, app, 22.0, in_colour);
-                    kind_badge(ui, app, &t);
+                    let byline_fits = bylines + ui.spacing().item_spacing.x <= ui.available_width();
+                    widgets::wordmark_in(ui, app, CARD_NAME, in_colour);
+                    if byline_fits {
+                        kind_badge(ui, app, &t);
+                    }
                 });
                 ui.add(egui::Label::new(RichText::new(tr_ctx(current(), app.id, app.tagline)).font(tagline.clone()).color(t.muted)).truncate());
             });
@@ -1063,7 +1081,7 @@ impl LauncherUi {
             width -= theme::CONTROL_H + gap;
         }
         let squares = 1.0 + if show_pin { 1.0 } else { 0.0 };
-        let main_w = (width - squares * (theme::CONTROL_H + gap) + gap).max(120.0);
+        let main_w = (width - squares * (theme::CONTROL_H + gap)).max(120.0);
         let local = entry.is_local();
         if !local && entry.job.is_some() {
             self.job_actions(ui, entry, &id, main_w, width);
@@ -1173,8 +1191,7 @@ impl LauncherUi {
         let gap = ui.spacing().item_spacing.x;
         let Some(phase) = entry.job else { return };
         // Two square buttons (pause, cancel) beside the bar while downloading.
-        let bar_w = (width - 2.0 * (theme::CONTROL_H + gap) - 4.0).max(100.0);
-        let short = bar_w < 200.0;
+        let bar_w = (width - 2.0 * (theme::CONTROL_H + gap)).max(100.0);
         let amount = |done: u64, total: u64| {
             if total > 0 {
                 fmt(tl!("{done} of {total}"), &[("done", &widgets::human_bytes(done)), ("total", &widgets::human_bytes(total))])
@@ -1182,25 +1199,32 @@ impl LauncherUi {
                 widgets::human_bytes(done)
             }
         };
+        // The fullest caption with room for it once the download is complete, when it is widest, so
+        // that it doesn't change on the way.
+        let fitting = |captions: &dyn Fn(u64) -> Vec<String>, done: u64, total: u64| {
+            let widest = widgets::progress_caption(ui, &captions(done.max(total)), bar_w);
+            captions(done).swap_remove(widest)
+        };
         let (fraction, caption, color) = match phase {
             JobPhase::Downloading { done, total } => {
-                let f = (total > 0).then(|| done as f32 / total as f32);
-                let pct = f.map(|f| format!(" · {:.0}%", f * 100.0)).unwrap_or_default();
-                let caption = if bar_w < 150.0 {
-                    match f {
-                        Some(f) => fmt(tl!("{done} of {total}"), &[("done", &format!("{:.0}%", f * 100.0)), ("total", &widgets::human_bytes(total))]),
-                        None => widgets::human_bytes(done),
+                let fraction = |done: u64| (total > 0).then(|| done as f32 / total as f32);
+                let captions = |done: u64| {
+                    let amount = amount(done, total);
+                    match fraction(done).map(|f| format!("{:.0}%", f * 100.0)) {
+                        Some(pct) => vec![
+                            format!("{} {amount} · {pct}", tl!("Downloading")),
+                            format!("{amount} · {pct}"),
+                            fmt(tl!("{done} of {total}"), &[("done", &pct), ("total", &widgets::human_bytes(total))]),
+                            pct,
+                        ],
+                        None => vec![format!("{} {amount}", tl!("Downloading")), amount],
                     }
-                } else if short {
-                    format!("{}{pct}", amount(done, total))
-                } else {
-                    format!("{} {}{pct}", tl!("Downloading"), amount(done, total))
                 };
-                (f, caption, rgb(entry.app.color))
+                (fraction(done), fitting(&captions, done, total), rgb(entry.app.color))
             }
             JobPhase::Reconnecting { done, total } => {
-                let f = (total > 0).then(|| done as f32 / total as f32);
-                (f, if short { tl!("Reconnecting…").into() } else { format!("{} {}", tl!("Reconnecting…"), amount(done, total)) }, t.warn)
+                let captions = |done: u64| vec![format!("{} {}", tl!("Reconnecting…"), amount(done, total)), tl!("Reconnecting…").into()];
+                ((total > 0).then(|| done as f32 / total as f32), fitting(&captions, done, total), t.warn)
             }
             JobPhase::Verifying => (None, tl!("Verifying checksum…").into(), rgb(entry.app.color)),
             JobPhase::Queued => (None, tl!("Waiting for another download…").into(), rgb(entry.app.color)),
@@ -1240,7 +1264,7 @@ impl LauncherUi {
         // was already drawn and subtracted by `actions_in`; do not reserve or draw it again.
         let show_pin = !self.settings.hidden.contains(entry.app.id);
         let squares = 2.0 + if show_pin { 1.0 } else { 0.0 };
-        let resume_w = (width - squares * (theme::CONTROL_H + gap) + gap).max(90.0);
+        let resume_w = (width - squares * (theme::CONTROL_H + gap)).max(90.0);
         // Narrow (the table): just tl!("Resume"); the tooltip says how far it got.
         let label = match resume_w {
             w if w < 150.0 => tl!("Resume").to_string(),

@@ -25,7 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APPS = {
     # id: folder in this repository, cargo package and binary, Fortibyte name, version
-    "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.23.0"),
+    "craft-launcher": ("craft-launcher", "artcraft-launcher", "Fortibyte Studio", "0.23.1"),
     "photocraft": ("fotobyte-workspace/fotobyte", "photocraft", "Fotobyte", "0.23.3"),
     "pdfcraft": ("pdfcraft", "pdfcraft", "Pdfbyte", "0.22.3"),
     "wordcraft": ("wordcraft", "wordcraft", "Testobyte", "0.7.2"),

@@ -468,11 +468,22 @@ pub fn hud_link(ui: &mut Ui, text: &str, url: &str) -> Response {
     resp
 }
 
+fn badge_galley(ui: &Ui, text: &str, color: Color32) -> Arc<Galley> {
+    caps(ui, text, 10.0, theme::mono(), 1.0, color)
+}
+
+/// How wide a [`badge`] with `text` is.
+pub fn badge_width(ui: &Ui, text: &str) -> f32 {
+    badge_galley(ui, text, Color32::PLACEHOLDER).size().x + BADGE_PAD
+}
+
+const BADGE_PAD: f32 = 12.0;
+
 /// A small square status badge: 10 px mono on the sunken surface, in `color`.
 pub fn badge(ui: &mut Ui, text: &str, color: Color32) -> Response {
     let t = Tokens::get(ui.ctx());
-    let galley = caps(ui, text, 10.0, theme::mono(), 1.0, color);
-    let (rect, resp) = ui.allocate_exact_size(vec2(galley.size().x + 12.0, 20.0), Sense::hover());
+    let galley = badge_galley(ui, text, color);
+    let (rect, resp) = ui.allocate_exact_size(vec2(galley.size().x + BADGE_PAD, 20.0), Sense::hover());
     ui.painter().rect(rect, CornerRadius::ZERO, t.sunken, t.hairline(), egui::StrokeKind::Inside);
     paint_centred(ui, rect, galley, color);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text));
@@ -715,7 +726,17 @@ fn paint_cell<T: PartialEq + Copy>(ui: &mut Ui, value: &mut T, opt: &T, cell: &C
     (rect, changed)
 }
 
-/// A slim square progress bar with a caption above it.
+/// The first of `captions` (the fullest first) that fits a [`progress`] bar `width` wide, or the last.
+pub fn progress_caption(ui: &Ui, captions: &[String], width: f32) -> usize {
+    let fits = |caption: &String| ui.painter().layout_no_wrap(caption.clone(), progress_font(), Color32::PLACEHOLDER).size().x <= width;
+    captions.iter().position(fits).unwrap_or(captions.len().saturating_sub(1))
+}
+
+fn progress_font() -> egui::FontId {
+    egui::FontId::new(12.0, theme::medium())
+}
+
+/// A slim square progress bar with a caption above it, cut short where it is wider than the bar.
 pub fn progress(ui: &mut Ui, fraction: Option<f32>, caption: &str, color: Color32, width: f32) {
     let t = Tokens::get(ui.ctx());
     let (rect, _) = ui.allocate_exact_size(vec2(width, theme::CONTROL_H), Sense::hover());
@@ -740,7 +761,10 @@ pub fn progress(ui: &mut Ui, fraction: Option<f32>, caption: &str, color: Color3
             ui.ctx().request_repaint();
         }
     }
-    p.text(egui::pos2(rect.left(), rect.top() + 9.0), egui::Align2::LEFT_CENTER, caption, egui::FontId::new(12.0, theme::medium()), t.muted);
+    let mut job = egui::text::LayoutJob::simple_singleline(caption.to_owned(), progress_font(), t.muted);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width);
+    let galley = p.layout_job(job);
+    p.galley(egui::pos2(rect.left(), rect.top() + 9.0 - galley.size().y / 2.0), galley, t.muted);
     let resp = ui.interact(rect, ui.scope_id().with(("progress", caption)), Sense::hover());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ProgressIndicator, true, caption));
 }
@@ -944,10 +968,14 @@ pub fn more_menu<R>(ui: &mut Ui, app_name: &str, add_contents: impl FnOnce(&mut 
     let t = Tokens::get(ui.ctx());
     let btn =
         egui::Button::new(RichText::new("…").size(15.0).color(t.muted)).fill(Color32::TRANSPARENT).min_size(vec2(theme::CONTROL_H, theme::CONTROL_H));
+    // The padding would make it wider than it is tall.
+    let padding = std::mem::take(&mut ui.spacing_mut().button_padding);
     let (response, _) = egui::containers::menu::MenuButton::from_button(btn).ui(ui, |ui| {
+        ui.spacing_mut().button_padding = padding;
         ui.set_min_width(200.0);
         add_contents(ui)
     });
+    ui.spacing_mut().button_padding = padding;
     response.accessible_name(crate::i18n::fmt(tl!("More actions for {name}"), &[("name", app_name)]));
 }
 
@@ -1016,6 +1044,16 @@ pub fn wordmark(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f32) 
 
 /// [`wordmark`], with "Craft" in the app's colour or, when `in_colour` is false, in grey.
 pub fn wordmark_in(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> Response {
+    let job = wordmark_job(ui, app, size, in_colour);
+    ui.add(egui::Label::new(job).selectable(false))
+}
+
+/// How wide [`wordmark_in`] is.
+pub fn wordmark_width(ui: &Ui, app: &artcraft_launcher_core::CraftApp, size: f32) -> f32 {
+    ui.painter().layout_job(wordmark_job(ui, app, size, false)).size().x
+}
+
+fn wordmark_job(ui: &Ui, app: &artcraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> egui::text::LayoutJob {
     let t = Tokens::get(ui.ctx());
     let (prefix, craft) = app.name.strip_suffix("Craft").map_or((app.name, ""), |p| (p, "Craft"));
     let mut job = egui::text::LayoutJob::default();
@@ -1027,7 +1065,7 @@ pub fn wordmark_in(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f3
     };
     job.append(prefix, 0.0, format(t.ink_strong));
     job.append(craft, 0.0, format(if in_colour { t.app_ink(app) } else { t.muted }));
-    ui.add(egui::Label::new(job).selectable(false))
+    job
 }
 
 /// A heading in the display face, tracked in like the site's (`tracking-[-0.02em]`).
