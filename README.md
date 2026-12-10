@@ -4,7 +4,7 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 
 | App | What it does | Version | Based on | Folder |
 |---|---|---|---|---|
-| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.21.1 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
+| Fortibyte Studio | lists and opens the apps and can install, update and uninstall them | 0.22.0 | [ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [craft-launcher](craft-launcher) |
 | Fotobyte | layered photo editor | 0.23.2 | [PhotoCraft](https://github.com/storytold/photocraft) | [fotobyte-workspace/fotobyte](fotobyte-workspace/fotobyte) |
 | Pdfbyte | PDF reader and editor | 0.22.2 | [PdfCraft](https://github.com/storytold/pdfcraft) | [pdfcraft](pdfcraft) |
 | Testobyte | word processor | 0.7.1 | [WordCraft](https://github.com/storytold/wordcraft) | [wordcraft](wordcraft) |
@@ -26,17 +26,29 @@ The free, open-source Fortibyte suite includes the Fortibyte Studio launcher and
 
 ## Download
 
-For each platform, the [releases page](https://github.com/HariSeldon343/fortibyte-suite/releases/latest) has one archive for the whole suite, one for Fortibyte Studio alone and one for each of the eighteen apps.
+For each platform, the [releases page](https://github.com/HariSeldon343/fortibyte-suite/releases/latest) has an installer of Fortibyte Studio, one archive for the whole suite, one for Fortibyte Studio alone and one for each of the eighteen apps.
 
-- Windows 64-bit. Extract `fortibyte-suite-2026.12.08-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
-- Linux x86_64. Extract `fortibyte-suite-2026.12.08-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
-- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.08-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later.
+### Installer
+
+The installer contains Fortibyte Studio and installs it for the current user, without administrator rights. The apps are then chosen and downloaded in Fortibyte Studio. To update Fortibyte Studio, run the newer installer: the installed apps stay.
+
+- Windows 64-bit. Run `fortibyte-studio-0.22.0-windows-x64-setup.exe`. The installer lacks a digital signature: Windows may show a security warning and an antivirus may block it.
+- Linux x86_64. Run `sh fortibyte-studio-0.22.0-linux-x64-setup.run`, without `sudo`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Open `fortibyte-studio-0.22.0-macos-arm64-setup.pkg`. It installs to `~/Applications/Fortibyte Suite` and requires macOS 11 or later. macOS may block it the first time: see the security steps below.
+
+The first time an app that handles files is opened from Fortibyte Studio, on Windows and Linux, Fortibyte Studio asks whether to make it the default app for those files. Radiobyte, Effettobyte and Taglibyte do not ask. On Windows, if you accept, Fortibyte Studio opens Settings, where you set the default.
+
+### Archives
+
+- Windows 64-bit. Extract `fortibyte-suite-2026.12.10-windows-x64.zip` to a folder and open `fortibyte-studio.exe`. Windows may show a security warning the first time the programs run because they lack digital signatures.
+- Linux x86_64. Extract `fortibyte-suite-2026.12.10-linux-x64.tar.gz` and run `fortibyte-studio` in `Fortibyte Suite`. Linux requires glibc 2.35 or later.
+- macOS on Apple silicon. Extract `fortibyte-suite-2026.12.10-macos-arm64.zip` and open `Fortibyte Studio.app` in `Fortibyte Suite`. The Mac builds require macOS 11 or later. The installer is recommended on a Mac: macOS may run an app extracted from an archive from another location, where it cannot find or install the other apps.
 
 The app subfolders are beside the launcher. Use Fortibyte Studio to install missing apps. To add a separately downloaded app, extract its folder beside the launcher.
 
-The macOS apps lack Apple Developer signatures and Apple notarization. `Fortibyte Studio.app` has only an ad hoc signature. Apple advises against overriding security settings for apps it has not checked. No hands-on testing was done on a Mac.
+The macOS installer and apps lack Apple Developer signatures and Apple notarization. `Fortibyte Studio.app` has only an ad hoc signature. Apple advises against overriding security settings for apps it has not checked. No hands-on testing was done on a Mac.
 
-To proceed anyway, first try to open the app. If macOS shows the unknown developer warning, choose "System Settings" from the Apple menu. Select "Privacy & Security" in the sidebar, scrolling down if needed. Under "Security", click "Open", then "Open Anyway". The "Open Anyway" button is available for about an hour after the attempt to open the app. Enter the login password and click "OK". macOS saves an exception so the app can be opened by double-clicking it next time.
+To proceed anyway, first try to open the installer or the app. If macOS shows the unknown developer warning, choose "System Settings" from the Apple menu. Select "Privacy & Security" in the sidebar, scrolling down if needed. Under "Security", click "Open", then "Open Anyway". The "Open Anyway" button is available for about an hour after the attempt to open the app. Enter the login password and click "OK". macOS saves an exception so the app can be opened by double-clicking it next time.
 
 The SHA-256 checksums are in `SHA256SUMS.txt`.
 
@@ -44,7 +56,7 @@ Italian page: [www.fortibyte.it/suite](https://www.fortibyte.it/suite).
 
 ## Updates
 
-From `v2026.12.07`, the apps and Fortibyte Studio show a notice for their own new versions. Users of `v2026.12.06` or an earlier release must download `v2026.12.07` or a later release manually once. Each app checks at startup at most once every 24 hours, and its update command checks immediately. In an app, "Download" opens the release page. The apps do not download, install or run updates. Use the update button in Fortibyte Studio to install app updates. For a separately downloaded app, download the new app archive from the release page. To update Fortibyte Studio, close it, download its standalone archive and extract it into the suite folder to replace the old copy.
+From `v2026.12.07`, the apps and Fortibyte Studio show a notice for their own new versions. Users of `v2026.12.06` or an earlier release must download `v2026.12.07` or a later release manually once. Each app checks at startup at most once every 24 hours, and its update command checks immediately. In an app, "Download" opens the release page. The apps do not download, install or run updates. Use the update button in Fortibyte Studio to install app updates. For a separately downloaded app, download the new app archive from the release page. To update Fortibyte Studio, run the newer installer. For a copy extracted from an archive, close it, download the standalone archive and extract it into the suite folder to replace the old copy.
 
 Turn off "Check for updates" in Fortibyte Studio settings to disable checks across the suite. To turn off the checks of all apps without Fortibyte Studio, set `FORTIBYTE_NO_UPDATE_CHECK` or write `{"enabled": false}` to `Fortibyte/update-check.json` under `%APPDATA%` on Windows, `~/.config` on Linux or `~/Library/Application Support` on macOS. To disable startup checks for one app, use preferences in Pdfbyte or Fotobyte. In the other sixteen apps, clear the checkbox beside the update command. Every check goes to `raw.githubusercontent.com`. GitHub sees only the computer's IP address and the requesting program's name and version. The catalog is unsigned. Fortibyte Studio checks archive size and SHA-256 before installation and rejects downgrades.
 
